@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build, Test, Lint & Debug APK
+    name: Build, Test, Lint & Debug APKs (Stable + Preview)
     runs-on: ubuntu-latest
 
     steps:
@@ -29,19 +29,27 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest
+        run: ./gradlew testStableDebugUnitTest
 
       - name: Run Android Lint
-        run: ./gradlew lintDebug
+        run: ./gradlew lintStableDebug
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
+      - name: Build Stable & Preview Debug APKs
+        run: ./gradlew assembleStableDebug assemblePreviewDebug -PversionCode=${{ github.run_number }}
 
-      - name: Upload Debug APK artifact
+      - name: Upload Stable Debug APK (in-place update)
         uses: actions/upload-artifact@v7
         with:
-          name: hidrate-se-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: hidrate-se-stable-debug-apk
+          path: app/build/outputs/apk/stable/debug/app-stable-debug.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload Preview Debug APK (side-by-side)
+        uses: actions/upload-artifact@v7
+        with:
+          name: hidrate-se-preview-debug-apk
+          path: app/build/outputs/apk/preview/debug/app-preview-debug.apk
           retention-days: 30
           if-no-files-found: error
 
@@ -50,6 +58,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: lint-report-debug
-          path: app/build/reports/lint-results-debug.html
+          path: app/build/reports/lint-results-stableDebug.html
           retention-days: 7
           if-no-files-found: ignore
