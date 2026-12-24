@@ -5,76 +5,67 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.ProgressBar
-import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.mathamorim.hidratese.R
 import com.mathamorim.hidratese.data.model.Achievement
+import com.mathamorim.hidratese.databinding.ItemAchievementBinding
 
-class AchievementAdapter : RecyclerView.Adapter<AchievementAdapter.AchievementViewHolder>() {
-
-    private var achievements: List<Achievement> = emptyList()
-
-    fun submitList(list: List<Achievement>) {
-        achievements = list
-        notifyDataSetChanged()
-    }
+class AchievementAdapter :
+    ListAdapter<Achievement, AchievementAdapter.AchievementViewHolder>(AchievementDiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AchievementViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_achievement, parent, false)
-        return AchievementViewHolder(view)
+        val binding = ItemAchievementBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return AchievementViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: AchievementViewHolder, position: Int) {
-        holder.bind(achievements[position])
+        holder.bind(getItem(position))
     }
 
-    override fun getItemCount(): Int = achievements.size
-
-    class AchievementViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val ivIcon: ImageView = itemView.findViewById(R.id.ivIcon)
-        private val tvTitle: TextView = itemView.findViewById(R.id.tvTitle)
-        private val tvDescription: TextView = itemView.findViewById(R.id.tvDescription)
-        private val progressBar: ProgressBar = itemView.findViewById(R.id.progressBar)
-        private val tvProgress: TextView = itemView.findViewById(R.id.tvProgress)
-        private val ivStatus: ImageView = itemView.findViewById(R.id.ivStatus)
+    class AchievementViewHolder(
+        private val binding: ItemAchievementBinding
+    ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(achievement: Achievement) {
-            tvTitle.text = achievement.title
-            tvDescription.text = achievement.description
-            ivIcon.setImageResource(achievement.iconResId)
+            binding.tvTitle.text = achievement.title
+            binding.tvDescription.text = achievement.description
+            binding.ivIcon.setImageResource(achievement.iconResId)
 
             if (achievement.isUnlocked) {
-                // Unlocked State
-                ivIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(itemView.context, R.color.primary_color)) // Assuming primary color
-                ivStatus.setImageResource(R.drawable.ic_check_circle)
-                ivStatus.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(itemView.context, R.color.primary_color))
-                
-                progressBar.visibility = View.GONE
-                tvProgress.visibility = View.GONE
-            } else {
-                // Locked State
-                ivIcon.imageTintList = ColorStateList.valueOf(Color.GRAY)
-                ivStatus.setImageResource(R.drawable.ic_check_circle) // Or lock icon if available
-                ivStatus.imageTintList = ColorStateList.valueOf(Color.LTGRAY) // Make it look disabled
-                // Ideally use a lock icon, but check circle grayed out works for now or just hide it
-                ivStatus.visibility = View.INVISIBLE 
+                val primaryColor = ContextCompat.getColor(binding.root.context, R.color.primary_color)
+                binding.ivIcon.imageTintList = ColorStateList.valueOf(primaryColor)
+                binding.ivStatus.visibility = View.VISIBLE
+                binding.ivStatus.setImageResource(R.drawable.ic_check_circle)
+                binding.ivStatus.imageTintList = ColorStateList.valueOf(primaryColor)
 
-                // Show progress if applicable
+                binding.progressBar.visibility = View.GONE
+                binding.tvProgress.visibility = View.GONE
+            } else {
+                binding.ivIcon.imageTintList = ColorStateList.valueOf(Color.GRAY)
+                binding.ivStatus.visibility = View.INVISIBLE
+
                 if (achievement.maxProgress > 1) {
-                    progressBar.visibility = View.VISIBLE
-                    tvProgress.visibility = View.VISIBLE
-                    progressBar.max = achievement.maxProgress
-                    progressBar.progress = achievement.progress
-                    tvProgress.text = "${achievement.progress}/${achievement.maxProgress}"
+                    binding.progressBar.visibility = View.VISIBLE
+                    binding.tvProgress.visibility = View.VISIBLE
+                    binding.progressBar.max = achievement.maxProgress
+                    binding.progressBar.progress = achievement.progress
+                    binding.tvProgress.text = "${achievement.progress}/${achievement.maxProgress}"
                 } else {
-                    progressBar.visibility = View.GONE
-                    tvProgress.visibility = View.GONE
+                    binding.progressBar.visibility = View.GONE
+                    binding.tvProgress.visibility = View.GONE
                 }
             }
         }
+    }
+
+    private object AchievementDiffCallback : DiffUtil.ItemCallback<Achievement>() {
+        override fun areItemsTheSame(oldItem: Achievement, newItem: Achievement): Boolean =
+            oldItem.id == newItem.id
+
+        override fun areContentsTheSame(oldItem: Achievement, newItem: Achievement): Boolean =
+            oldItem == newItem
     }
 }
