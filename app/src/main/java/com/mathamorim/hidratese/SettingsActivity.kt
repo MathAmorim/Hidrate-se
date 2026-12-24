@@ -1,20 +1,31 @@
 package com.mathamorim.hidratese
 
+import android.app.AlarmManager
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.mathamorim.hidratese.data.AppDatabase
+import com.mathamorim.hidratese.data.BackupManager
 import com.mathamorim.hidratese.data.model.User
+import com.mathamorim.hidratese.databinding.ActivitySettingsBinding
 import com.mathamorim.hidratese.util.NotificationHelper
-import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
+import com.mathamorim.hidratese.widget.WaterWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -24,58 +35,40 @@ import java.util.Locale
 
 class SettingsActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivitySettingsBinding
     private lateinit var db: AppDatabase
     private lateinit var notificationHelper: NotificationHelper
-
-    // Views
-    private lateinit var etName: TextInputEditText
-    private lateinit var etWeight: TextInputEditText
-    private lateinit var etBirthDate: TextInputEditText
-    private lateinit var tvCalculatedGoal: TextView
-    private lateinit var tvGoalExplanation: TextView
-    private lateinit var btnStartTime: MaterialButton
-    private lateinit var btnEndTime: MaterialButton
-    private lateinit var btnSave: MaterialButton
-    private lateinit var btnBackup: MaterialButton
-    private lateinit var btnRestore: MaterialButton
-    private lateinit var btnBatteryOptimization: MaterialButton
-    private lateinit var btnAutoStart: MaterialButton
-    private lateinit var btnExactAlarms: MaterialButton
-    private lateinit var switchPermanentNotification: com.google.android.material.materialswitch.MaterialSwitch
-    private lateinit var backupManager: com.mathamorim.hidratese.data.BackupManager
+    private lateinit var backupManager: BackupManager
 
     // State
     private var selectedBirthDate: Long = 0L
     private var selectedStartTime: String = "08:00"
     private var selectedEndTime: String = "22:00"
+    private var isFirstTimeOnboarding = false
 
-    private val restoreLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+    private val restoreLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             performRestore(uri)
         }
     }
-    
-    // Launcher para forçar a espera do ecrã de permissão de Alarmes Exatos
-    private val alarmPermissionLauncher = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
-        // Quando o utilizador volta da janela de Alarmes da Xiaomi/Samsung, avança na cascata
+
+    private val alarmPermissionLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         checkAndRequestBattery()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_settings)
+        binding = ActivitySettingsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        // Init DB and Helper
         db = AppDatabase.getDatabase(this)
         notificationHelper = NotificationHelper(this)
-        backupManager = com.mathamorim.hidratese.data.BackupManager(this)
+        backupManager = BackupManager(this)
 
         setupViews()
         loadUserData()
         checkIfIsFirstRun()
     }
-    
-    private var isFirstTimeOnboarding = false
 
     private fun checkIfIsFirstRun() {
         lifecycleScope.launch(Dispatchers.IO) {
@@ -85,81 +78,60 @@ class SettingsActivity : AppCompatActivity() {
                 withContext(Dispatchers.Main) {
                     supportActionBar?.title = "Configuração Inicial"
                     supportActionBar?.setDisplayHomeAsUpEnabled(false)
-                    btnSave.text = "Concluir e Começar"
+                    binding.btnSave.text = "Concluir e Começar"
                 }
             }
         }
     }
 
     private fun setupViews() {
-        // Toolbar
-        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
-        // Bind Views
-        etName = findViewById(R.id.et_user_name)
-        etWeight = findViewById(R.id.et_weight)
-        etBirthDate = findViewById(R.id.et_birth_date)
-        tvCalculatedGoal = findViewById(R.id.tv_calculated_goal)
-        tvGoalExplanation = findViewById(R.id.tv_goal_explanation)
-        btnStartTime = findViewById(R.id.btn_start_time)
-        btnEndTime = findViewById(R.id.btn_end_time)
-        btnSave = findViewById(R.id.btn_save)
-        btnBackup = findViewById(R.id.btn_backup)
-        btnRestore = findViewById(R.id.btn_restore)
-        btnBatteryOptimization = findViewById(R.id.btn_battery_optimization)
-        btnAutoStart = findViewById(R.id.btn_auto_start)
-        btnExactAlarms = findViewById(R.id.btn_exact_alarms)
-        switchPermanentNotification = findViewById(R.id.switch_permanent_notification)
-        val btnAddWidget = findViewById<android.view.View>(R.id.btn_add_widget)
+        binding.etBirthDate.setOnClickListener { showDatePicker() }
+        binding.btnStartTime.setOnClickListener { showTimePicker(true) }
+        binding.btnEndTime.setOnClickListener { showTimePicker(false) }
+        binding.btnSave.setOnClickListener { saveSettings() }
+        binding.btnBackup.setOnClickListener { performBackup() }
+        binding.btnRestore.setOnClickListener { restoreLauncher.launch(arrayOf("*/*")) }
+        binding.btnAddWidget.setOnClickListener { requestPinWidget() }
 
-        // Listeners
-        etBirthDate.setOnClickListener { showDatePicker() }
-        btnStartTime.setOnClickListener { showTimePicker(true) }
-        btnEndTime.setOnClickListener { showTimePicker(false) }
-        btnSave.setOnClickListener { saveSettings() }
-        btnBackup.setOnClickListener { performBackup() }
-        btnRestore.setOnClickListener { restoreLauncher.launch(arrayOf("*/*")) }
-        btnAddWidget.setOnClickListener { requestPinWidget() }
-        
-        // Listeners das Permissões
-        btnBatteryOptimization.setOnClickListener {
+        binding.btnBatteryOptimization.setOnClickListener {
             try {
-                val intent = android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-                startActivity(intent)
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             } catch (e: Exception) {
-                // Fallback Settings
-                val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                intent.data = android.net.Uri.parse("package:$packageName")
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
                 startActivity(intent)
             }
         }
-        
-        btnAutoStart.setOnClickListener {
+
+        binding.btnAutoStart.setOnClickListener {
             try {
-                // Alvo principal: Xiaomi MIUI que bloqueia brutalmente as notificações
-                val intent = android.content.Intent()
-                intent.setComponent(android.content.ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"))
+                val intent = Intent().apply {
+                    component = ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")
+                }
                 startActivity(intent)
             } catch (e: Exception) {
                 try {
-                    // Outras marcas
-                    val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                    intent.data = android.net.Uri.parse("package:$packageName")
+                    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                        data = Uri.parse("package:$packageName")
+                    }
                     startActivity(intent)
                 } catch (ex: Exception) {
                     ex.printStackTrace()
                 }
             }
         }
-        
-        btnExactAlarms.setOnClickListener {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+
+        binding.btnExactAlarms.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 try {
-                    val intent = android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
-                    intent.data = android.net.Uri.parse("package:$packageName")
+                    val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                        data = Uri.parse("package:$packageName")
+                    }
                     startActivity(intent)
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -169,8 +141,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        // Watch for weight changes to update goal preview
-        etWeight.addTextChangedListener(object : TextWatcher {
+        binding.etWeight.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
@@ -180,10 +151,10 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun requestPinWidget() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            val appWidgetManager = android.appwidget.AppWidgetManager.getInstance(this)
-            val myProvider = android.content.ComponentName(this, com.mathamorim.hidratese.widget.WaterWidgetProvider::class.java)
-            
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val appWidgetManager = AppWidgetManager.getInstance(this)
+            val myProvider = ComponentName(this, WaterWidgetProvider::class.java)
+
             if (appWidgetManager.isRequestPinAppWidgetSupported) {
                 Toast.makeText(this, getString(R.string.toast_widget_requested), Toast.LENGTH_SHORT).show()
                 appWidgetManager.requestPinAppWidget(myProvider, null, null)
@@ -207,13 +178,12 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun performRestore(uri: android.net.Uri) {
+    private fun performRestore(uri: Uri) {
         lifecycleScope.launch {
             Toast.makeText(this@SettingsActivity, getString(R.string.toast_restore_start), Toast.LENGTH_SHORT).show()
             val result = backupManager.performRestore(uri)
             result.onSuccess { message ->
                 Toast.makeText(this@SettingsActivity, message, Toast.LENGTH_LONG).show()
-                // Reload data
                 loadUserData()
             }.onFailure { e ->
                 Toast.makeText(this@SettingsActivity, getString(R.string.dialog_error_restore, e.message ?: ""), Toast.LENGTH_LONG).show()
@@ -226,25 +196,22 @@ class SettingsActivity : AppCompatActivity() {
             val user = db.userDao().getUser()
             withContext(Dispatchers.Main) {
                 if (user != null) {
-                    etName.setText(user.name)
-                    etWeight.setText(user.weight.toString())
-                    
-                    // Set Birth Date
+                    binding.etUserName.setText(user.name)
+                    binding.etWeight.setText(user.weight.toString())
+
                     selectedBirthDate = user.birthDate
                     if (selectedBirthDate != 0L) {
                         val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-                        etBirthDate.setText(sdf.format(selectedBirthDate))
+                        binding.etBirthDate.setText(sdf.format(selectedBirthDate))
                     }
 
-                    // Set Times
                     selectedStartTime = user.wakeUpTime
                     selectedEndTime = user.sleepTime
-                    btnStartTime.text = selectedStartTime
-                    btnEndTime.text = selectedEndTime
-                    
-                    switchPermanentNotification.isChecked = user.isPermanentNotificationEnabled
+                    binding.btnStartTime.text = selectedStartTime
+                    binding.btnEndTime.text = selectedEndTime
 
-                    // Update Goal Display
+                    binding.switchPermanentNotification.isChecked = user.isPermanentNotificationEnabled
+
                     updateGoalDisplay()
                 }
             }
@@ -263,10 +230,10 @@ class SettingsActivity : AppCompatActivity() {
                 val selectedCal = Calendar.getInstance()
                 selectedCal.set(year, month, dayOfMonth)
                 selectedBirthDate = selectedCal.timeInMillis
-                
+
                 val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-                etBirthDate.setText(sdf.format(selectedCal.time))
-                
+                binding.etBirthDate.setText(sdf.format(selectedCal.time))
+
                 updateGoalDisplay()
             },
             calendar.get(Calendar.YEAR),
@@ -278,8 +245,8 @@ class SettingsActivity : AppCompatActivity() {
     private fun showTimePicker(isStart: Boolean) {
         val currentTime = if (isStart) selectedStartTime else selectedEndTime
         val parts = currentTime.split(":")
-        val hour = parts[0].toIntOrNull() ?: 8
-        val minute = parts[1].toIntOrNull() ?: 0
+        val hour = parts.getOrNull(0)?.toIntOrNull() ?: 8
+        val minute = parts.getOrNull(1)?.toIntOrNull() ?: 0
 
         TimePickerDialog(
             this,
@@ -287,32 +254,32 @@ class SettingsActivity : AppCompatActivity() {
                 val timeString = String.format("%02d:%02d", selectedHour, selectedMinute)
                 if (isStart) {
                     selectedStartTime = timeString
-                    btnStartTime.text = timeString
+                    binding.btnStartTime.text = timeString
                 } else {
                     selectedEndTime = timeString
-                    btnEndTime.text = timeString
+                    binding.btnEndTime.text = timeString
                 }
             },
             hour,
             minute,
-            true // 24h format
+            true
         ).show()
     }
 
     private fun updateGoalDisplay() {
-        val weightStr = etWeight.text.toString()
+        val weightStr = binding.etWeight.text.toString()
         val weight = weightStr.toFloatOrNull() ?: 0f
-        
+
         if (weight > 0 && selectedBirthDate != 0L) {
             val age = calculateAge(selectedBirthDate)
             val multiplier = getMultiplier(age)
             val goal = (weight * multiplier).toInt()
-            
-            tvCalculatedGoal.text = getString(R.string.current_intake_format, goal)
-            tvGoalExplanation.text = getString(R.string.goal_explanation_format, multiplier.toString())
+
+            binding.tvCalculatedGoal.text = getString(R.string.current_intake_format, goal)
+            binding.tvGoalExplanation.text = getString(R.string.goal_explanation_format, multiplier.toString())
         } else {
-            tvCalculatedGoal.text = "---"
-            tvGoalExplanation.text = getString(R.string.goal_explanation_empty)
+            binding.tvCalculatedGoal.text = "---"
+            binding.tvGoalExplanation.text = getString(R.string.goal_explanation_empty)
         }
     }
 
@@ -320,7 +287,7 @@ class SettingsActivity : AppCompatActivity() {
         val dob = Calendar.getInstance()
         dob.timeInMillis = birthDate
         val today = Calendar.getInstance()
-        
+
         var age = today.get(Calendar.YEAR) - dob.get(Calendar.YEAR)
         if (today.get(Calendar.DAY_OF_YEAR) < dob.get(Calendar.DAY_OF_YEAR)) {
             age--
@@ -348,9 +315,9 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun saveSettings() {
-        val name = etName.text.toString()
-        val weightStr = etWeight.text.toString()
-        
+        val name = binding.etUserName.text.toString()
+        val weightStr = binding.etWeight.text.toString()
+
         if (name.isBlank() || weightStr.isBlank() || selectedBirthDate == 0L) {
             Toast.makeText(this, getString(R.string.toast_fill_all_fields), Toast.LENGTH_SHORT).show()
             return
@@ -367,8 +334,6 @@ class SettingsActivity : AppCompatActivity() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             val newUser = User(
-                // Use id 1 to assure it edits the user instead of creating multiples if logic implies so. 
-                // We fetch current user first to preserve ID if necessary:
                 id = db.userDao().getUser()?.id ?: 0,
                 name = name,
                 weight = weight,
@@ -377,13 +342,13 @@ class SettingsActivity : AppCompatActivity() {
                 wakeUpTime = selectedStartTime,
                 sleepTime = selectedEndTime,
                 onboardingCompleted = true,
-                isPermanentNotificationEnabled = switchPermanentNotification.isChecked
+                isPermanentNotificationEnabled = binding.switchPermanentNotification.isChecked
             )
-            
+
             db.userDao().insertUser(newUser)
-            
+
             notificationHelper.createNotificationChannel()
-            
+
             if (newUser.isPermanentNotificationEnabled) {
                 notificationHelper.showPermanentNotification()
             } else {
@@ -394,11 +359,11 @@ class SettingsActivity : AppCompatActivity() {
                 notificationHelper.scheduleDailyNotificationsOptimized()
             }
 
-            val widgetIntent = android.content.Intent(this@SettingsActivity, com.mathamorim.hidratese.widget.WaterWidgetProvider::class.java).apply {
-                action = com.mathamorim.hidratese.widget.WaterWidgetProvider.ACTION_UPDATE_WIDGET
+            val widgetIntent = Intent(this@SettingsActivity, WaterWidgetProvider::class.java).apply {
+                action = WaterWidgetProvider.ACTION_UPDATE_WIDGET
             }
             sendBroadcast(widgetIntent)
-            
+
             withContext(Dispatchers.Main) {
                 if (isFirstTimeOnboarding) {
                     requestPermissionsFlow()
@@ -411,7 +376,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun requestPermissionsFlow() {
-        androidx.appcompat.app.AlertDialog.Builder(this)
+        AlertDialog.Builder(this)
             .setTitle(R.string.dialog_permissions_title)
             .setMessage(R.string.dialog_permissions_msg)
             .setPositiveButton(R.string.dialog_permissions_btn) { _, _ ->
@@ -422,10 +387,10 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun checkAndRequestNotifications() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
-                return // Prossegue no callback
+                return
             }
         }
         checkAndRequestAlarms()
@@ -439,13 +404,13 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun checkAndRequestAlarms() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-            val alarmManager = getSystemService(android.app.AlarmManager::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val alarmManager = getSystemService(AlarmManager::class.java)
             if (!alarmManager.canScheduleExactAlarms()) {
-                val intent = android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
-                intent.data = android.net.Uri.parse("package:$packageName")
+                val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                    data = Uri.parse("package:$packageName")
+                }
                 try {
-                    // Impede o ecrã de fugir, aguardando que o utiilizador leia e retorne!
                     alarmPermissionLauncher.launch(intent)
                 } catch (e: Exception) {
                     e.printStackTrace()
@@ -458,11 +423,12 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun checkAndRequestBattery() {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-            val powerManager = getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
             if (!powerManager.isIgnoringBatteryOptimizations(packageName)) {
-                val intent = android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                intent.data = android.net.Uri.parse("package:$packageName")
+                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
                 try {
                     startActivity(intent)
                 } catch (e: Exception) {
@@ -470,19 +436,19 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
         }
-        
+
         finalizeOnboarding()
     }
 
     private fun finalizeOnboarding() {
-        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            // Assim que finaliza permissões e configurações, planta a primeira semente do alarme para arrancar de vez
+        lifecycleScope.launch(Dispatchers.IO) {
             notificationHelper.scheduleDailyNotificationsOptimized()
-            
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+
+            withContext(Dispatchers.Main) {
                 Toast.makeText(this@SettingsActivity, getString(R.string.toast_onboarding_done), Toast.LENGTH_LONG).show()
-                val mainIntent = android.content.Intent(this@SettingsActivity, MainActivity::class.java)
-                mainIntent.flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
+                val mainIntent = Intent(this@SettingsActivity, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
                 startActivity(mainIntent)
                 finish()
             }
