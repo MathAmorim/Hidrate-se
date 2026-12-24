@@ -128,23 +128,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun addWater(amount: Int) {
         lifecycleScope.launch(Dispatchers.IO) {
-            val record = WaterRecord(
-                amount = amount,
-                date = DateUtils.getCurrentDate(),
-                timestamp = System.currentTimeMillis(),
-                source = "APP"
-            )
-            db.waterRecordDao().insert(record)
-
-            notificationHelper.showGoalReachedNotification()
-            notificationHelper.scheduleDailyNotificationsOptimized()
-
+            com.mathamorim.hidratese.data.HydrationRepository(this@MainActivity)
+                .recordWaterIntake(amount, com.mathamorim.hidratese.data.HydrationRepository.SOURCE_APP)
             loadWaterData()
-
-            val intent = Intent(this@MainActivity, WaterWidgetProvider::class.java).apply {
-                action = WaterWidgetProvider.ACTION_UPDATE_WIDGET
-            }
-            sendBroadcast(intent)
         }
     }
 

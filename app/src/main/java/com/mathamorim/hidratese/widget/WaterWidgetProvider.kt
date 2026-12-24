@@ -48,25 +48,17 @@ class WaterWidgetProvider : AppWidgetProvider() {
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    val db = AppDatabase.getDatabase(context)
-                    val record = WaterRecord(
-                        amount = amount,
-                        date = DateUtils.getCurrentDate(),
-                        timestamp = System.currentTimeMillis(),
-                        source = "WIDGET"
+                    com.mathamorim.hidratese.data.HydrationRepository(context).recordWaterIntake(
+                        amountMl = amount,
+                        source = com.mathamorim.hidratese.data.HydrationRepository.SOURCE_WIDGET,
+                        broadcastWidgetUpdate = false
                     )
-                    db.waterRecordDao().insert(record)
-                    
-                    val notificationHelper = com.mathamorim.hidratese.util.NotificationHelper(context)
-                    // Check for goal reached notification and reschedule next alarm
-                    notificationHelper.showGoalReachedNotification()
-                    notificationHelper.scheduleDailyNotificationsOptimized()
-                    
-                    // Trigger update for all widgets
+
+                    // Trigger update for all widgets directly
                     val appWidgetManager = AppWidgetManager.getInstance(context)
                     val componentName = ComponentName(context, WaterWidgetProvider::class.java)
                     val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
-                    
+
                     appWidgetIds.forEach { appWidgetId ->
                         updateAppWidget(context, appWidgetManager, appWidgetId)
                     }

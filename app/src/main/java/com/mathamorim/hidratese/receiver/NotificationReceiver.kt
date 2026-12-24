@@ -52,24 +52,7 @@ class NotificationReceiver : BroadcastReceiver() {
     }
     
     private suspend fun addWater(context: Context, amount: Int) {
-        val database = com.mathamorim.hidratese.data.AppDatabase.getDatabase(context)
-        val record = com.mathamorim.hidratese.data.model.WaterRecord(
-            amount = amount,
-            date = com.mathamorim.hidratese.util.DateUtils.getCurrentDate(),
-            timestamp = System.currentTimeMillis(),
-            source = "NOTIFICATION"
-        )
-        database.waterRecordDao().insert(record)
-        
-        // Check for goal reached notification
-        NotificationHelper(context).showGoalReachedNotification()
-        
-        // Update Widget
-        val intent = Intent(context, com.mathamorim.hidratese.widget.WaterWidgetProvider::class.java)
-        intent.action = com.mathamorim.hidratese.widget.WaterWidgetProvider.ACTION_UPDATE_WIDGET
-        context.sendBroadcast(intent)
-        
-        // RECALCULAR O PRÓXIMO ALARME: Se bebeu água da notificação, remonta o agendamento
-        NotificationHelper(context).scheduleDailyNotificationsOptimized()
+        com.mathamorim.hidratese.data.HydrationRepository(context)
+            .recordWaterIntake(amount, com.mathamorim.hidratese.data.HydrationRepository.SOURCE_NOTIFICATION)
     }
 }

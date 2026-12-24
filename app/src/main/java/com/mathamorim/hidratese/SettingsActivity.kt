@@ -271,9 +271,9 @@ class SettingsActivity : AppCompatActivity() {
         val weight = weightStr.toFloatOrNull() ?: 0f
 
         if (weight > 0 && selectedBirthDate != 0L) {
-            val age = calculateAge(selectedBirthDate)
-            val multiplier = getMultiplier(age)
-            val goal = (weight * multiplier).toInt()
+            val age = com.mathamorim.hidratese.util.GoalCalculator.calculateAge(selectedBirthDate)
+            val multiplier = com.mathamorim.hidratese.util.GoalCalculator.getMultiplier(age)
+            val goal = com.mathamorim.hidratese.util.GoalCalculator.calculateDailyGoal(weight, age)
 
             binding.tvCalculatedGoal.text = getString(R.string.current_intake_format, goal)
             binding.tvGoalExplanation.text = getString(R.string.goal_explanation_format, multiplier.toString())
@@ -283,35 +283,18 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun calculateAge(birthDate: Long): Int {
-        val dob = Calendar.getInstance()
-        dob.timeInMillis = birthDate
-        val today = Calendar.getInstance()
+    private fun calculateAge(birthDate: Long): Int =
+        com.mathamorim.hidratese.util.GoalCalculator.calculateAge(birthDate)
 
-        var age = today.get(Calendar.YEAR) - dob.get(Calendar.YEAR)
-        if (today.get(Calendar.DAY_OF_YEAR) < dob.get(Calendar.DAY_OF_YEAR)) {
-            age--
-        }
-        return age
-    }
-
-    private fun getMultiplier(age: Int): Int = calculateMultiplier(age)
-
-    private fun calculateGoal(weight: Float, age: Int): Int = calculateDailyGoal(weight, age)
+    private fun calculateGoal(weight: Float, age: Int): Int =
+        com.mathamorim.hidratese.util.GoalCalculator.calculateDailyGoal(weight, age)
 
     companion object {
-        internal fun calculateMultiplier(age: Int): Int {
-            return when {
-                age <= 17 -> 40
-                age in 18..55 -> 35
-                age in 56..65 -> 30
-                else -> 25
-            }
-        }
+        internal fun calculateMultiplier(age: Int): Int =
+            com.mathamorim.hidratese.util.GoalCalculator.getMultiplier(age)
 
-        internal fun calculateDailyGoal(weight: Float, age: Int): Int {
-            return (weight * calculateMultiplier(age)).toInt()
-        }
+        internal fun calculateDailyGoal(weight: Float, age: Int): Int =
+            com.mathamorim.hidratese.util.GoalCalculator.calculateDailyGoal(weight, age)
     }
 
     private fun saveSettings() {
