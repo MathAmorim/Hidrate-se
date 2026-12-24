@@ -26,6 +26,8 @@ class NotificationHelper(private val context: Context) {
         const val ACTION_ADD_200 = "com.example.base.ACTION_ADD_200"
         const val ACTION_ADD_300 = "com.example.base.ACTION_ADD_300"
         const val ACTION_ADD_500 = "com.example.base.ACTION_ADD_500"
+        const val ACTION_SHOW_NOTIFICATION = "com.example.base.ACTION_SHOW_NOTIFICATION"
+        const val ACTION_DAILY_RESET = "com.example.base.ACTION_DAILY_RESET"
 
         internal fun resolveActiveWindow(
             nowMillis: Long,
@@ -89,7 +91,7 @@ class NotificationHelper(private val context: Context) {
     fun cancelNotifications() {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, NotificationReceiver::class.java).apply {
-             action = "com.example.base.ACTION_SHOW_NOTIFICATION"
+             action = ACTION_SHOW_NOTIFICATION
         }
 
         for (i in 0..10) { // Cancel up to 10 slots
@@ -109,7 +111,7 @@ class NotificationHelper(private val context: Context) {
     // Modified to use fixed IDs for scheduling to allow cancellation
     private fun scheduleAlarmWithId(triggerTime: Long, alarmManager: AlarmManager, id: Int) {
          val intent = Intent(context, NotificationReceiver::class.java).apply {
-            action = "com.example.base.ACTION_SHOW_NOTIFICATION"
+            action = ACTION_SHOW_NOTIFICATION
         }
         
         val pendingIntent = PendingIntent.getBroadcast(
@@ -250,7 +252,7 @@ class NotificationHelper(private val context: Context) {
 
         
         val intent = Intent(context, NotificationReceiver::class.java).apply {
-            action = "android.intent.action.BOOT_COMPLETED" // Reuse boot logic to reschedule
+            action = ACTION_DAILY_RESET
         }
         
         val pendingIntent = PendingIntent.getBroadcast(
