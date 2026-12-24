@@ -11,7 +11,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Calendar
 
 class AchievementRepository(
     private val waterRecordDao: WaterRecordDao,
@@ -21,7 +20,7 @@ class AchievementRepository(
     suspend fun getAchievements(): List<Achievement> = withContext(Dispatchers.IO) {
         val records = waterRecordDao.getAllRecords()
         val user = userDao.getUser()
-        
+
         val achievements = mutableListOf<Achievement>()
 
         // --- Unique Achievements ---
@@ -33,6 +32,7 @@ class AchievementRepository(
                 title = "O Primeiro Gole",
                 description = "Registrou o primeiro consumo de água no aplicativo.",
                 iconResId = R.drawable.ic_droplet,
+                accentColor = COLOR_FIRST_SIP,
                 isUnlocked = records.isNotEmpty(),
                 progress = if (records.isNotEmpty()) 1 else 0,
                 maxProgress = 1
@@ -40,13 +40,14 @@ class AchievementRepository(
         )
 
         // 2. Hidratação Expressa (Express Hydration - Notification)
-        val hasNotificationSource = records.any { it.source == "NOTIFICATION" }
+        val hasNotificationSource = records.any { it.source == HydrationRepository.SOURCE_NOTIFICATION }
         achievements.add(
             Achievement(
                 id = "express_hydration",
                 title = "Hidratação Expressa",
                 description = "Adicionou água diretamente pela Notificação.",
                 iconResId = R.drawable.ic_bell,
+                accentColor = COLOR_NOTIFICATION,
                 isUnlocked = hasNotificationSource,
                 progress = if (hasNotificationSource) 1 else 0,
                 maxProgress = 1
@@ -54,13 +55,14 @@ class AchievementRepository(
         )
 
         // 3. Sempre à Mão (Always Handy - Widget)
-        val hasWidgetSource = records.any { it.source == "WIDGET" }
+        val hasWidgetSource = records.any { it.source == HydrationRepository.SOURCE_WIDGET }
         achievements.add(
             Achievement(
                 id = "always_handy",
                 title = "Sempre à Mão",
                 description = "Adicionou água utilizando o Widget.",
-                iconResId = R.drawable.ic_star, // Placeholder if no widget icon
+                iconResId = R.drawable.ic_star,
+                accentColor = COLOR_WIDGET,
                 isUnlocked = hasWidgetSource,
                 progress = if (hasWidgetSource) 1 else 0,
                 maxProgress = 1
@@ -75,30 +77,26 @@ class AchievementRepository(
                 title = "Madrugador",
                 description = "Bebeu água pela manhã (entre 05:00 e 09:00).",
                 iconResId = R.drawable.ic_day_forecast,
+                accentColor = COLOR_EARLY_BIRD,
                 isUnlocked = hasEarlyDrink,
                 progress = if (hasEarlyDrink) 1 else 0,
                 maxProgress = 1
             )
         )
 
-        // 5. Até a Última Gota (Last Drop - Last hour of active time)
-        // Need user sleep time. Assuming format "HH:mm"
-        var hasLastHourDrink = false
-        if (user != null) {
-            val sleepHour = user.sleepTime.split(":")[0].toIntOrNull() ?: 22
-            hasLastHourDrink = records.any {
-                val calendar = Calendar.getInstance()
-                calendar.timeInMillis = it.timestamp
-                val hour = calendar.get(Calendar.HOUR_OF_DAY)
-                hour == (sleepHour - 1 + 24) % 24 // Simple check for previous hour
-            }
+        // 5. Até a Última Gota (Last Drop - Exact last 60 minutes before sleepTime)
+        val hasLastHourDrink = if (user != null) {
+            records.any { isLastActiveHourTimestamp(it.timestamp, user.sleepTime) }
+        } else {
+            false
         }
         achievements.add(
             Achievement(
                 id = "last_drop",
                 title = "Até a Última Gota",
-                description = "Registrou consumo na última hora do seu horário ativo.",
+                description = "Registrou consumo na última hora antes do seu horário de dormir.",
                 iconResId = R.drawable.ic_night_moon,
+                accentColor = COLOR_LAST_DROP,
                 isUnlocked = hasLastHourDrink,
                 progress = if (hasLastHourDrink) 1 else 0,
                 maxProgress = 1
@@ -118,6 +116,7 @@ class AchievementRepository(
                 title = "Super-Hidratado",
                 description = "Atingiu 200% da meta diária em um único dia.",
                 iconResId = R.drawable.ic_water_tank,
+                accentColor = COLOR_SUPER_HYDRATED,
                 isUnlocked = hasSuperHydrated,
                 progress = if (hasSuperHydrated) 1 else 0,
                 maxProgress = 1
@@ -140,10 +139,12 @@ class AchievementRepository(
                     title = "Chama da Consistência Nível ${index + 1}",
                     description = "$target dias seguidos batendo a meta.",
                     iconResId = R.drawable.ic_fire,
+                    accentColor = if (target >= 100) COLOR_LEGENDARY_STREAK else COLOR_STREAK,
                     isUnlocked = maxStreak >= target,
                     progress = minOf(maxStreak, target),
                     maxProgress = target,
-                    progressUnit = "dias"
+                    progressUnit = "dias",
+                    seriesKey = SERIES_STREAK
                 )
             )
         }
@@ -158,10 +159,12 @@ class AchievementRepository(
                     title = "Oceano Interior Nível ${index + 1}",
                     description = "Bebeu $target Litros no total.",
                     iconResId = R.drawable.ic_glass_water_full,
+                    accentColor = COLOR_VOLUME,
                     isUnlocked = totalVolume >= target,
                     progress = minOf(totalVolume.toInt(), target),
                     maxProgress = target,
-                    progressUnit = "L"
+                    progressUnit = "L",
+                    seriesKey = SERIES_VOLUME
                 )
             )
         }
@@ -182,10 +185,12 @@ class AchievementRepository(
                     title = "Na Mosca Nível ${index + 1}",
                     description = "Bateu a meta $target vezes.",
                     iconResId = R.drawable.ic_target,
+                    accentColor = COLOR_GOALS_MET,
                     isUnlocked = goalsMetCount >= target,
                     progress = minOf(goalsMetCount, target),
                     maxProgress = target,
-                    progressUnit = "metas"
+                    progressUnit = "metas",
+                    seriesKey = SERIES_GOALS_MET
                 )
             )
         }
@@ -196,12 +201,66 @@ class AchievementRepository(
     companion object {
         private val DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
+        private const val MINUTES_PER_DAY = 24 * 60
+        private const val SERIES_STREAK = "streak"
+        private const val SERIES_VOLUME = "volume"
+        private const val SERIES_GOALS_MET = "goals_met"
+
+        // Distinct per-achievement color identities
+        internal const val COLOR_FIRST_SIP = 0xFF06B6D4.toInt()         // Cyan droplet
+        internal const val COLOR_NOTIFICATION = 0xFFF59E0B.toInt()      // Amber bell
+        internal const val COLOR_WIDGET = 0xFFEAB308.toInt()            // Gold star
+        internal const val COLOR_EARLY_BIRD = 0xFFFB923C.toInt()        // Sunrise orange sun
+        internal const val COLOR_LAST_DROP = 0xFF818CF8.toInt()         // Night indigo moon
+        internal const val COLOR_SUPER_HYDRATED = 0xFF3B82F6.toInt()    // Royal blue water tank
+        internal const val COLOR_STREAK = 0xFFEF4444.toInt()            // Fire red-orange
+        internal const val COLOR_LEGENDARY_STREAK = 0xFF22D3EE.toInt()  // Legendary cyan flame
+        internal const val COLOR_VOLUME = 0xFF14B8A6.toInt()            // Ocean teal
+        internal const val COLOR_GOALS_MET = 0xFF10B981.toInt()         // Emerald target
+
         internal fun isEarlyBirdTimestamp(
             timestamp: Long,
             zoneId: ZoneId = ZoneId.systemDefault()
         ): Boolean {
             val hour = Instant.ofEpochMilli(timestamp).atZone(zoneId).hour
             return hour in 5..8
+        }
+
+        /**
+         * Returns true when [timestamp] falls strictly in the last 60 minutes before [sleepTime]
+         * (e.g., sleepTime = "22:30" -> 21:30..22:29; sleepTime = "00:30" -> 23:30..00:29).
+         */
+        internal fun isLastActiveHourTimestamp(
+            timestamp: Long,
+            sleepTime: String,
+            zoneId: ZoneId = ZoneId.systemDefault()
+        ): Boolean {
+            val parts = sleepTime.split(":")
+            val sleepHour = parts.getOrNull(0)?.toIntOrNull() ?: 22
+            val sleepMinute = parts.getOrNull(1)?.toIntOrNull() ?: 0
+            val sleepTotalMinutes = (sleepHour * 60 + sleepMinute) % MINUTES_PER_DAY
+
+            val zoned = Instant.ofEpochMilli(timestamp).atZone(zoneId)
+            val recordMinutes = zoned.hour * 60 + zoned.minute
+
+            val diff = (sleepTotalMinutes - recordMinutes + MINUTES_PER_DAY) % MINUTES_PER_DAY
+            return diff in 1..60
+        }
+
+        /**
+         * Keeps all unlocked achievements plus only the next locked milestone per progressive series,
+         * avoiding visual clutter from future locked tiers while preserving the real total count.
+         */
+        internal fun filterVisibleForDisplay(achievements: List<Achievement>): List<Achievement> {
+            val seenLockedSeries = mutableSetOf<String>()
+            return achievements.filter { item ->
+                val series = item.seriesKey
+                if (series == null || item.isUnlocked) {
+                    true
+                } else {
+                    seenLockedSeries.add(series)
+                }
+            }
         }
 
         internal fun calculateMaxStreak(

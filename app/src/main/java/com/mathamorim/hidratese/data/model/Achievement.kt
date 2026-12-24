@@ -5,8 +5,10 @@ data class Achievement(
     val title: String,
     val description: String,
     val iconResId: Int,
+    val accentColor: Int = 0xFF06B6D4.toInt(),
     val isUnlocked: Boolean = false,
     val progress: Int = 0,
     val maxProgress: Int = 1,
-    val progressUnit: String = ""
+    val progressUnit: String = "",
+    val seriesKey: String? = null
 )
