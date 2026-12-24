@@ -35,32 +35,13 @@ class NotificationHelper(private val context: Context) {
             startMinute: Int,
             endHour: Int,
             endMinute: Int
-        ): Pair<Long, Long> {
-            val wakeUp = java.util.Calendar.getInstance().apply {
-                timeInMillis = nowMillis
-                set(java.util.Calendar.HOUR_OF_DAY, startHour)
-                set(java.util.Calendar.MINUTE, startMinute)
-                set(java.util.Calendar.SECOND, 0)
-                set(java.util.Calendar.MILLISECOND, 0)
-            }
-            val sleep = java.util.Calendar.getInstance().apply {
-                timeInMillis = nowMillis
-                set(java.util.Calendar.HOUR_OF_DAY, endHour)
-                set(java.util.Calendar.MINUTE, endMinute)
-                set(java.util.Calendar.SECOND, 0)
-                set(java.util.Calendar.MILLISECOND, 0)
-            }
-
-            if (sleep.timeInMillis <= wakeUp.timeInMillis) {
-                if (nowMillis < sleep.timeInMillis) {
-                    wakeUp.add(java.util.Calendar.DAY_OF_YEAR, -1)
-                } else {
-                    sleep.add(java.util.Calendar.DAY_OF_YEAR, 1)
-                }
-            }
-
-            return wakeUp.timeInMillis to sleep.timeInMillis
-        }
+        ): Pair<Long, Long> = NotificationScheduleCalculator.resolveActiveWindow(
+            nowMillis = nowMillis,
+            startHour = startHour,
+            startMinute = startMinute,
+            endHour = endHour,
+            endMinute = endMinute
+        )
     }
 
     fun createNotificationChannel() {
@@ -164,76 +145,31 @@ class NotificationHelper(private val context: Context) {
         val endHour = if (sleepParts.size == 2) sleepParts[0] else 22
         val endMinute = if (sleepParts.size == 2) sleepParts[1] else 0
         
-        val now = java.util.Calendar.getInstance()
-        val (wakeUpMillis, sleepMillis) = resolveActiveWindow(
-            nowMillis = now.timeInMillis,
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val decision = NotificationScheduleCalculator.calculateNextNotification(
+            nowMillis = System.currentTimeMillis(),
+            totalWaterMl = totalWater,
+            dailyGoalMl = user.dailyGoal,
             startHour = startHour,
             startMinute = startMinute,
             endHour = endHour,
             endMinute = endMinute
         )
-        val wakeUpToday = java.util.Calendar.getInstance().apply { timeInMillis = wakeUpMillis }
-        val sleepToday = java.util.Calendar.getInstance().apply { timeInMillis = sleepMillis }
 
-        // Se a meta foi batida: programa a "Ponte Matinal" para acordar amanhã e finaliza
-        if (totalWater >= user.dailyGoal) {
-            scheduleNextDayPlanning(startHour, startMinute, alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
-            val prefs = context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
-            prefs.edit().putString("next_alarm_time_str", "Amanhã").apply()
-            return
+        when (decision) {
+            is NotificationScheduleDecision.GoalMetForToday -> {
+                scheduleNextDayPlanning(startHour, startMinute, alarmManager = alarmManager)
+                val prefs = context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
+                prefs.edit().putString("next_alarm_time_str", "Amanhã").apply()
+            }
+            is NotificationScheduleDecision.ScheduleAt -> {
+                scheduleAlarmWithId(decision.triggerTimeMillis, alarmManager, 0)
+                saveAlarmTimeForUI(decision.triggerTimeMillis)
+                if (!decision.isOutsideActiveHours) {
+                    scheduleNextDayPlanning(startHour, startMinute, alarmManager)
+                }
+            }
         }
-        
-        // --- 2. Fora de Horas (Madrugada): Agenda Alarme Estrito para o Acordar ---
-        if (now.timeInMillis < wakeUpToday.timeInMillis || now.timeInMillis >= sleepToday.timeInMillis) {
-             // É noite, agenda o Despertador amanhã ou hoje
-             val nextWakeUp = if (now.timeInMillis >= sleepToday.timeInMillis) {
-                 java.util.Calendar.getInstance().apply {
-                     timeInMillis = wakeUpToday.timeInMillis
-                     add(java.util.Calendar.DAY_OF_YEAR, 1) // É amanhã
-                 }
-             } else {
-                 wakeUpToday // É hoje de manhã
-             }
-             
-             scheduleAlarmWithId(nextWakeUp.timeInMillis, context.getSystemService(Context.ALARM_SERVICE) as AlarmManager, 0)
-             saveAlarmTimeForUI(nextWakeUp.timeInMillis)
-             return
-        }
-
-        // --- 3. Matemática e Jitter (Durante o dia) ---
-        val remainingWater = user.dailyGoal - totalWater
-        // Assumimos "Copo padrão" estimado em cerca de 250ml
-        var glassesRemaining = remainingWater.toFloat() / 250f
-        if (glassesRemaining < 1f) glassesRemaining = 1f // Mesmo se faltar apenas 50ml, trata como 1 ciclo
-
-        val timeRemainingMillis = sleepToday.timeInMillis - now.timeInMillis
-        var baseIntervalMillis = (timeRemainingMillis / glassesRemaining).toLong()
-
-        // Garantir intervalos saudáveis (Mín. 45 min, Máx. 3.5 horas)
-        if (baseIntervalMillis < 45 * 60 * 1000L) baseIntervalMillis = 45 * 60 * 1000L
-        if (baseIntervalMillis > 3.5 * 60 * 60 * 1000L) baseIntervalMillis = (3.5 * 60 * 60 * 1000L).toLong()
-
-        // Aplicar Variação (Jitter de ±20%)
-        val variationPercent = (-20..20).random() / 100.0
-        val jitterMillis = (baseIntervalMillis * variationPercent).toLong()
-        
-        var nextAlarmTime = now.timeInMillis + baseIntervalMillis + jitterMillis
-
-        // Assegurar que o jitter não atire o alarme para depois de dormir ou para o passado
-        if (nextAlarmTime > sleepToday.timeInMillis) {
-            nextAlarmTime = sleepToday.timeInMillis - (15 * 60 * 1000L) // Limite de 15min antes de dormir
-        }
-        if (nextAlarmTime <= now.timeInMillis) {
-             nextAlarmTime = now.timeInMillis + (15 * 60 * 1000L) // Minimo safe de alarme: daqui a 15 mins
-        }
-
-        // Agendar este único pulso (Com Jitter)
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        scheduleAlarmWithId(nextAlarmTime, alarmManager, 0)
-        saveAlarmTimeForUI(nextAlarmTime)
-        
-        // Certificar a ponte matinal, na dúvida
-        scheduleNextDayPlanning(startHour, startMinute, alarmManager)
     }
 
     private fun saveAlarmTimeForUI(timeInMillis: Long) {

@@ -50,4 +50,17 @@ class StreakManagerTest {
 
         assertEquals(0, StreakManager.calculateStreak(records, 2000, zone, today))
     }
+
+    @Test
+    fun `calculateStreakFromDailyTotals handles month boundaries and ignores invalid dates`() {
+        val today = LocalDate.of(2026, 2, 2)
+        val totals = listOf(
+            com.mathamorim.hidratese.data.model.DailyTotal("31/01/2026", 2000),
+            com.mathamorim.hidratese.data.model.DailyTotal("01/02/2026", 2100),
+            com.mathamorim.hidratese.data.model.DailyTotal("02/02/2026", 2000),
+            com.mathamorim.hidratese.data.model.DailyTotal("invalid-date", 5000)
+        )
+
+        assertEquals(3, StreakManager.calculateStreakFromDailyTotals(totals, 2000, zone, today))
+    }
 }
