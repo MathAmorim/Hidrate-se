@@ -389,6 +389,15 @@ class SettingsActivity : AppCompatActivity() {
             } else {
                 notificationHelper.hidePermanentNotification()
             }
+
+            if (!isFirstTimeOnboarding) {
+                notificationHelper.scheduleDailyNotificationsOptimized()
+            }
+
+            val widgetIntent = android.content.Intent(this@SettingsActivity, com.example.base.widget.WaterWidgetProvider::class.java).apply {
+                action = com.example.base.widget.WaterWidgetProvider.ACTION_UPDATE_WIDGET
+            }
+            sendBroadcast(widgetIntent)
             
             withContext(Dispatchers.Main) {
                 if (isFirstTimeOnboarding) {
