@@ -67,18 +67,13 @@ class AchievementRepository(
             )
         )
 
-        // 4. Madrugador (Early Bird - Before 09:00)
-        val hasEarlyDrink = records.any {
-            val calendar = Calendar.getInstance()
-            calendar.timeInMillis = it.timestamp
-            val hour = calendar.get(Calendar.HOUR_OF_DAY)
-            hour < 9
-        }
+        // 4. Madrugador (Early Bird - Between 05:00 and 08:59)
+        val hasEarlyDrink = records.any { isEarlyBirdTimestamp(it.timestamp) }
         achievements.add(
             Achievement(
                 id = "early_bird",
                 title = "Madrugador",
-                description = "Bebeu água antes das 09:00 da manhã.",
+                description = "Bebeu água pela manhã (entre 05:00 e 09:00).",
                 iconResId = R.drawable.ic_day_forecast,
                 isUnlocked = hasEarlyDrink,
                 progress = if (hasEarlyDrink) 1 else 0,
@@ -197,6 +192,14 @@ class AchievementRepository(
 
     companion object {
         private val DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+        internal fun isEarlyBirdTimestamp(
+            timestamp: Long,
+            zoneId: ZoneId = ZoneId.systemDefault()
+        ): Boolean {
+            val hour = Instant.ofEpochMilli(timestamp).atZone(zoneId).hour
+            return hour in 5..8
+        }
 
         internal fun calculateMaxStreak(
             records: List<WaterRecord>,
