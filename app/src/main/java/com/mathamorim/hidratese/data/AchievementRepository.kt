@@ -67,18 +67,13 @@ class AchievementRepository(
             )
         )
 
-        // 4. Madrugador (Early Bird - Before 09:00)
-        val hasEarlyDrink = records.any {
-            val calendar = Calendar.getInstance()
-            calendar.timeInMillis = it.timestamp
-            val hour = calendar.get(Calendar.HOUR_OF_DAY)
-            hour < 9
-        }
+        // 4. Madrugador (Early Bird - Between 05:00 and 08:59)
+        val hasEarlyDrink = records.any { isEarlyBirdTimestamp(it.timestamp) }
         achievements.add(
             Achievement(
                 id = "early_bird",
                 title = "Madrugador",
-                description = "Bebeu água antes das 09:00 da manhã.",
+                description = "Bebeu água pela manhã (entre 05:00 e 09:00).",
                 iconResId = R.drawable.ic_day_forecast,
                 isUnlocked = hasEarlyDrink,
                 progress = if (hasEarlyDrink) 1 else 0,
@@ -147,7 +142,8 @@ class AchievementRepository(
                     iconResId = R.drawable.ic_fire,
                     isUnlocked = maxStreak >= target,
                     progress = minOf(maxStreak, target),
-                    maxProgress = target
+                    maxProgress = target,
+                    progressUnit = "dias"
                 )
             )
         }
@@ -156,7 +152,7 @@ class AchievementRepository(
         val totalVolume = records.sumOf { it.amount.toLong() } / 1000 // Liters
         val volumeLevels = listOf(10, 50, 100, 250)
         volumeLevels.forEachIndexed { index, target ->
-             achievements.add(
+            achievements.add(
                 Achievement(
                     id = "volume_$target",
                     title = "Oceano Interior Nível ${index + 1}",
@@ -164,7 +160,8 @@ class AchievementRepository(
                     iconResId = R.drawable.ic_glass_water_full,
                     isUnlocked = totalVolume >= target,
                     progress = minOf(totalVolume.toInt(), target),
-                    maxProgress = target
+                    maxProgress = target,
+                    progressUnit = "L"
                 )
             )
         }
@@ -172,14 +169,14 @@ class AchievementRepository(
         // Goals Met Calculation
         var goalsMetCount = 0
         if (user != null && user.dailyGoal > 0) {
-             val dailyTotals = records.groupBy { it.date }
+            val dailyTotals = records.groupBy { it.date }
                 .mapValues { entry -> entry.value.sumOf { it.amount } }
-             goalsMetCount = dailyTotals.count { it.value >= user.dailyGoal }
+            goalsMetCount = dailyTotals.count { it.value >= user.dailyGoal }
         }
-        
+
         val goalLevels = listOf(10, 50, 365)
         goalLevels.forEachIndexed { index, target ->
-             achievements.add(
+            achievements.add(
                 Achievement(
                     id = "goals_met_$target",
                     title = "Na Mosca Nível ${index + 1}",
@@ -187,7 +184,8 @@ class AchievementRepository(
                     iconResId = R.drawable.ic_target,
                     isUnlocked = goalsMetCount >= target,
                     progress = minOf(goalsMetCount, target),
-                    maxProgress = target
+                    maxProgress = target,
+                    progressUnit = "metas"
                 )
             )
         }
@@ -197,6 +195,14 @@ class AchievementRepository(
 
     companion object {
         private val DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+        internal fun isEarlyBirdTimestamp(
+            timestamp: Long,
+            zoneId: ZoneId = ZoneId.systemDefault()
+        ): Boolean {
+            val hour = Instant.ofEpochMilli(timestamp).atZone(zoneId).hour
+            return hour in 5..8
+        }
 
         internal fun calculateMaxStreak(
             records: List<WaterRecord>,
