@@ -53,8 +53,8 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.example.base.widget.ACTION_ADD_200" />
-                <action android:name="com.example.base.widget.ACTION_ADD_500" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_200" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_500" />
             </intent-filter>
 
             <meta-data

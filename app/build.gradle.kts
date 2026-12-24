@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.base"
+    namespace = "com.mathamorim.hidratese"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.base"
+        applicationId = "com.mathamorim.hidratese"
         minSdk = 31
         targetSdk = 34
         versionCode = 1
