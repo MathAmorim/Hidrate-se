@@ -57,8 +57,10 @@ class WaterWidgetProvider : AppWidgetProvider() {
                     )
                     db.waterRecordDao().insert(record)
                     
-                    // Check for goal reached notification
-                    com.example.base.util.NotificationHelper(context).showGoalReachedNotification()
+                    val notificationHelper = com.example.base.util.NotificationHelper(context)
+                    // Check for goal reached notification and reschedule next alarm
+                    notificationHelper.showGoalReachedNotification()
+                    notificationHelper.scheduleDailyNotificationsOptimized()
                     
                     // Trigger update for all widgets
                     val appWidgetManager = AppWidgetManager.getInstance(context)

@@ -4,11 +4,14 @@ import com.example.base.R
 import com.example.base.data.dao.UserDao
 import com.example.base.data.dao.WaterRecordDao
 import com.example.base.data.model.Achievement
+import com.example.base.data.model.WaterRecord
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Calendar
-import java.util.Locale
 
 class AchievementRepository(
     private val waterRecordDao: WaterRecordDao,
@@ -128,48 +131,10 @@ class AchievementRepository(
 
         // --- Repetitive Achievements ---
 
-        // Streak Calculation
-        // This is complex. We need to check consecutive days meeting the goal.
-        // For simplicity, let's assume we calculate the *current* streak or *max* streak.
-        // The requirement implies "levels", so we should check if they *ever* reached that streak.
-        // But calculating "max streak ever" from raw records is heavy.
-        // Let's calculate the current streak for now, or a simple max streak if possible.
-        // Actually, we can just group by date, sum amounts, check against goal, then find max sequence.
-        
-        var maxStreak = 0
-        if (user != null && user.dailyGoal > 0) {
-            val dailyTotals = records.groupBy { it.date } // date format YYYY-MM-DD expected
-                .mapValues { entry -> entry.value.sumOf { it.amount } }
-            
-            val sortedDates = dailyTotals.keys.sorted()
-            var currentStreak = 0
-            val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-            
-            // We need to iterate through dates and check continuity
-            // This is a simplified version. A robust one would fill in missing dates with 0.
-            // But here we only have records for days they drank.
-            // If a day is missing, streak breaks.
-            
-            // Let's iterate from first recorded day to last.
-            if (sortedDates.isNotEmpty()) {
-                val firstDate = sdf.parse(sortedDates.first())
-                val lastDate = sdf.parse(sortedDates.last())
-                val calendar = Calendar.getInstance()
-                calendar.time = firstDate!!
-                
-                while (!calendar.time.after(lastDate)) {
-                    val dateStr = sdf.format(calendar.time)
-                    val total = dailyTotals[dateStr] ?: 0
-                    if (total >= user.dailyGoal) {
-                        currentStreak++
-                    } else {
-                        maxStreak = maxOf(maxStreak, currentStreak)
-                        currentStreak = 0
-                    }
-                    calendar.add(Calendar.DAY_OF_YEAR, 1)
-                }
-                maxStreak = maxOf(maxStreak, currentStreak)
-            }
+        val maxStreak = if (user != null && user.dailyGoal > 0) {
+            calculateMaxStreak(records, user.dailyGoal)
+        } else {
+            0
         }
 
         val streakLevels = listOf(3, 7, 14, 30, 100)
@@ -228,5 +193,49 @@ class AchievementRepository(
         }
 
         achievements
+    }
+
+    companion object {
+        private val DATE_FORMATTER: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
+        internal fun calculateMaxStreak(
+            records: List<WaterRecord>,
+            dailyGoal: Int,
+            zoneId: ZoneId = ZoneId.systemDefault()
+        ): Int {
+            if (records.isEmpty() || dailyGoal <= 0) return 0
+
+            val dailyTotals = records.groupBy { record ->
+                parseRecordDate(record, zoneId)
+            }.mapValues { entry ->
+                entry.value.sumOf { it.amount }
+            }
+
+            val successfulDates = dailyTotals
+                .filterValues { it >= dailyGoal }
+                .keys
+                .sorted()
+
+            if (successfulDates.isEmpty()) return 0
+
+            var maxStreak = 1
+            var currentStreak = 1
+            for (i in 1 until successfulDates.size) {
+                if (successfulDates[i] == successfulDates[i - 1].plusDays(1)) {
+                    currentStreak++
+                    if (currentStreak > maxStreak) maxStreak = currentStreak
+                } else {
+                    currentStreak = 1
+                }
+            }
+            return maxStreak
+        }
+
+        private fun parseRecordDate(record: WaterRecord, zoneId: ZoneId): LocalDate {
+            return runCatching { LocalDate.parse(record.date, DATE_FORMATTER) }
+                .getOrElse {
+                    Instant.ofEpochMilli(record.timestamp).atZone(zoneId).toLocalDate()
+                }
+        }
     }
 }

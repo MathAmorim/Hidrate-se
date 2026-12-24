@@ -1,64 +1,44 @@
 package com.example.base.util
 
 import com.example.base.data.model.WaterRecord
-import java.util.Calendar
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 object StreakManager {
 
-    fun calculateStreak(records: List<WaterRecord>, dailyGoal: Int): Int {
-        if (records.isEmpty()) return 0
+    fun calculateStreak(
+        records: List<WaterRecord>,
+        dailyGoal: Int,
+        zoneId: ZoneId = ZoneId.systemDefault(),
+        today: LocalDate = LocalDate.now(zoneId)
+    ): Int {
+        if (records.isEmpty() || dailyGoal <= 0) return 0
 
-        // Group by day and sum amounts
-        val dailyTotals = records.groupBy { 
-            val cal = Calendar.getInstance()
-            cal.timeInMillis = it.timestamp
-            cal.set(Calendar.HOUR_OF_DAY, 0)
-            cal.set(Calendar.MINUTE, 0)
-            cal.set(Calendar.SECOND, 0)
-            cal.set(Calendar.MILLISECOND, 0)
-            cal.timeInMillis
+        val dailyTotals = records.groupBy { record ->
+            Instant.ofEpochMilli(record.timestamp).atZone(zoneId).toLocalDate()
         }.mapValues { entry ->
             entry.value.sumOf { it.amount }
         }
 
-        // Filter days where goal was met
-        val successfulDays = dailyTotals.filter { it.value >= dailyGoal }
-                                        .keys
-                                        .sortedDescending()
+        val successfulDays = dailyTotals
+            .filterValues { it >= dailyGoal }
+            .keys
 
         if (successfulDays.isEmpty()) return 0
 
-        var streak = 0
-        val today = getStartOfDay()
-        val yesterday = today - 86400000
-
-        // Check if the streak is active (today or yesterday must be successful)
-        var currentCheck = if (successfulDays.contains(today)) today else yesterday
-        
-        if (!successfulDays.contains(currentCheck)) {
-             return 0
+        val yesterday = today.minusDays(1)
+        var currentCheck = when {
+            successfulDays.contains(today) -> today
+            successfulDays.contains(yesterday) -> yesterday
+            else -> return 0
         }
 
-        for (day in successfulDays) {
-            if (day == currentCheck) {
-                streak++
-                currentCheck -= 86400000
-            } else if (day > currentCheck) {
-                continue 
-            } else {
-                break
-            }
+        var streak = 0
+        while (successfulDays.contains(currentCheck)) {
+            streak++
+            currentCheck = currentCheck.minusDays(1)
         }
         return streak
-    }
-
-    private fun getStartOfDay(timestamp: Long = System.currentTimeMillis()): Long {
-        val calendar = Calendar.getInstance()
-        calendar.timeInMillis = timestamp
-        calendar.set(Calendar.HOUR_OF_DAY, 0)
-        calendar.set(Calendar.MINUTE, 0)
-        calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND, 0)
-        return calendar.timeInMillis
     }
 }

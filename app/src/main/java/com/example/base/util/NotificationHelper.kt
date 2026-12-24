@@ -26,6 +26,41 @@ class NotificationHelper(private val context: Context) {
         const val ACTION_ADD_200 = "com.example.base.ACTION_ADD_200"
         const val ACTION_ADD_300 = "com.example.base.ACTION_ADD_300"
         const val ACTION_ADD_500 = "com.example.base.ACTION_ADD_500"
+        const val ACTION_SHOW_NOTIFICATION = "com.example.base.ACTION_SHOW_NOTIFICATION"
+        const val ACTION_DAILY_RESET = "com.example.base.ACTION_DAILY_RESET"
+
+        internal fun resolveActiveWindow(
+            nowMillis: Long,
+            startHour: Int,
+            startMinute: Int,
+            endHour: Int,
+            endMinute: Int
+        ): Pair<Long, Long> {
+            val wakeUp = java.util.Calendar.getInstance().apply {
+                timeInMillis = nowMillis
+                set(java.util.Calendar.HOUR_OF_DAY, startHour)
+                set(java.util.Calendar.MINUTE, startMinute)
+                set(java.util.Calendar.SECOND, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+            }
+            val sleep = java.util.Calendar.getInstance().apply {
+                timeInMillis = nowMillis
+                set(java.util.Calendar.HOUR_OF_DAY, endHour)
+                set(java.util.Calendar.MINUTE, endMinute)
+                set(java.util.Calendar.SECOND, 0)
+                set(java.util.Calendar.MILLISECOND, 0)
+            }
+
+            if (sleep.timeInMillis <= wakeUp.timeInMillis) {
+                if (nowMillis < sleep.timeInMillis) {
+                    wakeUp.add(java.util.Calendar.DAY_OF_YEAR, -1)
+                } else {
+                    sleep.add(java.util.Calendar.DAY_OF_YEAR, 1)
+                }
+            }
+
+            return wakeUp.timeInMillis to sleep.timeInMillis
+        }
     }
 
     fun createNotificationChannel() {
@@ -56,7 +91,7 @@ class NotificationHelper(private val context: Context) {
     fun cancelNotifications() {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, NotificationReceiver::class.java).apply {
-             action = "com.example.base.ACTION_SHOW_NOTIFICATION"
+             action = ACTION_SHOW_NOTIFICATION
         }
 
         for (i in 0..10) { // Cancel up to 10 slots
@@ -76,7 +111,7 @@ class NotificationHelper(private val context: Context) {
     // Modified to use fixed IDs for scheduling to allow cancellation
     private fun scheduleAlarmWithId(triggerTime: Long, alarmManager: AlarmManager, id: Int) {
          val intent = Intent(context, NotificationReceiver::class.java).apply {
-            action = "com.example.base.ACTION_SHOW_NOTIFICATION"
+            action = ACTION_SHOW_NOTIFICATION
         }
         
         val pendingIntent = PendingIntent.getBroadcast(
@@ -130,30 +165,15 @@ class NotificationHelper(private val context: Context) {
         val endMinute = if (sleepParts.size == 2) sleepParts[1] else 0
         
         val now = java.util.Calendar.getInstance()
-        
-        // --- 1. Ponte Matinal para o dia seguinte ---
-        val wakeUpToday = java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.HOUR_OF_DAY, startHour)
-            set(java.util.Calendar.MINUTE, startMinute)
-            set(java.util.Calendar.SECOND, 0)
-        }
-        
-        val sleepToday = java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.HOUR_OF_DAY, endHour)
-            set(java.util.Calendar.MINUTE, endMinute)
-            set(java.util.Calendar.SECOND, 0)
-        }
-        
-        // Se a hora de dormir for menor que acordar (ex: dorme à 01h e acorda às 08h), cruza a meia-noite
-        if (sleepToday.timeInMillis <= wakeUpToday.timeInMillis) {
-            if (now.get(java.util.Calendar.HOUR_OF_DAY) < 12) {
-                // De manhã: a hora de dormir é hoje à noite/madrugada de amanhã
-                 sleepToday.add(java.util.Calendar.DAY_OF_YEAR, 1)
-            } else {
-                 // De tarde/noite: a hora de dormir é amanhã de madrugada, wakeUp foi hoje de manhã
-                 sleepToday.add(java.util.Calendar.DAY_OF_YEAR, 1)
-            }
-        }
+        val (wakeUpMillis, sleepMillis) = resolveActiveWindow(
+            nowMillis = now.timeInMillis,
+            startHour = startHour,
+            startMinute = startMinute,
+            endHour = endHour,
+            endMinute = endMinute
+        )
+        val wakeUpToday = java.util.Calendar.getInstance().apply { timeInMillis = wakeUpMillis }
+        val sleepToday = java.util.Calendar.getInstance().apply { timeInMillis = sleepMillis }
 
         // Se a meta foi batida: programa a "Ponte Matinal" para acordar amanhã e finaliza
         if (totalWater >= user.dailyGoal) {
@@ -232,7 +252,7 @@ class NotificationHelper(private val context: Context) {
 
         
         val intent = Intent(context, NotificationReceiver::class.java).apply {
-            action = "android.intent.action.BOOT_COMPLETED" // Reuse boot logic to reschedule
+            action = ACTION_DAILY_RESET
         }
         
         val pendingIntent = PendingIntent.getBroadcast(
