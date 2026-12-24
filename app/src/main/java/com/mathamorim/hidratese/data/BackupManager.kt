@@ -27,12 +27,6 @@ import javax.crypto.spec.SecretKeySpec
 class BackupManager(private val context: Context) {
 
     private val gson = Gson()
-    // Hardcoded key for simplicity as per plan. In production, use Android Keystore.
-    // 32 bytes for AES-256
-    private val SECRET_KEY_BYTES = "HidrateSeAppBackupKey2024Secret!".toByteArray(StandardCharsets.UTF_8)
-    private val ALGORITHM = "AES/GCM/NoPadding"
-    private val TAG_LENGTH_BIT = 128
-    private val IV_LENGTH_BYTE = 12
 
     suspend fun performBackup(): Result<String> = withContext(Dispatchers.IO) {
         try {
@@ -83,8 +77,16 @@ class BackupManager(private val context: Context) {
                 }
             }
             
-            // Achievements are recalculated automatically based on records.
-            
+            // Sync notifications & widget with restored user state
+            val notificationHelper = com.mathamorim.hidratese.util.NotificationHelper(context)
+            notificationHelper.createNotificationChannel()
+            if (backupData.user?.isPermanentNotificationEnabled == true) {
+                notificationHelper.showPermanentNotification()
+            } else {
+                notificationHelper.hidePermanentNotification()
+            }
+            notificationHelper.scheduleDailyNotificationsOptimized()
+
             // Update Widget
             val intent = Intent(context, WaterWidgetProvider::class.java)
             intent.action = WaterWidgetProvider.ACTION_UPDATE_WIDGET
@@ -97,44 +99,55 @@ class BackupManager(private val context: Context) {
         }
     }
 
-    private fun encrypt(data: String): ByteArray {
-        val cipher = Cipher.getInstance(ALGORITHM)
-        val keySpec = SecretKeySpec(SECRET_KEY_BYTES, "AES")
-        
-        // Generate random IV
-        val iv = ByteArray(IV_LENGTH_BYTE)
-        java.security.SecureRandom().nextBytes(iv)
-        val ivSpec = GCMParameterSpec(TAG_LENGTH_BIT, iv)
-        
-        cipher.init(Cipher.ENCRYPT_MODE, keySpec, ivSpec)
-        val cipherText = cipher.doFinal(data.toByteArray(StandardCharsets.UTF_8))
-        
-        // Prepend IV to cipherText
-        val output = ByteArray(iv.size + cipherText.size)
-        System.arraycopy(iv, 0, output, 0, iv.size)
-        System.arraycopy(cipherText, 0, output, iv.size, cipherText.size)
-        
-        return output
-    }
+    private fun encrypt(data: String): ByteArray = encryptPayload(data)
 
-    private fun decrypt(encryptedData: ByteArray): String {
-        val cipher = Cipher.getInstance(ALGORITHM)
-        val keySpec = SecretKeySpec(SECRET_KEY_BYTES, "AES")
-        
-        // Extract IV
-        val iv = ByteArray(IV_LENGTH_BYTE)
-        System.arraycopy(encryptedData, 0, iv, 0, iv.size)
-        val ivSpec = GCMParameterSpec(TAG_LENGTH_BIT, iv)
-        
-        // Extract CipherText
-        val cipherTextSize = encryptedData.size - iv.size
-        val cipherText = ByteArray(cipherTextSize)
-        System.arraycopy(encryptedData, iv.size, cipherText, 0, cipherTextSize)
-        
-        cipher.init(Cipher.DECRYPT_MODE, keySpec, ivSpec)
-        val plainTextBytes = cipher.doFinal(cipherText)
-        
-        return String(plainTextBytes, StandardCharsets.UTF_8)
+    private fun decrypt(encryptedData: ByteArray): String = decryptPayload(encryptedData)
+
+    companion object {
+        // Hardcoded key for simplicity as per plan. In production, use Android Keystore.
+        // 32 bytes for AES-256
+        private val SECRET_KEY_BYTES = "HidrateSeAppBackupKey2024Secret!".toByteArray(StandardCharsets.UTF_8)
+        private const val ALGORITHM = "AES/GCM/NoPadding"
+        private const val TAG_LENGTH_BIT = 128
+        private const val IV_LENGTH_BYTE = 12
+
+        internal fun encryptPayload(data: String): ByteArray {
+            val cipher = Cipher.getInstance(ALGORITHM)
+            val keySpec = SecretKeySpec(SECRET_KEY_BYTES, "AES")
+
+            val iv = ByteArray(IV_LENGTH_BYTE)
+            java.security.SecureRandom().nextBytes(iv)
+            val ivSpec = GCMParameterSpec(TAG_LENGTH_BIT, iv)
+
+            cipher.init(Cipher.ENCRYPT_MODE, keySpec, ivSpec)
+            val cipherText = cipher.doFinal(data.toByteArray(StandardCharsets.UTF_8))
+
+            val output = ByteArray(iv.size + cipherText.size)
+            System.arraycopy(iv, 0, output, 0, iv.size)
+            System.arraycopy(cipherText, 0, output, iv.size, cipherText.size)
+            return output
+        }
+
+        internal fun decryptPayload(encryptedData: ByteArray): String {
+            require(encryptedData.size > IV_LENGTH_BYTE) {
+                "Arquivo de backup corrompido ou vazio."
+            }
+
+            val cipher = Cipher.getInstance(ALGORITHM)
+            val keySpec = SecretKeySpec(SECRET_KEY_BYTES, "AES")
+
+            val iv = ByteArray(IV_LENGTH_BYTE)
+            System.arraycopy(encryptedData, 0, iv, 0, iv.size)
+            val ivSpec = GCMParameterSpec(TAG_LENGTH_BIT, iv)
+
+            val cipherTextSize = encryptedData.size - iv.size
+            val cipherText = ByteArray(cipherTextSize)
+            System.arraycopy(encryptedData, iv.size, cipherText, 0, cipherTextSize)
+
+            cipher.init(Cipher.DECRYPT_MODE, keySpec, ivSpec)
+            val plainTextBytes = cipher.doFinal(cipherText)
+            return String(plainTextBytes, StandardCharsets.UTF_8)
+        }
     }
 
     private fun saveFileToDownloads(fileName: String, data: ByteArray): Uri? {
