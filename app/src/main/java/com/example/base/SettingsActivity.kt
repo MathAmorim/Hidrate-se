@@ -328,17 +328,23 @@ class SettingsActivity : AppCompatActivity() {
         return age
     }
 
-    private fun getMultiplier(age: Int): Int {
-        return when {
-            age < 17 -> 40
-            age in 18..55 -> 35
-            age in 56..65 -> 30
-            else -> 25
-        }
-    }
+    private fun getMultiplier(age: Int): Int = calculateMultiplier(age)
 
-    private fun calculateGoal(weight: Float, age: Int): Int {
-        return (weight * getMultiplier(age)).toInt()
+    private fun calculateGoal(weight: Float, age: Int): Int = calculateDailyGoal(weight, age)
+
+    companion object {
+        internal fun calculateMultiplier(age: Int): Int {
+            return when {
+                age <= 17 -> 40
+                age in 18..55 -> 35
+                age in 56..65 -> 30
+                else -> 25
+            }
+        }
+
+        internal fun calculateDailyGoal(weight: Float, age: Int): Int {
+            return (weight * calculateMultiplier(age)).toInt()
+        }
     }
 
     private fun saveSettings() {
