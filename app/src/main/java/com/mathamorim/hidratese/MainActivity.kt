@@ -1,13 +1,10 @@
 package com.mathamorim.hidratese
 
-import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.view.animation.BounceInterpolator
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -37,8 +34,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var historyAdapter: HistoryAdapter
     private lateinit var notificationHelper: NotificationHelper
 
-    private var fireAnimatorSet: AnimatorSet? = null
     private var lastObservedIntake: Int = -1
+    private var lastObservedStreak: Int = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -168,32 +165,11 @@ class MainActivity : AppCompatActivity() {
         }
         lastObservedIntake = state.currentIntake
 
-        animateFire()
-    }
-
-    private fun animateFire() {
-        if (fireAnimatorSet != null) return
-
-        val scaleX = ObjectAnimator.ofFloat(binding.ivStreakFire, "scaleX", 1f, 1.3f, 0.9f, 1f).apply {
-            duration = 1200
-            repeatCount = ValueAnimator.INFINITE
+        binding.ivStreakFire.setStreak(state.streak)
+        if (lastObservedStreak != -1 && state.streak > lastObservedStreak) {
+            binding.ivStreakFire.triggerIgnite()
         }
-        val scaleY = ObjectAnimator.ofFloat(binding.ivStreakFire, "scaleY", 1f, 1.3f, 0.9f, 1f).apply {
-            duration = 1200
-            repeatCount = ValueAnimator.INFINITE
-        }
-
-        fireAnimatorSet = AnimatorSet().apply {
-            playTogether(scaleX, scaleY)
-            interpolator = BounceInterpolator()
-            start()
-        }
-    }
-
-    override fun onDestroy() {
-        fireAnimatorSet?.cancel()
-        fireAnimatorSet = null
-        super.onDestroy()
+        lastObservedStreak = state.streak
     }
 
     private fun animateEntry() {
