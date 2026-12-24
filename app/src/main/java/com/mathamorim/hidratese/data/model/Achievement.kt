@@ -7,5 +7,6 @@ data class Achievement(
     val iconResId: Int,
     val isUnlocked: Boolean = false,
     val progress: Int = 0,
-    val maxProgress: Int = 1
+    val maxProgress: Int = 1,
+    val progressUnit: String = ""
 )

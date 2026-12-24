@@ -142,7 +142,8 @@ class AchievementRepository(
                     iconResId = R.drawable.ic_fire,
                     isUnlocked = maxStreak >= target,
                     progress = minOf(maxStreak, target),
-                    maxProgress = target
+                    maxProgress = target,
+                    progressUnit = "dias"
                 )
             )
         }
@@ -151,7 +152,7 @@ class AchievementRepository(
         val totalVolume = records.sumOf { it.amount.toLong() } / 1000 // Liters
         val volumeLevels = listOf(10, 50, 100, 250)
         volumeLevels.forEachIndexed { index, target ->
-             achievements.add(
+            achievements.add(
                 Achievement(
                     id = "volume_$target",
                     title = "Oceano Interior Nível ${index + 1}",
@@ -159,7 +160,8 @@ class AchievementRepository(
                     iconResId = R.drawable.ic_glass_water_full,
                     isUnlocked = totalVolume >= target,
                     progress = minOf(totalVolume.toInt(), target),
-                    maxProgress = target
+                    maxProgress = target,
+                    progressUnit = "L"
                 )
             )
         }
@@ -167,14 +169,14 @@ class AchievementRepository(
         // Goals Met Calculation
         var goalsMetCount = 0
         if (user != null && user.dailyGoal > 0) {
-             val dailyTotals = records.groupBy { it.date }
+            val dailyTotals = records.groupBy { it.date }
                 .mapValues { entry -> entry.value.sumOf { it.amount } }
-             goalsMetCount = dailyTotals.count { it.value >= user.dailyGoal }
+            goalsMetCount = dailyTotals.count { it.value >= user.dailyGoal }
         }
-        
+
         val goalLevels = listOf(10, 50, 365)
         goalLevels.forEachIndexed { index, target ->
-             achievements.add(
+            achievements.add(
                 Achievement(
                     id = "goals_met_$target",
                     title = "Na Mosca Nível ${index + 1}",
@@ -182,7 +184,8 @@ class AchievementRepository(
                     iconResId = R.drawable.ic_target,
                     isUnlocked = goalsMetCount >= target,
                     progress = minOf(goalsMetCount, target),
-                    maxProgress = target
+                    maxProgress = target,
+                    progressUnit = "metas"
                 )
             )
         }
