@@ -30,4 +30,10 @@ interface WaterRecordDao {
 
     @Query("SELECT * FROM water_record_table ORDER BY timestamp DESC")
     suspend fun getAllRecords(): List<WaterRecord>
+
+    @Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun insertAll(records: List<WaterRecord>)
+
+    @Query("DELETE FROM water_record_table")
+    suspend fun deleteAll()
 }

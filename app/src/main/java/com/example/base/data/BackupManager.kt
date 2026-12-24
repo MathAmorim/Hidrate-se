@@ -8,6 +8,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
 import android.content.Intent
+import androidx.room.withTransaction
 import com.example.base.widget.WaterWidgetProvider
 import com.example.base.data.model.BackupData
 import com.google.gson.Gson
@@ -62,48 +63,24 @@ class BackupManager(private val context: Context) {
             val inputStream = context.contentResolver.openInputStream(uri)
                 ?: return@withContext Result.failure(Exception("Não foi possível abrir o arquivo."))
             
-            val encryptedBytes = inputStream.readBytes()
-            inputStream.close()
+            val encryptedBytes = inputStream.use { it.readBytes() }
             
             val jsonData = decrypt(encryptedBytes)
             val backupData = gson.fromJson(jsonData, BackupData::class.java)
+                ?: return@withContext Result.failure(Exception("Arquivo de backup inválido."))
             
             val db = AppDatabase.getDatabase(context)
-            db.runInTransaction {
-                // Clear existing data? Or merge? Plan said overwrite.
-                // We don't have a clearAll method in DAOs yet, let's assume we need to implement or just delete all.
-                // For now, I'll use a raw query or loop delete if needed, but better to add clear methods to DAO later.
-                // Actually, let's just insert with REPLACE strategy for User, but for records we might duplicate if IDs match or auto-generate.
-                // To do a clean restore, we should delete all first.
-                // Since I can't easily modify DAO inside this transaction block without casting or access, 
-                // I will do it via the DAO methods which are suspend functions, so I can't use runInTransaction easily with them directly if they are suspend.
-                // But Room runInTransaction takes a Runnable.
-                // Let's do it sequentially.
-            }
-            
-            // Manual "transaction" logic
-            // 1. Delete all
-            // We need to add deleteAll to DAOs or use raw query.
-            // Since I didn't add deleteAll to DAOs in the plan, I'll use a workaround or add them now if I can.
-            // I'll assume I can add them or use a raw query via `db.openHelper.writableDatabase`.
-            
-            // Safe approach: Delete all records one by one or via a new DAO method if I modify it.
-            // Let's modify DAOs in next steps to support clearing. For now, I will try to use what I have.
-            // WaterRecordDao has no delete all.
-            // I will implement a `clearAllTables` logic using Room's built-in method if available or just raw SQL.
-            
-            db.clearAllTables() // This is available in RoomDatabase!
-            
-            // 2. Insert new
-            if (backupData.user != null) {
-                db.userDao().insertUser(backupData.user)
-            }
-            
-            backupData.records.forEach { record ->
-                // We want to keep the original IDs or let them regenerate?
-                // If we keep IDs, we might have conflicts if we didn't clear properly.
-                // Since we cleared all tables, we can insert them as is.
-                db.waterRecordDao().insert(record)
+            db.withTransaction {
+                db.waterRecordDao().deleteAll()
+                db.userDao().deleteAll()
+
+                if (backupData.user != null) {
+                    db.userDao().insertUser(backupData.user)
+                }
+
+                if (backupData.records.isNotEmpty()) {
+                    db.waterRecordDao().insertAll(backupData.records)
+                }
             }
             
             // Achievements are recalculated automatically based on records.

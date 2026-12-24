@@ -16,4 +16,7 @@ interface UserDao {
 
     @Query("UPDATE user_table SET dailyGoal = :goal WHERE id = :id")
     suspend fun updateGoal(id: Int, goal: Int)
+
+    @Query("DELETE FROM user_table")
+    suspend fun deleteAll()
 }
