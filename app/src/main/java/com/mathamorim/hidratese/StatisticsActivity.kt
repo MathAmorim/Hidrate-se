@@ -84,8 +84,8 @@ class StatisticsActivity : AppCompatActivity() {
 
             val user = db.userDao().getUser()
             val goal = user?.dailyGoal ?: 2000
-            val allRecords = db.waterRecordDao().getAllRecords()
-            val streak = StreakManager.calculateStreak(allRecords, goal)
+            val dailyTotals = db.waterRecordDao().getDailyTotals()
+            val streak = StreakManager.calculateStreakFromDailyTotals(dailyTotals, goal)
 
             val weeklyData = getDailyTotals(7)
             val weeklyAvg = if (weeklyData.isNotEmpty()) weeklyData.values.sum() / 7 else 0

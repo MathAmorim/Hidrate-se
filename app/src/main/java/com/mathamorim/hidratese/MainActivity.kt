@@ -14,17 +14,18 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.GravityCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mathamorim.hidratese.adapter.HistoryAdapter
 import com.mathamorim.hidratese.data.AppDatabase
-import com.mathamorim.hidratese.data.model.WaterRecord
 import com.mathamorim.hidratese.databinding.ActivityMainBinding
-import com.mathamorim.hidratese.util.DateUtils
 import com.mathamorim.hidratese.util.MotivationManager
 import com.mathamorim.hidratese.util.NotificationHelper
-import com.mathamorim.hidratese.util.StreakManager
-import com.mathamorim.hidratese.widget.WaterWidgetProvider
+import com.mathamorim.hidratese.viewmodel.MainUiState
+import com.mathamorim.hidratese.viewmodel.MainViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,6 +34,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var db: AppDatabase
+    private lateinit var viewModel: MainViewModel
     private lateinit var historyAdapter: HistoryAdapter
     private lateinit var notificationHelper: NotificationHelper
 
@@ -44,6 +46,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         db = AppDatabase.getDatabase(this)
+        viewModel = ViewModelProvider(this)[MainViewModel::class.java]
 
         lifecycleScope.launch(Dispatchers.Main) {
             val user = withContext(Dispatchers.IO) { db.userDao().getUser() }
@@ -73,13 +76,24 @@ class MainActivity : AppCompatActivity() {
         checkNotificationPermissions()
         setupNavigation()
         setupButtons()
-        loadWaterData()
+        observeUiState()
     }
 
     override fun onResume() {
         super.onResume()
         if (::binding.isInitialized) {
-            loadWaterData()
+            viewModel.refreshDayWindowIfNeeded()
+            updateNextNotificationUI()
+        }
+    }
+
+    private fun observeUiState() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state ->
+                    updateUI(state)
+                }
+            }
         }
     }
 
@@ -119,47 +133,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
-        binding.btnAdd200.setOnClickListener { addWater(200) }
-        binding.btnAdd300.setOnClickListener { addWater(300) }
-        binding.btnAdd500.setOnClickListener { addWater(500) }
+        binding.btnAdd200.setOnClickListener { viewModel.addWater(200) }
+        binding.btnAdd300.setOnClickListener { viewModel.addWater(300) }
+        binding.btnAdd500.setOnClickListener { viewModel.addWater(500) }
 
         animateEntry()
     }
 
-    private fun addWater(amount: Int) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            com.mathamorim.hidratese.data.HydrationRepository(this@MainActivity)
-                .recordWaterIntake(amount, com.mathamorim.hidratese.data.HydrationRepository.SOURCE_APP)
-            loadWaterData()
-        }
-    }
-
-    private fun loadWaterData() {
-        lifecycleScope.launch(Dispatchers.IO) {
-            val todayStart = DateUtils.getStartOfDay()
-            val todayEnd = DateUtils.getEndOfDay()
-            val total = db.waterRecordDao().getTotalForDay(todayStart, todayEnd) ?: 0
-
-            val user = db.userDao().getUser()
-            val goal = user?.dailyGoal ?: 2000
-            val userName = user?.name ?: "Usuário"
-
-            val allRecords = db.waterRecordDao().getAllRecords()
-            val streak = StreakManager.calculateStreak(allRecords, goal)
-            val history = db.waterRecordDao().getRecordsForDay(todayStart, todayEnd)
-
-            withContext(Dispatchers.Main) {
-                updateUI(total, goal, userName, streak, history)
-            }
-        }
-    }
-
-    private fun updateUI(current: Int, goal: Int, userName: String, streak: Int, history: List<WaterRecord>) {
+    private fun updateUI(state: MainUiState) {
         updateNextNotificationUI()
 
-        binding.tvCurrentIntake.text = getString(R.string.current_intake_format, current)
-        binding.tvGoal.text = getString(R.string.goal_format, goal)
-        val percentage = if (goal > 0) (current * 100 / goal) else 0
+        binding.tvCurrentIntake.text = getString(R.string.current_intake_format, state.currentIntake)
+        binding.tvGoal.text = getString(R.string.goal_format, state.dailyGoal)
+        val percentage = if (state.dailyGoal > 0) (state.currentIntake * 100 / state.dailyGoal) else 0
         binding.tvPercentage.text = getString(R.string.percentage_format, percentage)
 
         val targetProgress = percentage.coerceIn(0, 100)
@@ -169,12 +155,12 @@ class MainActivity : AppCompatActivity() {
             start()
         }
 
-        binding.tvGreeting.text = getString(R.string.greeting_format, userName)
-        binding.tvStreakDays.text = resources.getQuantityString(R.plurals.streak_days, streak, streak)
+        binding.tvGreeting.text = getString(R.string.greeting_format, state.userName)
+        binding.tvStreakDays.text = resources.getQuantityString(R.plurals.streak_days, state.streak, state.streak)
         binding.tvMotivation.text = MotivationManager.getPhrase(percentage)
 
-        historyAdapter.updateData(history)
-        binding.tvTotalEntries.text = resources.getQuantityString(R.plurals.total_entries, history.size, history.size)
+        historyAdapter.updateData(state.history)
+        binding.tvTotalEntries.text = resources.getQuantityString(R.plurals.total_entries, state.history.size, state.history.size)
 
         animateWave()
         animateFire()
