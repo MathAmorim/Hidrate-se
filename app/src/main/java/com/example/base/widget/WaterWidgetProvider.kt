@@ -120,7 +120,6 @@ class WaterWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_group_success, View.VISIBLE)
             
             // Set dynamic success text
-            val incentive = MotivationManager.getPhrase(percentage)
             views.setTextViewText(R.id.widget_tv_success_sub, incentive)
         } else {
             views.setViewVisibility(R.id.widget_group_normal, View.VISIBLE)

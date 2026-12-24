@@ -146,7 +146,16 @@ class MainActivity : AppCompatActivity() {
             true
         }
 
-
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    drawerLayout.closeDrawer(GravityCompat.START)
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
     }
 
     private fun setupButtons() {
@@ -343,13 +352,5 @@ class MainActivity : AppCompatActivity() {
         val nextTimeStr = prefs.getString("next_alarm_time_str", "---")
         
         tvNextNotification.text = getString(R.string.next_notification_format, nextTimeStr)
-    }
-
-    override fun onBackPressed() {
-        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            drawerLayout.closeDrawer(GravityCompat.START)
-        } else {
-            super.onBackPressed()
-        }
     }
 }
