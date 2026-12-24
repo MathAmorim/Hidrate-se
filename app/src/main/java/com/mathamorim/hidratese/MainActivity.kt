@@ -9,7 +9,6 @@ import android.os.Build
 import android.os.Bundle
 import android.view.animation.BounceInterpolator
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.LinearInterpolator
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -38,8 +37,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var historyAdapter: HistoryAdapter
     private lateinit var notificationHelper: NotificationHelper
 
-    private var waveAnimator: ObjectAnimator? = null
     private var fireAnimatorSet: AnimatorSet? = null
+    private var lastObservedIntake: Int = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -162,22 +161,14 @@ class MainActivity : AppCompatActivity() {
         historyAdapter.updateData(state.history)
         binding.tvTotalEntries.text = resources.getQuantityString(R.plurals.total_entries, state.history.size, state.history.size)
 
-        animateWave()
-        animateFire()
-    }
-
-    private fun animateWave() {
-        binding.waterWave.post {
-            if (waveAnimator == null) {
-                waveAnimator = ObjectAnimator.ofFloat(binding.waterWave, "translationX", -100f, 100f).apply {
-                    duration = 3000
-                    repeatCount = ValueAnimator.INFINITE
-                    repeatMode = ValueAnimator.REVERSE
-                    interpolator = LinearInterpolator()
-                    start()
-                }
-            }
+        val isInitialLoad = lastObservedIntake == -1
+        binding.waterWave.setProgress(percentage, animate = !isInitialLoad)
+        if (!isInitialLoad && state.currentIntake > lastObservedIntake) {
+            binding.waterWave.triggerRipple()
         }
+        lastObservedIntake = state.currentIntake
+
+        animateFire()
     }
 
     private fun animateFire() {
@@ -200,8 +191,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        waveAnimator?.cancel()
-        waveAnimator = null
         fireAnimatorSet?.cancel()
         fireAnimatorSet = null
         super.onDestroy()
