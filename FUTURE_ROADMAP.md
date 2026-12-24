@@ -1,0 +1,39 @@
+# Roadmap Futuro — Hidrate-se
+
+Propostas de melhorias de UX e novas funcionalidades documentadas para implementação futura.
+
+---
+
+## 1. Melhorias de UX e Funcionalidades Parcialmente Preparadas
+
+1. **Quantidade Personalizada (Custom Amount)**
+   - O layout `app/src/main/res/layout/dialog_custom_amount.xml` já existe no repositório, mas ainda não está conectado na `MainActivity`.
+   - Adicionar um botão `+ Outro` (ou long-press) no dashboard para abrir o diálogo e registrar qualquer valor em ml.
+
+2. **Desfazer / Excluir Registro do Histórico**
+   - Permitir apagar um registro adicionado por engano no histórico do dia (swipe-to-delete ou botão de exclusão no `HistoryAdapter` + `Snackbar` com opção **Desfazer**).
+   - Adicionar método `@Delete` no `WaterRecordDao` e recalcular total, streak, notificação permanente e widget após exclusão.
+
+3. **Meta Manual Opcional**
+   - Permitir que o usuário ative um toggle **"Usar meta personalizada"** em `SettingsActivity` para definir manualmente a meta diária em ml (útil para atletas, climas quentes ou recomendação médica), sem ficar restrito à fórmula `peso × ml/kg`.
+
+4. **Feedback Visual ao Desbloquear Conquistas**
+   - Persistir quais IDs de conquista já foram notificados ao usuário e exibir um toast/banner ou notificação discreta no momento em que uma nova medalha for desbloqueada.
+
+5. **Indicador de Status Real das Permissões**
+   - Na tela de configurações (`SettingsActivity`), mostrar um ícone de status (ativo/pendente) ao lado de **Notificações**, **Alarmes Exatos** e **Otimização de Bateria** consultando as APIs do Android em tempo real (`onResume`).
+
+6. **Segurança Aprimorada no Backup (`.hds`)**
+   - Permitir que o usuário defina uma **senha opcional** ao exportar o backup (derivando a chave AES-256 via PBKDF2 com salt aleatório), mantendo compatibilidade retroativa para restaurar backups antigos gerados com a chave padrão.
+
+---
+
+## 2. Novas Funcionalidades
+
+- **Tipos de Bebida com Fator de Hidratação:** suporte a água (100%), chá/água de coco (95%), suco/leite (85–90%) e café (80%), com ícones distintos no histórico.
+- **Ajuste Climático / Atividade Física:** atalho rápido no dashboard (ex.: *"Dia quente +300ml"* ou *"Treinei hoje +500ml"*) que soma um bônus temporário à meta apenas naquele dia.
+- **Copos Favoritos Personalizáveis:** permitir configurar os valores dos 3 botões rápidos (ex.: garrafa de `750ml` em vez de `300ml`).
+- **Integração com Health Connect (Android):** sincronizar automaticamente o consumo de água (`HydrationRecord`) com Google Fit / Samsung Health via Jetpack Health Connect.
+- **Widget Extra (2x2 ou Circular) + Material You (Dynamic Color):** aproveitar `minSdk = 31` (Android 12+) para suportar cores dinâmicas do papel de parede e oferecer um segundo widget compacto com gráfico circular.
+- **Exportar Relatório em CSV:** além do backup criptografado `.hds`, permitir exportar o histórico em formato CSV para análise em planilhas ou compartilhamento com nutricionista.
+- **Modo "Não Perturbe" / Pausa Temporária:** botão para pausar lembretes por um período (ex.: 2 horas) sem precisar alterar os horários fixos de acordar/dormir.
