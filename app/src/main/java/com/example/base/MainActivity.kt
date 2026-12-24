@@ -45,6 +45,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var historyAdapter: HistoryAdapter
     
     private lateinit var notificationHelper: NotificationHelper
+    private var waveAnimator: android.animation.ObjectAnimator? = null
+    private var fireAnimatorSet: android.animation.AnimatorSet? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -239,42 +241,52 @@ class MainActivity : AppCompatActivity() {
         historyAdapter.updateData(history)
         tvTotalEntries.text = resources.getQuantityString(R.plurals.total_entries, history.size, history.size)
 
-        animateWave(percentage)
-        animateFire(current, goal)
+        animateWave()
+        animateFire()
     }
     
-    private fun animateWave(percentage: Int) {
+    private fun animateWave() {
         // User requested to remove the rising animation and keep it in initial state.
         // We only start the horizontal flow if not already running.
-        
         waterWave.post {
-            if (waterWave.animation == null) {
-                val flowAnim = android.animation.ObjectAnimator.ofFloat(waterWave, "translationX", -100f, 100f).apply {
+            if (waveAnimator == null) {
+                waveAnimator = android.animation.ObjectAnimator.ofFloat(waterWave, "translationX", -100f, 100f).apply {
                     duration = 3000
                     repeatCount = android.animation.ValueAnimator.INFINITE
                     repeatMode = android.animation.ValueAnimator.REVERSE
                     interpolator = android.view.animation.LinearInterpolator()
+                    start()
                 }
-                flowAnim.start()
             }
         }
     }
 
-    private fun animateFire(totalConsumed: Int, dailyGoal: Int) {
+    private fun animateFire() {
+        if (fireAnimatorSet != null) return
+
         val fireIcon = findViewById<android.widget.ImageView>(R.id.iv_streak_fire)
-        
-        val scaleX = android.animation.ObjectAnimator.ofFloat(fireIcon, "scaleX", 1f, 1.3f, 0.9f, 1f)
-        val scaleY = android.animation.ObjectAnimator.ofFloat(fireIcon, "scaleY", 1f, 1.3f, 0.9f, 1f)
-        
-        android.animation.AnimatorSet().apply {
-            lifecycleScope.launch {
-                notificationHelper.showPermanentNotification()
-            }
+        val scaleX = android.animation.ObjectAnimator.ofFloat(fireIcon, "scaleX", 1f, 1.3f, 0.9f, 1f).apply {
+            duration = 1200
+            repeatCount = android.animation.ValueAnimator.INFINITE
+        }
+        val scaleY = android.animation.ObjectAnimator.ofFloat(fireIcon, "scaleY", 1f, 1.3f, 0.9f, 1f).apply {
+            duration = 1200
+            repeatCount = android.animation.ValueAnimator.INFINITE
+        }
+
+        fireAnimatorSet = android.animation.AnimatorSet().apply {
+            playTogether(scaleX, scaleY)
             interpolator = android.view.animation.BounceInterpolator()
-            scaleX.repeatCount = android.animation.ValueAnimator.INFINITE
-            scaleY.repeatCount = android.animation.ValueAnimator.INFINITE
             start()
         }
+    }
+
+    override fun onDestroy() {
+        waveAnimator?.cancel()
+        waveAnimator = null
+        fireAnimatorSet?.cancel()
+        fireAnimatorSet = null
+        super.onDestroy()
     }
     
     private fun animateEntry() {
