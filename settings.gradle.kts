@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AndroidBaseProject"
+rootProject.name = "Hidrate-se"
 include(":app")
