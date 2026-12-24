@@ -137,25 +137,26 @@ class StatisticsActivity : AppCompatActivity() {
     }
 
     private suspend fun getDailyTotals(daysBack: Int): Map<Long, Int> {
-        val calendar = Calendar.getInstance()
+        val zoneId = java.time.ZoneId.systemDefault()
+        val today = java.time.LocalDate.now(zoneId)
+        val startDate = today.minusDays((daysBack - 1).toLong())
+        val start = startDate.atStartOfDay(zoneId).toInstant().toEpochMilli()
         val end = DateUtils.getEndOfDay()
-        
-        calendar.add(Calendar.DAY_OF_YEAR, -daysBack + 1) // +1 to include today
-        val start = DateUtils.getStartOfDay(calendar.timeInMillis)
 
         val records = db.waterRecordDao().getRecordsBetween(start, end)
         
-        // Group by day
+        // Group by day using DST-safe LocalDate
         val dailyTotals = mutableMapOf<Long, Int>()
         
         // Initialize all days with 0
         for (i in 0 until daysBack) {
-            val dayStart = DateUtils.getStartOfDay(start + (i * 86400000L))
+            val dayStart = startDate.plusDays(i.toLong()).atStartOfDay(zoneId).toInstant().toEpochMilli()
             dailyTotals[dayStart] = 0
         }
 
         records.forEach { record ->
-            val dayStart = DateUtils.getStartOfDay(record.timestamp)
+            val recordDate = java.time.Instant.ofEpochMilli(record.timestamp).atZone(zoneId).toLocalDate()
+            val dayStart = recordDate.atStartOfDay(zoneId).toInstant().toEpochMilli()
             val current = dailyTotals[dayStart] ?: 0
             dailyTotals[dayStart] = current + record.amount
         }
