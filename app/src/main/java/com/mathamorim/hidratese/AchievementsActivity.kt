@@ -10,6 +10,7 @@ import com.mathamorim.hidratese.data.AchievementRepository
 import com.mathamorim.hidratese.data.AppDatabase
 import com.mathamorim.hidratese.data.model.Achievement
 import com.mathamorim.hidratese.databinding.ActivityAchievementsBinding
+import com.mathamorim.hidratese.util.WindowInsetsHelper
 import kotlinx.coroutines.launch
 
 class AchievementsActivity : AppCompatActivity() {
@@ -27,6 +28,12 @@ class AchievementsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAchievementsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        WindowInsetsHelper.enableEdgeToEdge(
+            activity = this,
+            topInsetView = binding.toolbar,
+            bottomInsetView = binding.rvAchievements
+        )
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

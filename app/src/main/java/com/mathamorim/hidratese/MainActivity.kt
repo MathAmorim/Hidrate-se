@@ -32,6 +32,7 @@ import com.mathamorim.hidratese.databinding.ActivityMainBinding
 import com.mathamorim.hidratese.databinding.DialogCustomAmountBinding
 import com.mathamorim.hidratese.util.MotivationManager
 import com.mathamorim.hidratese.util.NotificationHelper
+import com.mathamorim.hidratese.util.WindowInsetsHelper
 import com.mathamorim.hidratese.view.StreakFireView
 import com.mathamorim.hidratese.viewmodel.MainUiState
 import com.mathamorim.hidratese.viewmodel.MainViewModel
@@ -79,6 +80,12 @@ class MainActivity : AppCompatActivity() {
     private fun setupMainActivityContent() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        WindowInsetsHelper.enableEdgeToEdge(
+            activity = this,
+            topInsetView = binding.appBar,
+            bottomInsetView = binding.scrollContent
+        )
 
         setupHistoryRecyclerView()
 
