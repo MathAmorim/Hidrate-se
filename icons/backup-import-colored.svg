@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Restaurar Backup: Nuvem violeta/azul + seta âmbar para cima -->
+  <path d="M13 33H36C40 33 43 30 43 26.2C43 22.8 40.5 20 37.2 19.5C36 13.8 31 9.5 25 9.5C19.5 9.5 14.9 13.1 13.4 18.1C9.2 18.6 6 22 6 26.2C6 30 9.1 33 13 33Z" fill="#8B5CF6" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M24 39V23" stroke="#FACC15" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M18 27L24 20L30 27Z" fill="#FACC15" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

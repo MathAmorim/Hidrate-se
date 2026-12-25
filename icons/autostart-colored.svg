@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Autostart / Reinício: Setas circulares ciano e verde com núcleo ativo -->
+  <path d="M38 22A14 14 0 0 0 12 16" fill="none" stroke="#06B6D4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M10 26A14 14 0 0 0 36 32" fill="none" stroke="#10B981" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="39,14 41,24 31,21" fill="#06B6D4" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round"/>
+  <polygon points="9,34 7,24 17,27" fill="#10B981" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="24" cy="24" r="5" fill="#FACC15" stroke="#1E293B" stroke-width="1.8"/>
+</svg>

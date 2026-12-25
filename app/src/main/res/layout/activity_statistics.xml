@@ -65,8 +65,7 @@
                         <ImageView
                             android:layout_width="32dp"
                             android:layout_height="32dp"
-                            android:src="@drawable/ic_droplet"
-                            app:tint="@color/primary_color"
+                            android:src="@drawable/ic_first_sip_colored"
                             android:layout_marginBottom="8dp" />
 
                         <TextView
@@ -110,8 +109,7 @@
                         <ImageView
                             android:layout_width="32dp"
                             android:layout_height="32dp"
-                            android:src="@drawable/ic_calendar"
-                            app:tint="@color/secondary_color"
+                            android:src="@drawable/ic_calendar_colored"
                             android:layout_marginBottom="8dp" />
 
                         <TextView
@@ -155,8 +153,7 @@
                         <ImageView
                             android:layout_width="32dp"
                             android:layout_height="32dp"
-                            android:src="@drawable/ic_fire"
-                            app:tint="@color/fire_color"
+                            android:src="@drawable/ic_streak_fire_colored"
                             android:layout_marginBottom="8dp" />
 
                         <TextView
@@ -200,8 +197,7 @@
                         <ImageView
                             android:layout_width="32dp"
                             android:layout_height="32dp"
-                            android:src="@drawable/ic_droplet"
-                            app:tint="@color/primary_color"
+                            android:src="@drawable/ic_ocean_glass_colored"
                             android:layout_marginBottom="8dp" />
 
                         <TextView
@@ -329,7 +325,7 @@
                         <ImageView
                             android:layout_width="32dp"
                             android:layout_height="32dp"
-                            android:src="@drawable/ic_trophy_new"
+                            android:src="@drawable/ic_trophy_colored"
                             android:layout_marginEnd="16dp" />
 
                         <LinearLayout

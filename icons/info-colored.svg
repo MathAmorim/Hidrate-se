@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Sobre: Emblema azul/ciano de informação -->
+  <circle cx="24" cy="24" r="18" fill="#3B82F6" stroke="#1E293B" stroke-width="2"/>
+  <path d="M24 8A16 16 0 0 0 11 33.5C15 24 23 16 36 13.5A16 16 0 0 0 24 8Z" fill="#60A5FA" opacity="0.5"/>
+  <circle cx="24" cy="15.5" r="2.6" fill="#FFFFFF"/>
+  <rect x="21.5" y="21" width="5" height="14" rx="2.5" fill="#FFFFFF"/>
+</svg>
