@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.github.mikephil.charting.components.LimitLine
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
@@ -14,8 +15,11 @@ import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.mathamorim.hidratese.data.AppDatabase
 import com.mathamorim.hidratese.databinding.ActivityStatisticsBinding
+import com.mathamorim.hidratese.util.ChartStyleHelper
 import com.mathamorim.hidratese.util.DateUtils
 import com.mathamorim.hidratese.util.StreakManager
+import com.mathamorim.hidratese.util.WindowInsetsHelper
+import com.mathamorim.hidratese.view.ChartMarkerView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,6 +36,12 @@ class StatisticsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityStatisticsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        WindowInsetsHelper.enableEdgeToEdge(
+            activity = this,
+            topInsetView = binding.toolbar,
+            bottomInsetView = binding.scrollContent
+        )
 
         db = AppDatabase.getDatabase(this)
 
@@ -52,12 +62,16 @@ class StatisticsActivity : AppCompatActivity() {
             legend.isEnabled = false
             setDrawGridBackground(false)
             axisRight.isEnabled = false
-            axisLeft.textColor = Color.WHITE
+            axisLeft.textColor = Color.parseColor("#9ca3af")
+            axisLeft.gridColor = Color.parseColor("#374151")
+            axisLeft.axisMinimum = 0f
             xAxis.position = XAxis.XAxisPosition.BOTTOM
-            xAxis.textColor = Color.WHITE
+            xAxis.textColor = Color.parseColor("#d1d5db")
             xAxis.setDrawGridLines(false)
-            setTouchEnabled(false)
-            animateY(1000)
+            setTouchEnabled(true)
+            setScaleEnabled(false)
+            isHighlightPerTapEnabled = true
+            animateY(900)
         }
 
         binding.chartMonthly.apply {
@@ -65,12 +79,16 @@ class StatisticsActivity : AppCompatActivity() {
             legend.isEnabled = false
             setDrawGridBackground(false)
             axisRight.isEnabled = false
-            axisLeft.textColor = Color.WHITE
+            axisLeft.textColor = Color.parseColor("#9ca3af")
+            axisLeft.gridColor = Color.parseColor("#374151")
+            axisLeft.axisMinimum = 0f
             xAxis.position = XAxis.XAxisPosition.BOTTOM
-            xAxis.textColor = Color.WHITE
+            xAxis.textColor = Color.parseColor("#d1d5db")
             xAxis.setDrawGridLines(false)
             setTouchEnabled(true)
-            animateX(1000)
+            setScaleEnabled(false)
+            isHighlightPerTapEnabled = true
+            animateX(900)
         }
     }
 
@@ -96,7 +114,7 @@ class StatisticsActivity : AppCompatActivity() {
             val bestDayEntry = yearlyData.maxByOrNull { it.value }
 
             withContext(Dispatchers.Main) {
-                updateUI(todayTotal, totalVolume, streak, weeklyAvg, weeklyData, monthlyData, bestDayEntry)
+                updateUI(todayTotal, totalVolume, streak, weeklyAvg, goal, weeklyData, monthlyData, bestDayEntry)
             }
         }
     }
@@ -131,16 +149,17 @@ class StatisticsActivity : AppCompatActivity() {
         totalVolume: Long,
         streak: Int,
         weeklyAvg: Int,
+        dailyGoal: Int,
         weeklyData: Map<Long, Int>,
         monthlyData: Map<Long, Int>,
         bestDayEntry: Map.Entry<Long, Int>?
     ) {
         binding.tvTodayTotal.text = "${todayTotal}ml"
         binding.tvTotalVolume.text = String.format("%.1fL", totalVolume / 1000f)
-        binding.tvCurrentStreak.text = "$streak dias"
+        binding.tvCurrentStreak.text = resources.getQuantityString(R.plurals.streak_days, streak, streak)
         binding.tvWeeklyAvg.text = "${weeklyAvg}ml"
 
-        if (bestDayEntry != null) {
+        if (bestDayEntry != null && bestDayEntry.value > 0) {
             binding.tvBestDay.text = DateUtils.formatDate(bestDayEntry.key)
             binding.tvBestDayAmount.text = "${bestDayEntry.value}ml"
         } else {
@@ -148,58 +167,94 @@ class StatisticsActivity : AppCompatActivity() {
             binding.tvBestDayAmount.text = "0ml"
         }
 
-        setupWeeklyChart(weeklyData)
-        setupMonthlyChart(monthlyData)
+        setupWeeklyChart(weeklyData, dailyGoal)
+        setupMonthlyChart(monthlyData, dailyGoal)
     }
 
-    private fun setupWeeklyChart(data: Map<Long, Int>) {
+    private fun createGoalLimitLine(dailyGoal: Int): LimitLine {
+        return LimitLine(dailyGoal.toFloat(), "${getString(R.string.meta_label_grafico)} ${dailyGoal}ml").apply {
+            lineWidth = 1.5f
+            enableDashedLine(12f, 8f, 0f)
+            lineColor = Color.parseColor("#22d3ee")
+            labelPosition = LimitLine.LimitLabelPosition.RIGHT_TOP
+            textSize = 10f
+            textColor = Color.parseColor("#67e8f9")
+        }
+    }
+
+    private fun setupWeeklyChart(data: Map<Long, Int>, dailyGoal: Int) {
         val entries = ArrayList<BarEntry>()
         val labels = ArrayList<String>()
+        val tooltipLabels = ArrayList<String>()
+        val amounts = ArrayList<Int>()
 
         var index = 0f
         data.forEach { (timestamp, amount) ->
             entries.add(BarEntry(index, amount.toFloat()))
             labels.add(DateUtils.getDayOfWeek(timestamp))
+            tooltipLabels.add("${DateUtils.getDayOfWeek(timestamp)} (${DateUtils.getDayOfMonth(timestamp)})")
+            amounts.add(amount)
             index++
         }
 
         val dataSet = BarDataSet(entries, "Consumo Diário").apply {
-            color = Color.parseColor("#3b82f6")
-            valueTextColor = Color.WHITE
-            valueTextSize = 10f
+            colors = ChartStyleHelper.resolveBarColors(amounts, dailyGoal)
+            setDrawValues(false)
+            highLightAlpha = 60
         }
 
-        binding.chartWeekly.data = BarData(dataSet)
-        binding.chartWeekly.xAxis.valueFormatter = IndexAxisValueFormatter(labels)
-        binding.chartWeekly.invalidate()
+        binding.chartWeekly.apply {
+            axisLeft.removeAllLimitLines()
+            if (dailyGoal > 0) {
+                axisLeft.addLimitLine(createGoalLimitLine(dailyGoal))
+            }
+            axisLeft.axisMaximum = ChartStyleHelper.computeAxisMaximum(amounts, dailyGoal)
+            this.data = BarData(dataSet).apply { barWidth = 0.58f }
+            xAxis.valueFormatter = IndexAxisValueFormatter(labels)
+            xAxis.granularity = 1f
+            marker = ChartMarkerView(this@StatisticsActivity, tooltipLabels)
+            invalidate()
+        }
     }
 
-    private fun setupMonthlyChart(data: Map<Long, Int>) {
+    private fun setupMonthlyChart(data: Map<Long, Int>, dailyGoal: Int) {
         val entries = ArrayList<Entry>()
         val labels = ArrayList<String>()
+        val amounts = ArrayList<Int>()
 
         var index = 0f
         data.forEach { (timestamp, amount) ->
             entries.add(Entry(index, amount.toFloat()))
             labels.add(DateUtils.getDayOfMonth(timestamp))
+            amounts.add(amount)
             index++
         }
 
         val dataSet = LineDataSet(entries, "Consumo Mensal").apply {
             color = Color.parseColor("#10b981")
-            valueTextColor = Color.WHITE
-            valueTextSize = 9f
-            lineWidth = 2f
-            setCircleColor(Color.WHITE)
-            circleRadius = 3f
+            setDrawValues(false)
+            lineWidth = 2.2f
+            mode = LineDataSet.Mode.HORIZONTAL_BEZIER
+            setCircleColor(Color.parseColor("#34d399"))
+            circleRadius = 2.5f
+            setDrawCircleHole(false)
             setDrawFilled(true)
             fillColor = Color.parseColor("#10b981")
-            fillAlpha = 50
+            fillAlpha = 45
+            highLightColor = Color.parseColor("#22d3ee")
         }
 
-        binding.chartMonthly.data = LineData(dataSet)
-        binding.chartMonthly.xAxis.valueFormatter = IndexAxisValueFormatter(labels)
-        binding.chartMonthly.xAxis.labelCount = 6
-        binding.chartMonthly.invalidate()
+        binding.chartMonthly.apply {
+            axisLeft.removeAllLimitLines()
+            if (dailyGoal > 0) {
+                axisLeft.addLimitLine(createGoalLimitLine(dailyGoal))
+            }
+            axisLeft.axisMaximum = ChartStyleHelper.computeAxisMaximum(amounts, dailyGoal)
+            this.data = LineData(dataSet)
+            xAxis.valueFormatter = IndexAxisValueFormatter(labels)
+            xAxis.labelCount = 6
+            marker = ChartMarkerView(this@StatisticsActivity, labels)
+            invalidate()
+        }
     }
 }

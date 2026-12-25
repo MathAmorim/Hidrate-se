@@ -25,6 +25,7 @@ import com.mathamorim.hidratese.data.BackupManager
 import com.mathamorim.hidratese.data.model.User
 import com.mathamorim.hidratese.databinding.ActivitySettingsBinding
 import com.mathamorim.hidratese.util.NotificationHelper
+import com.mathamorim.hidratese.util.WindowInsetsHelper
 import com.mathamorim.hidratese.widget.WaterWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,6 +62,12 @@ class SettingsActivity : AppCompatActivity() {
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        WindowInsetsHelper.enableEdgeToEdge(
+            activity = this,
+            topInsetView = binding.toolbar,
+            bottomInsetView = binding.scrollContent
+        )
+
         db = AppDatabase.getDatabase(this)
         notificationHelper = NotificationHelper(this)
         backupManager = BackupManager(this)
@@ -68,6 +75,43 @@ class SettingsActivity : AppCompatActivity() {
         setupViews()
         loadUserData()
         checkIfIsFirstRun()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshPermissionBadges()
+    }
+
+    private fun refreshPermissionBadges() {
+        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val isBatteryOk = powerManager.isIgnoringBatteryOptimizations(packageName)
+        applyStatusBadge(binding.cardBatteryStatus, binding.tvBatteryStatus, isBatteryOk)
+
+        val alarmManager = getSystemService(AlarmManager::class.java)
+        val isAlarmsOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            alarmManager.canScheduleExactAlarms()
+        } else {
+            true
+        }
+        applyStatusBadge(binding.cardAlarmsStatus, binding.tvAlarmsStatus, isAlarmsOk)
+    }
+
+    private fun applyStatusBadge(
+        card: com.google.android.material.card.MaterialCardView,
+        label: android.widget.TextView,
+        isActive: Boolean
+    ) {
+        if (isActive) {
+            label.setText(R.string.status_ativo)
+            label.setTextColor(0xFF34D399.toInt())
+            card.setCardBackgroundColor(0x2610B981)
+            card.strokeColor = 0xFF10B981.toInt()
+        } else {
+            label.setText(R.string.status_pendente)
+            label.setTextColor(0xFFFBBF24.toInt())
+            card.setCardBackgroundColor(0x26F59E0B)
+            card.strokeColor = 0xFFF59E0B.toInt()
+        }
     }
 
     private fun checkIfIsFirstRun() {
