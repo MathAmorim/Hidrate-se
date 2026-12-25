@@ -126,4 +126,16 @@
     <string name="meta_label_grafico">Meta</string>
     <string name="versao_format">Versão %1$s</string>
     <string name="badge_preview">Preview</string>
+
+    <!-- Wave 3 UI Strings -->
+    <string name="aparencia">Aparência</string>
+    <string name="tema_do_app">Tema</string>
+    <string name="tema_escuro">Escuro</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_sistema">Sistema</string>
+    <string name="cor_de_destaque">Cor de destaque</string>
+    <string name="paleta_oceano">Oceano</string>
+    <string name="paleta_esmeralda">Esmeralda</string>
+    <string name="paleta_roxo">Roxo</string>
+    <string name="nav_resumo_format">Meta: %1$dml • %2$s</string>
 </resources>

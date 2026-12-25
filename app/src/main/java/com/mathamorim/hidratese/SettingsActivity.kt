@@ -24,7 +24,9 @@ import com.mathamorim.hidratese.data.AppDatabase
 import com.mathamorim.hidratese.data.BackupManager
 import com.mathamorim.hidratese.data.model.User
 import com.mathamorim.hidratese.databinding.ActivitySettingsBinding
+import android.content.res.ColorStateList
 import com.mathamorim.hidratese.util.NotificationHelper
+import com.mathamorim.hidratese.util.ThemeManager
 import com.mathamorim.hidratese.util.WindowInsetsHelper
 import com.mathamorim.hidratese.widget.WaterWidgetProvider
 import kotlinx.coroutines.Dispatchers
@@ -58,6 +60,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.applyAccentOverlay(this)
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -65,7 +68,8 @@ class SettingsActivity : AppCompatActivity() {
         WindowInsetsHelper.enableEdgeToEdge(
             activity = this,
             topInsetView = binding.toolbar,
-            bottomInsetView = binding.scrollContent
+            bottomInsetView = binding.scrollContent,
+            lightSystemBars = ThemeManager.isLightMode(this)
         )
 
         db = AppDatabase.getDatabase(this)
@@ -73,8 +77,49 @@ class SettingsActivity : AppCompatActivity() {
         backupManager = BackupManager(this)
 
         setupViews()
+        setupAppearanceControls()
         loadUserData()
         checkIfIsFirstRun()
+    }
+
+    private fun setupAppearanceControls() {
+        val accent = ThemeManager.getAccentPalette(this)
+        binding.btnSave.backgroundTintList = ColorStateList.valueOf(accent.primaryColor)
+
+        when (ThemeManager.getThemeMode(this)) {
+            ThemeManager.ThemeMode.DARK -> binding.chipThemeDark.isChecked = true
+            ThemeManager.ThemeMode.LIGHT -> binding.chipThemeLight.isChecked = true
+            ThemeManager.ThemeMode.SYSTEM -> binding.chipThemeSystem.isChecked = true
+        }
+
+        when (accent) {
+            ThemeManager.AccentPalette.OCEAN -> binding.chipAccentOcean.isChecked = true
+            ThemeManager.AccentPalette.EMERALD -> binding.chipAccentEmerald.isChecked = true
+            ThemeManager.AccentPalette.VIOLET -> binding.chipAccentViolet.isChecked = true
+        }
+
+        binding.chipGroupTheme.setOnCheckedStateChangeListener { _, checkedIds ->
+            val mode = when (checkedIds.firstOrNull()) {
+                R.id.chip_theme_light -> ThemeManager.ThemeMode.LIGHT
+                R.id.chip_theme_system -> ThemeManager.ThemeMode.SYSTEM
+                else -> ThemeManager.ThemeMode.DARK
+            }
+            if (mode != ThemeManager.getThemeMode(this)) {
+                ThemeManager.setThemeMode(this, mode)
+            }
+        }
+
+        binding.chipGroupAccent.setOnCheckedStateChangeListener { _, checkedIds ->
+            val palette = when (checkedIds.firstOrNull()) {
+                R.id.chip_accent_emerald -> ThemeManager.AccentPalette.EMERALD
+                R.id.chip_accent_violet -> ThemeManager.AccentPalette.VIOLET
+                else -> ThemeManager.AccentPalette.OCEAN
+            }
+            if (palette != ThemeManager.getAccentPalette(this)) {
+                ThemeManager.setAccentPalette(this, palette)
+                recreate()
+            }
+        }
     }
 
     override fun onResume() {

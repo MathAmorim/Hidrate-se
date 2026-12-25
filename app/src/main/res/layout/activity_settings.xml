@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#1a1a1a">
+    android:background="@color/background_primary">
 
     <!-- Toolbar -->
     <com.google.android.material.appbar.MaterialToolbar
@@ -15,14 +15,14 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@android:color/transparent"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="#FFFFFF"
+        app:navigationIconTint="@color/text_primary"
         app:title="@string/configuracoes"
-        app:titleTextColor="#FFFFFF" />
+        app:titleTextColor="@color/text_primary" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#374151" />
+        android:background="@color/background_tertiary" />
 
     <!-- Content ScrollView -->
     <androidx.core.widget.NestedScrollView
@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/perfil"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="16dp" />
@@ -51,7 +51,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="#1f2937"
+                app:cardBackgroundColor="@color/background_secondary"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/background_tertiary"
@@ -69,7 +69,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/nome"
-                        android:textColorHint="#9ca3af"
+                        android:textColorHint="@color/text_tertiary"
                         app:hintTextColor="@color/primary_color"
                         app:boxStrokeColor="@color/primary_color"
                         app:boxCornerRadiusTopStart="12dp"
@@ -83,7 +83,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/usuario"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/text_primary"
                             android:inputType="textPersonName" />
 
                     </com.google.android.material.textfield.TextInputLayout>
@@ -94,7 +94,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/peso_kg"
-                        android:textColorHint="#9ca3af"
+                        android:textColorHint="@color/text_tertiary"
                         app:hintTextColor="@color/primary_color"
                         app:boxStrokeColor="@color/primary_color"
                         app:boxCornerRadiusTopStart="12dp"
@@ -108,7 +108,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="70.0"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/text_primary"
                             android:inputType="numberDecimal" />
 
                     </com.google.android.material.textfield.TextInputLayout>
@@ -119,7 +119,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="@string/data_de_nascimento"
-                        android:textColorHint="#9ca3af"
+                        android:textColorHint="@color/text_tertiary"
                         app:hintTextColor="@color/primary_color"
                         app:boxStrokeColor="@color/primary_color"
                         app:boxCornerRadiusTopStart="12dp"
@@ -135,7 +135,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="01/01/1990"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/text_primary"
                             android:focusable="false"
                             android:clickable="true"
                             android:inputType="none" />
@@ -151,7 +151,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/lembretes"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="16dp" />
@@ -160,7 +160,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="#1f2937"
+                app:cardBackgroundColor="@color/background_secondary"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/background_tertiary"
@@ -191,7 +191,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/inicio_do_dia"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp" />
 
                         <com.google.android.material.button.MaterialButton
@@ -200,7 +200,7 @@
                             android:layout_height="wrap_content"
                             android:text="08:00"
                             android:textColor="@color/primary_color"
-                            app:backgroundTint="#374151"
+                            app:backgroundTint="@color/background_tertiary"
                             app:cornerRadius="8dp"
                             android:minHeight="0dp"
                             android:paddingVertical="8dp"
@@ -226,7 +226,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/fim_do_dia"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp" />
 
                         <com.google.android.material.button.MaterialButton
@@ -235,7 +235,7 @@
                             android:layout_height="wrap_content"
                             android:text="22:00"
                             android:textColor="@color/primary_color"
-                            app:backgroundTint="#374151"
+                            app:backgroundTint="@color/background_tertiary"
                             app:cornerRadius="8dp"
                             android:minHeight="0dp"
                             android:paddingVertical="8dp"
@@ -248,7 +248,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="16dp"
                         android:layout_marginBottom="16dp"
-                        android:background="#374151" />
+                        android:background="@color/background_tertiary" />
 
                     <!-- Permanent Notification -->
                     <LinearLayout
@@ -273,14 +273,14 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/notificacao_permanente"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/text_primary"
                                 android:textSize="16sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/painel_fixo_para_atalhos"
-                                android:textColor="#6b7280"
+                                android:textColor="@color/text_disabled"
                                 android:textSize="12sp" />
                         </LinearLayout>
 
@@ -297,7 +297,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="16dp"
                         android:layout_marginBottom="16dp"
-                        android:background="#374151" />
+                        android:background="@color/background_tertiary" />
 
                     <!-- Home Screen Widget -->
                     <LinearLayout
@@ -326,14 +326,14 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/adicionar_widget_ecra"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/text_primary"
                                 android:textSize="16sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/adicione_painel_ecra"
-                                android:textColor="#6b7280"
+                                android:textColor="@color/text_disabled"
                                 android:textSize="12sp" />
                         </LinearLayout>
 
@@ -341,7 +341,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:src="@drawable/ic_add"
-                            app:tint="#6b7280" />
+                            app:tint="@color/text_disabled" />
 
                     </LinearLayout>
 
@@ -354,7 +354,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/meta_diaria"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="16dp" />
@@ -363,7 +363,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="#1f2937"
+                app:cardBackgroundColor="@color/background_secondary"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/background_tertiary"
@@ -393,7 +393,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/meta_calculada"
-                            android:textColor="#9ca3af"
+                            android:textColor="@color/text_tertiary"
                             android:textSize="14sp" />
 
                         <TextView
@@ -401,7 +401,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="2135ml"
-                            android:textColor="#FFFFFF"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
 
@@ -412,7 +412,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/baseado_em_35ml_por_kg_de_peso_corporal"
-                        android:textColor="#6b7280"
+                        android:textColor="@color/text_disabled"
                         android:textSize="12sp"
                         android:layout_marginStart="36dp" />
 
@@ -426,7 +426,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:text="@string/salvar_alteracoes"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/white"
                 android:textSize="16sp"
                 app:backgroundTint="@color/primary_color"
                 app:cornerRadius="12dp"
@@ -434,12 +434,12 @@
                 android:layout_marginBottom="23dp"
                 />
 
-            <!-- Permissões Section -->
+            <!-- Appearance Section -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/permissoes_e_funcionamento"
-                android:textColor="#FFFFFF"
+                android:text="@string/aparencia"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="16dp" />
@@ -448,7 +448,146 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="#1f2937"
+                app:cardBackgroundColor="@color/background_secondary"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/background_tertiary"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/tema_do_app"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chip_group_theme"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_theme_dark"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tema_escuro"
+                            android:textColor="@color/text_primary"
+                            app:checkedIconTint="@color/primary_color"
+                            app:chipBackgroundColor="@color/chip_bg_selector"
+                            app:chipStrokeColor="@color/chip_stroke_selector"
+                            app:chipStrokeWidth="1dp" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_theme_light"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tema_claro"
+                            android:textColor="@color/text_primary"
+                            app:checkedIconTint="@color/primary_color"
+                            app:chipBackgroundColor="@color/chip_bg_selector"
+                            app:chipStrokeColor="@color/chip_stroke_selector"
+                            app:chipStrokeWidth="1dp" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_theme_system"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/tema_sistema"
+                            android:textColor="@color/text_primary"
+                            app:checkedIconTint="@color/primary_color"
+                            app:chipBackgroundColor="@color/chip_bg_selector"
+                            app:chipStrokeColor="@color/chip_stroke_selector"
+                            app:chipStrokeWidth="1dp" />
+
+                    </com.google.android.material.chip.ChipGroup>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/cor_de_destaque"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chip_group_accent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_accent_ocean"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/paleta_oceano"
+                            android:textColor="@color/text_primary"
+                            app:checkedIconTint="#06b6d4"
+                            app:chipBackgroundColor="@color/chip_bg_selector"
+                            app:chipStrokeColor="@color/chip_stroke_selector"
+                            app:chipStrokeWidth="1dp" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_accent_emerald"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/paleta_esmeralda"
+                            android:textColor="@color/text_primary"
+                            app:checkedIconTint="#10b981"
+                            app:chipBackgroundColor="@color/chip_bg_selector"
+                            app:chipStrokeColor="@color/chip_stroke_selector"
+                            app:chipStrokeWidth="1dp" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_accent_violet"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/paleta_roxo"
+                            android:textColor="@color/text_primary"
+                            app:checkedIconTint="#8b5cf6"
+                            app:chipBackgroundColor="@color/chip_bg_selector"
+                            app:chipStrokeColor="@color/chip_stroke_selector"
+                            app:chipStrokeWidth="1dp" />
+
+                    </com.google.android.material.chip.ChipGroup>
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Permissões Section -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/permissoes_e_funcionamento"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="16dp" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:cardBackgroundColor="@color/background_secondary"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/background_tertiary"
@@ -464,7 +603,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/ajuste_estas_configuracoes_no_seu"
-                        android:textColor="#9ca3af"
+                        android:textColor="@color/text_tertiary"
                         android:textSize="14sp"
                         android:layout_marginBottom="16dp" />
 
@@ -481,7 +620,8 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/otimizacao_de_bateria"
-                            app:backgroundTint="#374151"
+                            android:textColor="@color/text_primary"
+                            app:backgroundTint="@color/background_tertiary"
                             app:icon="@drawable/ic_battery_shield_colored"
                             app:iconSize="22dp"
                             app:iconTint="@null"
@@ -519,7 +659,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/inicio_automatico"
-                        app:backgroundTint="#374151"
+                        android:textColor="@color/text_primary"
+                        app:backgroundTint="@color/background_tertiary"
                         app:icon="@drawable/ic_autostart_colored"
                         app:iconSize="22dp"
                         app:iconTint="@null"
@@ -539,7 +680,8 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/alarmes_e_lembretes"
-                            app:backgroundTint="#374151"
+                            android:textColor="@color/text_primary"
+                            app:backgroundTint="@color/background_tertiary"
                             app:icon="@drawable/ic_bell_express_colored"
                             app:iconSize="22dp"
                             app:iconTint="@null"
@@ -581,7 +723,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/dados_e_armazenamento"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="16dp" />
@@ -590,7 +732,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="#1f2937"
+                app:cardBackgroundColor="@color/background_secondary"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/background_tertiary"
@@ -607,7 +749,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/fazer_backup"
-                        app:backgroundTint="#374151"
+                        android:textColor="@color/text_primary"
+                        app:backgroundTint="@color/background_tertiary"
                         app:icon="@drawable/ic_backup_export_colored"
                         app:iconSize="22dp"
                         app:iconTint="@null"
@@ -620,7 +763,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/restaurar_backup"
-                        app:backgroundTint="#374151"
+                        android:textColor="@color/text_primary"
+                        app:backgroundTint="@color/background_tertiary"
                         app:icon="@drawable/ic_backup_import_colored"
                         app:iconSize="22dp"
                         app:iconTint="@null"
