@@ -4,13 +4,16 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
@@ -32,6 +35,7 @@ import com.mathamorim.hidratese.databinding.ActivityMainBinding
 import com.mathamorim.hidratese.databinding.DialogCustomAmountBinding
 import com.mathamorim.hidratese.util.MotivationManager
 import com.mathamorim.hidratese.util.NotificationHelper
+import com.mathamorim.hidratese.util.ThemeManager
 import com.mathamorim.hidratese.util.WindowInsetsHelper
 import com.mathamorim.hidratese.view.StreakFireView
 import com.mathamorim.hidratese.viewmodel.MainUiState
@@ -50,6 +54,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var historyAdapter: HistoryAdapter
     private lateinit var notificationHelper: NotificationHelper
 
+    private var appliedAccentPalette: ThemeManager.AccentPalette = ThemeManager.AccentPalette.OCEAN
     private var lastObservedIntake: Int = -1
     private var lastObservedPercentage: Int = -1
     private var lastObservedStreak: Int = -1
@@ -60,6 +65,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
+        ThemeManager.applyAccentOverlay(this)
+        appliedAccentPalette = ThemeManager.getAccentPalette(this)
         super.onCreate(savedInstanceState)
 
         db = AppDatabase.getDatabase(this)
@@ -84,9 +91,11 @@ class MainActivity : AppCompatActivity() {
         WindowInsetsHelper.enableEdgeToEdge(
             activity = this,
             topInsetView = binding.appBar,
-            bottomInsetView = binding.scrollContent
+            bottomInsetView = binding.scrollContent,
+            lightSystemBars = ThemeManager.isLightMode(this)
         )
 
+        applyAccentStyling()
         setupHistoryRecyclerView()
 
         notificationHelper = NotificationHelper(this)
@@ -102,8 +111,29 @@ class MainActivity : AppCompatActivity() {
         observeUiState()
     }
 
+    private fun applyAccentStyling() {
+        val accent = appliedAccentPalette
+        binding.btnAddCustom.strokeColor = ColorStateList.valueOf(accent.primaryColor)
+        binding.btnAddCustom.setTextColor(accent.primaryColor)
+        binding.btnAddCustom.backgroundTintList = ColorStateList.valueOf(
+            (accent.primaryColor and 0x00FFFFFF) or 0x1A000000
+        )
+        binding.tvPercentage.setTextColor(accent.primaryColor)
+
+        val headerView = binding.navView.getHeaderView(0)
+        val headerContainer = headerView?.findViewById<View>(R.id.nav_header_container)
+        headerContainer?.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(accent.primaryDark, accent.primaryColor, 0xFF111827.toInt())
+        )
+    }
+
     override fun onResume() {
         super.onResume()
+        if (ThemeManager.getAccentPalette(this) != appliedAccentPalette) {
+            recreate()
+            return
+        }
         if (::binding.isInitialized) {
             viewModel.refreshDayWindowIfNeeded()
             updateNextNotificationUI()
@@ -261,8 +291,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.tvGreeting.text = getString(R.string.greeting_format, state.userName)
-        binding.tvStreakDays.text = resources.getQuantityString(R.plurals.streak_days, state.streak, state.streak)
+        val streakText = resources.getQuantityString(R.plurals.streak_days, state.streak, state.streak)
+        binding.tvStreakDays.text = streakText
         binding.tvMotivation.text = MotivationManager.getPhrase(percentage)
+
+        binding.navView.getHeaderView(0)?.let { header ->
+            header.findViewById<TextView>(R.id.tv_nav_user_name)?.text = state.userName
+            header.findViewById<TextView>(R.id.tv_nav_user_summary)?.text =
+                getString(R.string.nav_resumo_format, state.dailyGoal, streakText)
+        }
 
         val hasHistory = state.history.isNotEmpty()
         binding.cardEmptyHistory.visibility = if (hasHistory) View.GONE else View.VISIBLE
@@ -322,12 +359,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateStreakCardAppearance(streak: Int) {
+        val isLight = ThemeManager.isLightMode(this)
         val (bgColor, strokeColor) = when (StreakFireView.resolveTier(streak)) {
-            StreakFireView.FireTier.DORMANT -> 0xFF1F2937.toInt() to 0xFF374151.toInt()
-            StreakFireView.FireTier.SPARK -> 0xFF281D1A.toInt() to 0xFFEA580C.toInt()
-            StreakFireView.FireTier.LIVELY -> 0xFF2E1F18.toInt() to 0xFFF97316.toInt()
-            StreakFireView.FireTier.INTENSE -> 0xFF312416.toInt() to 0xFFFACC15.toInt()
-            StreakFireView.FireTier.LEGENDARY -> 0xFF162A35.toInt() to 0xFF06B6D4.toInt()
+            StreakFireView.FireTier.DORMANT ->
+                ContextCompat.getColor(this, R.color.background_secondary) to
+                    ContextCompat.getColor(this, R.color.background_tertiary)
+            StreakFireView.FireTier.SPARK ->
+                (if (isLight) 0xFFFFF7ED.toInt() else 0xFF281D1A.toInt()) to 0xFFEA580C.toInt()
+            StreakFireView.FireTier.LIVELY ->
+                (if (isLight) 0xFFFFEDD5.toInt() else 0xFF2E1F18.toInt()) to 0xFFF97316.toInt()
+            StreakFireView.FireTier.INTENSE ->
+                (if (isLight) 0xFFFEFCE8.toInt() else 0xFF312416.toInt()) to 0xFFEAB308.toInt()
+            StreakFireView.FireTier.LEGENDARY ->
+                (if (isLight) 0xFFECFEFF.toInt() else 0xFF162A35.toInt()) to 0xFF06B6D4.toInt()
         }
         binding.cardStreak.setCardBackgroundColor(bgColor)
         binding.cardStreak.strokeColor = strokeColor

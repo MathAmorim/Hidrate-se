@@ -14,7 +14,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/adicionar_agua"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/text_primary"
         android:textSize="20sp"
         android:textStyle="bold"
         android:layout_marginBottom="16dp" />
@@ -24,9 +24,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:hint="@string/quantidade_ml"
-        android:textColorHint="#9ca3af"
+        android:textColorHint="@color/text_tertiary"
         app:hintTextColor="@color/primary_color"
-        app:boxBackgroundColor="#374151"
+        app:boxBackgroundColor="@color/background_primary"
         app:boxStrokeColor="@color/primary_color"
         app:boxCornerRadiusTopStart="12dp"
         app:boxCornerRadiusTopEnd="12dp"
@@ -38,7 +38,7 @@
             android:id="@+id/et_custom_amount"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/text_primary"
             android:inputType="number"
             android:maxLength="5" />
 
@@ -49,7 +49,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/sugestoes"
-        android:textColor="#9ca3af"
+        android:textColor="@color/text_tertiary"
         android:textSize="14sp"
         android:layout_marginBottom="12dp" />
 
@@ -65,9 +65,9 @@
             android:layout_height="wrap_content"
             android:text="150ml"
             android:layout_marginEnd="8dp"
-            app:chipBackgroundColor="#374151"
+            app:chipBackgroundColor="@color/background_tertiary"
             app:chipStrokeWidth="0dp"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/text_primary" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_200"
@@ -75,18 +75,18 @@
             android:layout_height="wrap_content"
             android:text="200ml"
             android:layout_marginEnd="8dp"
-            app:chipBackgroundColor="#374151"
+            app:chipBackgroundColor="@color/background_tertiary"
             app:chipStrokeWidth="0dp"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/text_primary" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chip_300"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="300ml"
-            app:chipBackgroundColor="#374151"
+            app:chipBackgroundColor="@color/background_tertiary"
             app:chipStrokeWidth="0dp"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/text_primary" />
 
     </LinearLayout>
 
@@ -102,7 +102,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/cancelar"
-            android:textColor="#9ca3af"
+            android:textColor="@color/text_tertiary"
             android:layout_marginEnd="8dp"
             style="@style/Widget.Material3.Button.TextButton" />
 
@@ -111,7 +111,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/adicionar"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/white"
             app:backgroundTint="@color/primary_color"
             app:cornerRadius="8dp" />
 

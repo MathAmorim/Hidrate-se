@@ -10,6 +10,7 @@ import com.mathamorim.hidratese.data.AchievementRepository
 import com.mathamorim.hidratese.data.AppDatabase
 import com.mathamorim.hidratese.data.model.Achievement
 import com.mathamorim.hidratese.databinding.ActivityAchievementsBinding
+import com.mathamorim.hidratese.util.ThemeManager
 import com.mathamorim.hidratese.util.WindowInsetsHelper
 import kotlinx.coroutines.launch
 
@@ -25,6 +26,7 @@ class AchievementsActivity : AppCompatActivity() {
     private var currentFilter: Filter = Filter.ALL
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.applyAccentOverlay(this)
         super.onCreate(savedInstanceState)
         binding = ActivityAchievementsBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -32,8 +34,13 @@ class AchievementsActivity : AppCompatActivity() {
         WindowInsetsHelper.enableEdgeToEdge(
             activity = this,
             topInsetView = binding.toolbar,
-            bottomInsetView = binding.rvAchievements
+            bottomInsetView = binding.rvAchievements,
+            lightSystemBars = ThemeManager.isLightMode(this)
         )
+
+        val accent = ThemeManager.getAccentPalette(this)
+        binding.tvSummaryPercent.setTextColor(accent.primaryColor)
+        binding.progressSummary.setIndicatorColor(accent.primaryColor)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

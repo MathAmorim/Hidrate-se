@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#1a1a1a">
+    android:background="@color/background_primary">
 
     <!-- Toolbar -->
     <com.google.android.material.appbar.MaterialToolbar
@@ -15,14 +15,14 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@android:color/transparent"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="#FFFFFF"
+        app:navigationIconTint="@color/text_primary"
         app:title="@string/sobre"
-        app:titleTextColor="#FFFFFF" />
+        app:titleTextColor="@color/text_primary" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#374151" />
+        android:background="@color/background_tertiary" />
 
     <!-- Content ScrollView -->
     <androidx.core.widget.NestedScrollView
@@ -51,7 +51,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/hidrate_se"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/text_primary"
                 android:textSize="28sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp" />
@@ -69,7 +69,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/versao_1_0_0"
-                    android:textColor="#9ca3af"
+                    android:textColor="@color/text_tertiary"
                     android:textSize="14sp" />
 
                 <com.google.android.material.card.MaterialCardView
@@ -103,7 +103,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="#1f2937"
+                app:cardBackgroundColor="@color/background_secondary"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/background_tertiary"
@@ -119,7 +119,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/sobre_o_app"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/text_primary"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:layout_marginBottom="12dp" />
@@ -128,7 +128,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/hidrate_se_e_seu_companheiro"
-                        android:textColor="#d1d5db"
+                        android:textColor="@color/text_secondary"
                         android:textSize="14sp"
                         android:lineSpacingMultiplier="1.4" />
 
@@ -141,7 +141,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="#1f2937"
+                app:cardBackgroundColor="@color/background_secondary"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/background_tertiary"
@@ -157,7 +157,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/recursos"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/text_primary"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:layout_marginBottom="16dp" />
@@ -181,7 +181,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/acompanhamento_de_consumo_diario"
-                            android:textColor="#d1d5db"
+                            android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
                     </LinearLayout>
@@ -205,7 +205,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/lembretes_inteligentes_personalizados"
-                            android:textColor="#d1d5db"
+                            android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
                     </LinearLayout>
@@ -229,7 +229,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/sistema_de_conquistas_e_metas"
-                            android:textColor="#d1d5db"
+                            android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
                     </LinearLayout>
@@ -253,7 +253,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/estatisticas_e_graficos_detalhados"
-                            android:textColor="#d1d5db"
+                            android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
                     </LinearLayout>
@@ -276,7 +276,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/personalizacao_de_cores_e_temas"
-                            android:textColor="#d1d5db"
+                            android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
                     </LinearLayout>
@@ -290,7 +290,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="32dp"
-                app:cardBackgroundColor="#1f2937"
+                app:cardBackgroundColor="@color/background_secondary"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/background_tertiary"
@@ -306,7 +306,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/desenvolvido_com"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:layout_gravity="center_horizontal"
                         android:layout_marginBottom="8dp" />
@@ -315,7 +315,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/txt_2026_hidrate_se"
-                        android:textColor="#9ca3af"
+                        android:textColor="@color/text_tertiary"
                         android:textSize="12sp"
                         android:layout_gravity="center_horizontal" />
 

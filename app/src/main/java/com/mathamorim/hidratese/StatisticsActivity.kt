@@ -15,9 +15,11 @@ import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.mathamorim.hidratese.data.AppDatabase
 import com.mathamorim.hidratese.databinding.ActivityStatisticsBinding
+import androidx.core.content.ContextCompat
 import com.mathamorim.hidratese.util.ChartStyleHelper
 import com.mathamorim.hidratese.util.DateUtils
 import com.mathamorim.hidratese.util.StreakManager
+import com.mathamorim.hidratese.util.ThemeManager
 import com.mathamorim.hidratese.util.WindowInsetsHelper
 import com.mathamorim.hidratese.view.ChartMarkerView
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +35,7 @@ class StatisticsActivity : AppCompatActivity() {
     private lateinit var db: AppDatabase
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        ThemeManager.applyAccentOverlay(this)
         super.onCreate(savedInstanceState)
         binding = ActivityStatisticsBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -40,7 +43,8 @@ class StatisticsActivity : AppCompatActivity() {
         WindowInsetsHelper.enableEdgeToEdge(
             activity = this,
             topInsetView = binding.toolbar,
-            bottomInsetView = binding.scrollContent
+            bottomInsetView = binding.scrollContent,
+            lightSystemBars = ThemeManager.isLightMode(this)
         )
 
         db = AppDatabase.getDatabase(this)
@@ -57,16 +61,20 @@ class StatisticsActivity : AppCompatActivity() {
     }
 
     private fun setupCharts() {
+        val axisTextColor = ContextCompat.getColor(this, R.color.text_tertiary)
+        val xAxisTextColor = ContextCompat.getColor(this, R.color.text_secondary)
+        val gridColor = ContextCompat.getColor(this, R.color.background_tertiary)
+
         binding.chartWeekly.apply {
             description.isEnabled = false
             legend.isEnabled = false
             setDrawGridBackground(false)
             axisRight.isEnabled = false
-            axisLeft.textColor = Color.parseColor("#9ca3af")
-            axisLeft.gridColor = Color.parseColor("#374151")
+            axisLeft.textColor = axisTextColor
+            axisLeft.gridColor = gridColor
             axisLeft.axisMinimum = 0f
             xAxis.position = XAxis.XAxisPosition.BOTTOM
-            xAxis.textColor = Color.parseColor("#d1d5db")
+            xAxis.textColor = xAxisTextColor
             xAxis.setDrawGridLines(false)
             setTouchEnabled(true)
             setScaleEnabled(false)
@@ -79,11 +87,11 @@ class StatisticsActivity : AppCompatActivity() {
             legend.isEnabled = false
             setDrawGridBackground(false)
             axisRight.isEnabled = false
-            axisLeft.textColor = Color.parseColor("#9ca3af")
-            axisLeft.gridColor = Color.parseColor("#374151")
+            axisLeft.textColor = axisTextColor
+            axisLeft.gridColor = gridColor
             axisLeft.axisMinimum = 0f
             xAxis.position = XAxis.XAxisPosition.BOTTOM
-            xAxis.textColor = Color.parseColor("#d1d5db")
+            xAxis.textColor = xAxisTextColor
             xAxis.setDrawGridLines(false)
             setTouchEnabled(true)
             setScaleEnabled(false)
