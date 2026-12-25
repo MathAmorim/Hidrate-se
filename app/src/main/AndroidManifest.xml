@@ -32,6 +32,9 @@
             android:name=".AboutActivity"
             android:theme="@style/Theme.Hidratese" />
         <activity
+            android:name=".LegalDocumentActivity"
+            android:theme="@style/Theme.Hidratese" />
+        <activity
             android:name=".AchievementsActivity"
             android:theme="@style/Theme.Hidratese" />
         <activity
