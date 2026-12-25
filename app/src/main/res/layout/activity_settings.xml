@@ -123,8 +123,8 @@
                         app:boxCornerRadiusBottomStart="12dp"
                         app:boxCornerRadiusBottomEnd="12dp"
                         app:endIconMode="custom"
-                        app:endIconDrawable="@drawable/ic_calendar"
-                        app:endIconTint="@color/primary_color">
+                        app:endIconDrawable="@drawable/ic_calendar_colored"
+                        app:endIconTint="@null">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/et_birth_date"
@@ -254,7 +254,7 @@
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
-                            android:src="@drawable/ic_droplet"
+                            android:src="@drawable/ic_bell_express_colored"
                             android:layout_marginEnd="12dp" />
 
                         <LinearLayout
@@ -307,7 +307,7 @@
                         <ImageView
                             android:layout_width="24dp"
                             android:layout_height="24dp"
-                            android:src="@drawable/ic_droplet"
+                            android:src="@drawable/ic_widget_star_colored"
                             android:layout_marginEnd="12dp" />
 
                         <LinearLayout
@@ -464,7 +464,8 @@
                         android:layout_height="wrap_content"
                         android:text="@string/otimizacao_de_bateria"
                         app:backgroundTint="#374151"
-                        app:icon="@drawable/ic_battery_colored"
+                        app:icon="@drawable/ic_battery_shield_colored"
+                        app:iconSize="22dp"
                         app:iconTint="@null"
                         app:iconGravity="textStart"
                         app:cornerRadius="8dp"
@@ -476,7 +477,8 @@
                         android:layout_height="wrap_content"
                         android:text="@string/inicio_automatico"
                         app:backgroundTint="#374151"
-                        app:icon="@drawable/ic_reload"
+                        app:icon="@drawable/ic_autostart_colored"
+                        app:iconSize="22dp"
                         app:iconTint="@null"
                         app:iconGravity="textStart"
                         app:cornerRadius="8dp"
@@ -488,7 +490,8 @@
                         android:layout_height="wrap_content"
                         android:text="@string/alarmes_e_lembretes"
                         app:backgroundTint="#374151"
-                        app:icon="@drawable/ic_bell_colored"
+                        app:icon="@drawable/ic_bell_express_colored"
+                        app:iconSize="22dp"
                         app:iconTint="@null"
                         app:iconGravity="textStart"
                         app:cornerRadius="8dp" />
@@ -527,7 +530,9 @@
                         android:layout_height="wrap_content"
                         android:text="@string/fazer_backup"
                         app:backgroundTint="#374151"
-                        app:icon="@drawable/ic_download"
+                        app:icon="@drawable/ic_backup_export_colored"
+                        app:iconSize="22dp"
+                        app:iconTint="@null"
                         app:iconGravity="textStart"
                         app:cornerRadius="8dp"
                         android:layout_marginBottom="8dp" />
@@ -538,7 +543,9 @@
                         android:layout_height="wrap_content"
                         android:text="@string/restaurar_backup"
                         app:backgroundTint="#374151"
-                        app:icon="@drawable/ic_upload"
+                        app:icon="@drawable/ic_backup_import_colored"
+                        app:iconSize="22dp"
+                        app:iconTint="@null"
                         app:iconGravity="textStart"
                         app:cornerRadius="8dp" />
 

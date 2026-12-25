@@ -3,23 +3,23 @@
     <group android:checkableBehavior="single">
         <item
             android:id="@+id/nav_home"
-            android:icon="@drawable/ic_droplet"
+            android:icon="@drawable/ic_first_sip_colored"
             android:title="@string/inicio" />
         <item
             android:id="@+id/nav_statistics"
-            android:icon="@drawable/ic_stats"
+            android:icon="@drawable/ic_stats_colored"
             android:title="@string/estatisticas" />
         <item
             android:id="@+id/nav_achievements"
-            android:icon="@drawable/ic_award"
+            android:icon="@drawable/ic_trophy_colored"
             android:title="@string/conquistas" />
         <item
             android:id="@+id/nav_settings"
-            android:icon="@drawable/ic_wrench"
+            android:icon="@drawable/ic_settings_colored"
             android:title="@string/configuracoes" />
         <item
             android:id="@+id/nav_about"
-            android:icon="@drawable/ic_info"
+            android:icon="@drawable/ic_info_colored"
             android:title="@string/sobre" />
     </group>
 </menu>

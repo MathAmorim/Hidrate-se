@@ -38,12 +38,11 @@
 
             <!-- App Icon -->
             <ImageView
-                android:layout_width="120dp"
-                android:layout_height="120dp"
-                android:src="@drawable/ic_water_tank"
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:src="@drawable/ic_first_sip_colored"
                 android:layout_marginTop="32dp"
-                android:layout_marginBottom="24dp"
-                app:tint="@color/primary_color" />
+                android:layout_marginBottom="24dp" />
 
             <!-- App Name -->
             <TextView
