@@ -2,6 +2,8 @@ package com.mathamorim.hidratese.adapter
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -32,57 +34,60 @@ class AchievementAdapter :
         fun bind(achievement: Achievement) {
             val context = binding.root.context
             val density = context.resources.displayMetrics.density
+            val accent = achievement.accentColor
+            val accentR = Color.red(accent)
+            val accentG = Color.green(accent)
+            val accentB = Color.blue(accent)
 
             binding.tvTitle.text = achievement.title
             binding.tvDescription.text = achievement.description
             binding.ivIcon.setImageResource(achievement.iconResId)
 
             if (achievement.isUnlocked) {
-                val accentColor = if (achievement.id.startsWith("streak_")) {
-                    ContextCompat.getColor(context, R.color.fire_color)
-                } else {
-                    ContextCompat.getColor(context, R.color.primary_color)
-                }
-                val accentBadgeBg = Color.argb(
-                    38,
-                    Color.red(accentColor),
-                    Color.green(accentColor),
-                    Color.blue(accentColor)
-                )
+                val badgeBg = Color.argb(48, accentR, accentG, accentB)
+                val borderColor = Color.argb(150, accentR, accentG, accentB)
+                val successColor = ContextCompat.getColor(context, R.color.success)
 
                 binding.cardAchievement.alpha = 1.0f
-                binding.cardAchievement.strokeWidth = (1 * density).toInt()
-                binding.cardAchievement.strokeColor = accentColor
+                binding.cardAchievement.strokeWidth = (1.5f * density).toInt()
+                binding.cardAchievement.strokeColor = borderColor
 
-                binding.iconContainer.backgroundTintList = ColorStateList.valueOf(accentBadgeBg)
-                binding.ivIcon.imageTintList = ColorStateList.valueOf(accentColor)
+                binding.iconContainer.backgroundTintList = ColorStateList.valueOf(badgeBg)
+                if (achievement.preserveIconColors) {
+                    binding.ivIcon.imageTintList = null
+                    binding.ivIcon.colorFilter = null
+                } else {
+                    binding.ivIcon.colorFilter = null
+                    binding.ivIcon.imageTintList = ColorStateList.valueOf(accent)
+                }
 
                 binding.ivStatus.visibility = View.VISIBLE
                 binding.ivStatus.setImageResource(R.drawable.ic_check_circle)
-                binding.ivStatus.imageTintList = ColorStateList.valueOf(accentColor)
+                binding.ivStatus.imageTintList = ColorStateList.valueOf(successColor)
 
                 binding.progressBar.visibility = View.GONE
                 binding.tvProgress.visibility = View.GONE
             } else {
                 val mutedIcon = ContextCompat.getColor(context, R.color.text_tertiary)
                 val mutedBg = ContextCompat.getColor(context, R.color.background_tertiary)
-                val progressColor = if (achievement.id.startsWith("streak_")) {
-                    ContextCompat.getColor(context, R.color.fire_color)
-                } else {
-                    ContextCompat.getColor(context, R.color.primary_color)
-                }
 
-                binding.cardAchievement.alpha = 0.72f
+                binding.cardAchievement.alpha = 0.75f
                 binding.cardAchievement.strokeWidth = 0
 
                 binding.iconContainer.backgroundTintList = ColorStateList.valueOf(mutedBg)
-                binding.ivIcon.imageTintList = ColorStateList.valueOf(mutedIcon)
+                if (achievement.preserveIconColors) {
+                    binding.ivIcon.imageTintList = null
+                    binding.ivIcon.colorFilter = GRAYSCALE_FILTER
+                } else {
+                    binding.ivIcon.colorFilter = null
+                    binding.ivIcon.imageTintList = ColorStateList.valueOf(mutedIcon)
+                }
                 binding.ivStatus.visibility = View.GONE
 
                 if (achievement.maxProgress > 1) {
                     binding.progressBar.visibility = View.VISIBLE
                     binding.tvProgress.visibility = View.VISIBLE
-                    binding.progressBar.setIndicatorColor(progressColor)
+                    binding.progressBar.setIndicatorColor(accent)
                     binding.progressBar.max = achievement.maxProgress
                     binding.progressBar.progress = achievement.progress
                     binding.tvProgress.text = if (achievement.progressUnit.isNotBlank()) {
@@ -104,5 +109,11 @@ class AchievementAdapter :
 
         override fun areContentsTheSame(oldItem: Achievement, newItem: Achievement): Boolean =
             oldItem == newItem
+    }
+
+    companion object {
+        private val GRAYSCALE_FILTER = ColorMatrixColorFilter(
+            ColorMatrix().apply { setSaturation(0f) }
+        )
     }
 }

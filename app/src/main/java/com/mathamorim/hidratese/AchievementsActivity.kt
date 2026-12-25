@@ -79,10 +79,11 @@ class AchievementsActivity : AppCompatActivity() {
     }
 
     private fun applyFilter() {
+        val visible = AchievementRepository.filterVisibleForDisplay(allAchievements)
         val filtered = when (currentFilter) {
-            Filter.ALL -> allAchievements.sortedByDescending { it.isUnlocked }
-            Filter.UNLOCKED -> allAchievements.filter { it.isUnlocked }
-            Filter.IN_PROGRESS -> allAchievements.filter { !it.isUnlocked }
+            Filter.ALL -> visible.sortedByDescending { it.isUnlocked }
+            Filter.UNLOCKED -> visible.filter { it.isUnlocked }
+            Filter.IN_PROGRESS -> visible.filter { !it.isUnlocked }
         }
 
         adapter.submitList(filtered)

@@ -123,21 +123,36 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
-            android:text="Todas" />
+            android:text="Todas"
+            android:textColor="@color/text_primary"
+            app:checkedIconTint="@color/primary_color"
+            app:chipBackgroundColor="@color/chip_bg_selector"
+            app:chipStrokeColor="@color/chip_stroke_selector"
+            app:chipStrokeWidth="1dp" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipUnlocked"
             style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Desbloqueadas" />
+            android:text="Desbloqueadas"
+            android:textColor="@color/text_primary"
+            app:checkedIconTint="@color/primary_color"
+            app:chipBackgroundColor="@color/chip_bg_selector"
+            app:chipStrokeColor="@color/chip_stroke_selector"
+            app:chipStrokeWidth="1dp" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipLocked"
             style="@style/Widget.Material3.Chip.Filter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Em andamento" />
+            android:text="Em andamento"
+            android:textColor="@color/text_primary"
+            app:checkedIconTint="@color/primary_color"
+            app:chipBackgroundColor="@color/chip_bg_selector"
+            app:chipStrokeColor="@color/chip_stroke_selector"
+            app:chipStrokeWidth="1dp" />
     </com.google.android.material.chip.ChipGroup>
 
     <TextView
