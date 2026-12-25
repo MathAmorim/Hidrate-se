@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Super-Hidratado: Super gota azul royal com aura de brilho e raio de energia -->
+  <path d="M24 5C24 5 10 20 10 29.5C10 37.5 16.3 43.5 24 43.5C31.7 43.5 38 37.5 38 29.5C38 20 24 5 24 5Z" fill="#3B82F6" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M24 8.5C24 8.5 13 21 13 29.5C13 35.6 17.9 40.5 24 40.5C24 40.5 24 8.5 24 8.5Z" fill="#60A5FA" opacity="0.45"/>
+  <!-- Raio central de super energia -->
+  <path d="M26 17L18 28.5H24L22 38L30.5 26H24.5Z" fill="#FDE047" stroke="#1E293B" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- Brilhos laterais -->
+  <path d="M9 11L10.2 14L13.2 15.2L10.2 16.4L9 19.4L7.8 16.4L4.8 15.2L7.8 14Z" fill="#38BDF8"/>
+  <path d="M39 11L40 13.5L42.5 14.5L40 15.5L39 18L38 15.5L35.5 14.5L38 13.5Z" fill="#FEF08A"/>
+</svg>
