@@ -46,8 +46,9 @@ class AchievementRepository(
                 id = "express_hydration",
                 title = "Hidratação Expressa",
                 description = "Adicionou água diretamente pela Notificação.",
-                iconResId = R.drawable.ic_bell,
+                iconResId = R.drawable.ic_bell_colored,
                 accentColor = COLOR_NOTIFICATION,
+                preserveIconColors = true,
                 isUnlocked = hasNotificationSource,
                 progress = if (hasNotificationSource) 1 else 0,
                 maxProgress = 1
@@ -78,6 +79,7 @@ class AchievementRepository(
                 description = "Bebeu água pela manhã (entre 05:00 e 09:00).",
                 iconResId = R.drawable.ic_day_forecast,
                 accentColor = COLOR_EARLY_BIRD,
+                preserveIconColors = true,
                 isUnlocked = hasEarlyDrink,
                 progress = if (hasEarlyDrink) 1 else 0,
                 maxProgress = 1
@@ -97,6 +99,7 @@ class AchievementRepository(
                 description = "Registrou consumo na última hora antes do seu horário de dormir.",
                 iconResId = R.drawable.ic_night_moon,
                 accentColor = COLOR_LAST_DROP,
+                preserveIconColors = true,
                 isUnlocked = hasLastHourDrink,
                 progress = if (hasLastHourDrink) 1 else 0,
                 maxProgress = 1
@@ -186,6 +189,7 @@ class AchievementRepository(
                     description = "Bateu a meta $target vezes.",
                     iconResId = R.drawable.ic_target,
                     accentColor = COLOR_GOALS_MET,
+                    preserveIconColors = true,
                     isUnlocked = goalsMetCount >= target,
                     progress = minOf(goalsMetCount, target),
                     maxProgress = target,

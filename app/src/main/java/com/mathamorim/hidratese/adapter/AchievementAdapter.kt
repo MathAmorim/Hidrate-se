@@ -2,6 +2,8 @@ package com.mathamorim.hidratese.adapter
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -51,7 +53,13 @@ class AchievementAdapter :
                 binding.cardAchievement.strokeColor = borderColor
 
                 binding.iconContainer.backgroundTintList = ColorStateList.valueOf(badgeBg)
-                binding.ivIcon.imageTintList = ColorStateList.valueOf(accent)
+                if (achievement.preserveIconColors) {
+                    binding.ivIcon.imageTintList = null
+                    binding.ivIcon.colorFilter = null
+                } else {
+                    binding.ivIcon.colorFilter = null
+                    binding.ivIcon.imageTintList = ColorStateList.valueOf(accent)
+                }
 
                 binding.ivStatus.visibility = View.VISIBLE
                 binding.ivStatus.setImageResource(R.drawable.ic_check_circle)
@@ -67,7 +75,13 @@ class AchievementAdapter :
                 binding.cardAchievement.strokeWidth = 0
 
                 binding.iconContainer.backgroundTintList = ColorStateList.valueOf(mutedBg)
-                binding.ivIcon.imageTintList = ColorStateList.valueOf(mutedIcon)
+                if (achievement.preserveIconColors) {
+                    binding.ivIcon.imageTintList = null
+                    binding.ivIcon.colorFilter = GRAYSCALE_FILTER
+                } else {
+                    binding.ivIcon.colorFilter = null
+                    binding.ivIcon.imageTintList = ColorStateList.valueOf(mutedIcon)
+                }
                 binding.ivStatus.visibility = View.GONE
 
                 if (achievement.maxProgress > 1) {
@@ -95,5 +109,11 @@ class AchievementAdapter :
 
         override fun areContentsTheSame(oldItem: Achievement, newItem: Achievement): Boolean =
             oldItem == newItem
+    }
+
+    companion object {
+        private val GRAYSCALE_FILTER = ColorMatrixColorFilter(
+            ColorMatrix().apply { setSaturation(0f) }
+        )
     }
 }
