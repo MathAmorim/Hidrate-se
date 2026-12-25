@@ -42,11 +42,7 @@ object LegalDocuments {
                     body = "O aplicativo permite exportar e restaurar seus dados em arquivos criptografados com extensão .hds armazenados no dispositivo. A guarda, cópia de segurança e proteção do arquivo exportado são de responsabilidade exclusiva do usuário."
                 ),
                 Section(
-                    title = "4. Recursos Futuros Opcionais (Nuvem e Amigos)",
-                    body = "Na versão atual, o Hidrate-se funciona 100% offline. Caso atualizações futuras introduzam recursos opcionais como sincronização na nuvem ou compartilhamento de progresso com amigos, tais recursos serão sempre opcionais (opt-in), exigirão aceite explícito prévio e serão acompanhados de uma nova versão destes Termos e da Política de Privacidade antes de qualquer envio de dados."
-                ),
-                Section(
-                    title = "5. Atualizações e Propriedade",
+                    title = "4. Atualizações e Propriedade",
                     body = "O aplicativo pode receber melhorias, correções e alterações de funcionalidades sem aviso prévio. Todo o código, identidade visual e conteúdo do Hidrate-se são protegidos pelas leis aplicáveis de propriedade intelectual, respeitando as licenças das bibliotecas de código aberto utilizadas."
                 )
             )
@@ -71,10 +67,6 @@ object LegalDocuments {
                 Section(
                     title = "4. Controle e Exclusão dos Seus Dados",
                     body = "Você tem controle total sobre suas informações: pode alterar seus dados a qualquer momento em Configurações, exportar uma cópia em arquivo .hds ou apagar permanentemente todos os registros limpando os dados do aplicativo nas configurações do Android ou desinstalando o Hidrate-se."
-                ),
-                Section(
-                    title = "5. Futuros Recursos em Nuvem e Sociais (Opt-in)",
-                    body = "Se em versões futuras forem oferecidos backup em nuvem ou funcionalidades sociais (como acompanhar se amigos estão mantendo a hidratação), a ativação dependerá de consentimento explícito do usuário. Seguindo o princípio de minimização de dados da LGPD, dados sensíveis como peso e data de nascimento nunca serão exibidos a outros usuários, e será sempre garantida a opção de revogar o compartilhamento e excluir integralmente a conta e os dados armazenados na nuvem."
                 )
             )
         )

@@ -13,8 +13,5 @@ Os lembretes de hidratação dependem das permissões concedidas no sistema Andr
 ## 3. Backups Locais (`.hds`)
 O aplicativo permite exportar e restaurar seus dados em arquivos criptografados com extensão `.hds` armazenados no dispositivo. A guarda, cópia de segurança e proteção do arquivo exportado são de responsabilidade exclusiva do usuário.
 
-## 4. Recursos Futuros Opcionais (Nuvem e Amigos)
-Na versão atual, o Hidrate-se funciona **100% offline**. Caso atualizações futuras introduzam recursos opcionais como sincronização na nuvem ou compartilhamento de progresso com amigos, tais recursos serão sempre opcionais (*opt-in*), exigirão aceite explícito prévio e serão acompanhados de uma nova versão destes Termos e da Política de Privacidade antes de qualquer envio de dados.
-
-## 5. Atualizações e Propriedade
+## 4. Atualizações e Propriedade
 O aplicativo pode receber melhorias, correções e alterações de funcionalidades sem aviso prévio. Todo o código, identidade visual e conteúdo do Hidrate-se são protegidos pelas leis aplicáveis de propriedade intelectual, respeitando as licenças das bibliotecas de código aberto utilizadas.

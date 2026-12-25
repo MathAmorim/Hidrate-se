@@ -19,8 +19,3 @@ O aplicativo não exibe anúncios, não utiliza SDKs de publicidade e não reali
 
 ## 4. Controle e Exclusão dos Seus Dados
 Você tem controle total sobre suas informações: pode alterar seus dados a qualquer momento em **Configurações**, exportar uma cópia em arquivo `.hds` ou apagar permanentemente todos os registros limpando os dados do aplicativo nas configurações do Android ou desinstalando o Hidrate-se.
-
-## 5. Futuros Recursos em Nuvem e Sociais (*Opt-in*)
-Se em versões futuras forem oferecidos backup em nuvem ou funcionalidades sociais (como acompanhar se amigos estão mantendo a hidratação), a ativação dependerá de **consentimento explícito prévio** do usuário.
-
-Seguindo o princípio de minimização de dados da LGPD, dados sensíveis como peso e data de nascimento nunca serão exibidos a outros usuários, e será sempre garantida a opção de revogar o compartilhamento e excluir integralmente a conta e os dados armazenados na nuvem.

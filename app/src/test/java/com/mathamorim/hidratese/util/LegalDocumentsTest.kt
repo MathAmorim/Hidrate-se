@@ -28,11 +28,10 @@ class LegalDocumentsTest {
     }
 
     @Test
-    fun privacyPolicyMentionsLgpdAndFutureOptIn() {
+    fun privacyPolicyMentionsLgpdAndLocalStorage() {
         val privacy = LegalDocuments.getDocument(LegalDocuments.DocType.PRIVACY_POLICY)
         val fullText = privacy.subtitle + "\n" + privacy.sections.joinToString("\n") { it.body }
         assertTrue(fullText.contains("LGPD"))
-        assertTrue(fullText.contains("nuvem", ignoreCase = true))
-        assertTrue(fullText.contains("consentimento", ignoreCase = true))
+        assertTrue(fullText.contains("exclusivamente no seu dispositivo", ignoreCase = true))
     }
 }
