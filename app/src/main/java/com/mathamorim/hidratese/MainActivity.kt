@@ -1,13 +1,21 @@
 package com.mathamorim.hidratese
 
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
+import android.view.View
 import android.view.animation.DecelerateInterpolator
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.GravityCompat
 import androidx.lifecycle.Lifecycle
@@ -15,14 +23,21 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.snackbar.Snackbar
 import com.mathamorim.hidratese.adapter.HistoryAdapter
 import com.mathamorim.hidratese.data.AppDatabase
+import com.mathamorim.hidratese.data.model.Achievement
+import com.mathamorim.hidratese.data.model.WaterRecord
 import com.mathamorim.hidratese.databinding.ActivityMainBinding
+import com.mathamorim.hidratese.databinding.DialogCustomAmountBinding
 import com.mathamorim.hidratese.util.MotivationManager
 import com.mathamorim.hidratese.util.NotificationHelper
+import com.mathamorim.hidratese.view.StreakFireView
 import com.mathamorim.hidratese.viewmodel.MainUiState
 import com.mathamorim.hidratese.viewmodel.MainViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -35,7 +50,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var notificationHelper: NotificationHelper
 
     private var lastObservedIntake: Int = -1
+    private var lastObservedPercentage: Int = -1
     private var lastObservedStreak: Int = -1
+
+    private var intakeAnimator: ValueAnimator? = null
+    private var percentageAnimator: ValueAnimator? = null
+    private var bannerDismissJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -83,26 +103,63 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        intakeAnimator?.cancel()
+        percentageAnimator?.cancel()
+        bannerDismissJob?.cancel()
+        super.onDestroy()
+    }
+
     private fun observeUiState() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.uiState.collect { state ->
-                    updateUI(state)
+                launch {
+                    viewModel.uiState.collect { state ->
+                        updateUI(state)
+                    }
+                }
+                launch {
+                    viewModel.newlyUnlockedAchievements.collect { unlocked ->
+                        showAchievementBanner(unlocked)
+                    }
                 }
             }
         }
     }
 
     private fun setupHistoryRecyclerView() {
-        historyAdapter = HistoryAdapter()
+        historyAdapter = HistoryAdapter(
+            onDeleteClick = { record -> handleDeleteWaterRecord(record) }
+        )
         binding.rvHistory.layoutManager = LinearLayoutManager(this)
         binding.rvHistory.adapter = historyAdapter
+    }
+
+    private fun handleDeleteWaterRecord(record: WaterRecord) {
+        viewModel.deleteWaterRecord(record)
+        Snackbar.make(
+            binding.coordinatorRoot,
+            getString(R.string.registro_removido_format, record.amount),
+            Snackbar.LENGTH_LONG
+        )
+            .setAction(R.string.desfazer) {
+                viewModel.restoreWaterRecord(record)
+            }
+            .setActionTextColor(ContextCompat.getColor(this, R.color.primary_light))
+            .show()
     }
 
     private fun setupNavigation() {
         binding.navView.itemIconTintList = null
         binding.btnMenu.setOnClickListener {
             binding.drawerLayout.openDrawer(GravityCompat.START)
+        }
+        binding.cardNextNotification.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        binding.cardAchievementBanner.setOnClickListener {
+            dismissAchievementBanner()
+            startActivity(Intent(this, AchievementsActivity::class.java))
         }
 
         binding.navView.setNavigationItemSelectedListener { menuItem ->
@@ -130,24 +187,68 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
-        binding.btnAdd200.setOnClickListener { viewModel.addWater(200) }
-        binding.btnAdd300.setOnClickListener { viewModel.addWater(300) }
-        binding.btnAdd500.setOnClickListener { viewModel.addWater(500) }
+        binding.btnAdd200.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.addWater(200)
+        }
+        binding.btnAdd300.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.addWater(300)
+        }
+        binding.btnAdd500.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.addWater(500)
+        }
+        binding.btnAddCustom.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            showCustomAmountDialog()
+        }
 
         animateEntry()
+    }
+
+    private fun showCustomAmountDialog() {
+        val dialogBinding = DialogCustomAmountBinding.inflate(layoutInflater)
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogBinding.root)
+            .create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        dialogBinding.chip150.setOnClickListener { dialogBinding.etCustomAmount.setText("150") }
+        dialogBinding.chip200.setOnClickListener { dialogBinding.etCustomAmount.setText("200") }
+        dialogBinding.chip300.setOnClickListener { dialogBinding.etCustomAmount.setText("300") }
+        dialogBinding.btnCancel.setOnClickListener { dialog.dismiss() }
+        dialogBinding.btnConfirm.setOnClickListener {
+            val amount = dialogBinding.etCustomAmount.text?.toString()?.trim()?.toIntOrNull()
+            if (amount == null || amount !in 1..5000) {
+                Toast.makeText(this, getString(R.string.valor_invalido_ml), Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            viewModel.addWater(amount)
+            dialog.dismiss()
+        }
+
+        dialog.show()
     }
 
     private fun updateUI(state: MainUiState) {
         updateNextNotificationUI()
 
-        binding.tvCurrentIntake.text = getString(R.string.current_intake_format, state.currentIntake)
-        binding.tvGoal.text = getString(R.string.goal_format, state.dailyGoal)
         val percentage = if (state.dailyGoal > 0) (state.currentIntake * 100 / state.dailyGoal) else 0
-        binding.tvPercentage.text = getString(R.string.percentage_format, percentage)
+        val isInitialLoad = lastObservedIntake == -1
+
+        binding.tvGoal.text = getString(R.string.goal_format, state.dailyGoal)
+        if (isInitialLoad) {
+            binding.tvCurrentIntake.text = getString(R.string.current_intake_format, state.currentIntake)
+            binding.tvPercentage.text = getString(R.string.percentage_format, percentage)
+        } else {
+            animateIntakeText(lastObservedIntake, state.currentIntake)
+            animatePercentageText(lastObservedPercentage, percentage)
+        }
 
         val targetProgress = percentage.coerceIn(0, 100)
         ObjectAnimator.ofInt(binding.progressWater, "progress", binding.progressWater.progress, targetProgress).apply {
-            duration = 1000
+            duration = 800
             interpolator = DecelerateInterpolator()
             start()
         }
@@ -156,33 +257,128 @@ class MainActivity : AppCompatActivity() {
         binding.tvStreakDays.text = resources.getQuantityString(R.plurals.streak_days, state.streak, state.streak)
         binding.tvMotivation.text = MotivationManager.getPhrase(percentage)
 
+        val hasHistory = state.history.isNotEmpty()
+        binding.cardEmptyHistory.visibility = if (hasHistory) View.GONE else View.VISIBLE
+        binding.rvHistory.visibility = if (hasHistory) View.VISIBLE else View.GONE
         historyAdapter.updateData(state.history)
         binding.tvTotalEntries.text = resources.getQuantityString(R.plurals.total_entries, state.history.size, state.history.size)
 
-        val isInitialLoad = lastObservedIntake == -1
         binding.waterWave.setProgress(percentage, animate = !isInitialLoad)
         if (!isInitialLoad && state.currentIntake > lastObservedIntake) {
             binding.waterWave.triggerRipple()
         }
-        lastObservedIntake = state.currentIntake
+        if (!isInitialLoad && lastObservedPercentage < 100 && percentage >= 100) {
+            binding.goalCelebration.celebrate()
+        }
 
         binding.ivStreakFire.setStreak(state.streak)
+        updateStreakCardAppearance(state.streak)
         if (lastObservedStreak != -1 && state.streak > lastObservedStreak) {
             binding.ivStreakFire.triggerIgnite()
         }
+
+        lastObservedIntake = state.currentIntake
+        lastObservedPercentage = percentage
         lastObservedStreak = state.streak
     }
 
+    private fun animateIntakeText(from: Int, to: Int) {
+        if (from == to) {
+            binding.tvCurrentIntake.text = getString(R.string.current_intake_format, to)
+            return
+        }
+        intakeAnimator?.cancel()
+        intakeAnimator = ValueAnimator.ofInt(from, to).apply {
+            duration = 450L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { anim ->
+                binding.tvCurrentIntake.text = getString(R.string.current_intake_format, anim.animatedValue as Int)
+            }
+            start()
+        }
+    }
+
+    private fun animatePercentageText(from: Int, to: Int) {
+        if (from == to) {
+            binding.tvPercentage.text = getString(R.string.percentage_format, to)
+            return
+        }
+        percentageAnimator?.cancel()
+        percentageAnimator = ValueAnimator.ofInt(from, to).apply {
+            duration = 450L
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { anim ->
+                binding.tvPercentage.text = getString(R.string.percentage_format, anim.animatedValue as Int)
+            }
+            start()
+        }
+    }
+
+    private fun updateStreakCardAppearance(streak: Int) {
+        val (bgColor, strokeColor) = when (StreakFireView.resolveTier(streak)) {
+            StreakFireView.FireTier.DORMANT -> 0xFF1F2937.toInt() to 0xFF374151.toInt()
+            StreakFireView.FireTier.SPARK -> 0xFF281D1A.toInt() to 0xFFEA580C.toInt()
+            StreakFireView.FireTier.LIVELY -> 0xFF2E1F18.toInt() to 0xFFF97316.toInt()
+            StreakFireView.FireTier.INTENSE -> 0xFF312416.toInt() to 0xFFFACC15.toInt()
+            StreakFireView.FireTier.LEGENDARY -> 0xFF162A35.toInt() to 0xFF06B6D4.toInt()
+        }
+        binding.cardStreak.setCardBackgroundColor(bgColor)
+        binding.cardStreak.strokeColor = strokeColor
+    }
+
+    private fun showAchievementBanner(unlocked: List<Achievement>) {
+        val first = unlocked.firstOrNull() ?: return
+        binding.ivBannerIcon.setImageResource(first.iconResId)
+        binding.cardAchievementBanner.strokeColor = first.accentColor
+        binding.tvBannerTitle.text = if (unlocked.size > 1) {
+            getString(R.string.conquistas_desbloqueadas_extra_format, first.title, unlocked.size - 1)
+        } else {
+            first.title
+        }
+
+        bannerDismissJob?.cancel()
+        binding.cardAchievementBanner.apply {
+            animate().cancel()
+            visibility = View.VISIBLE
+            alpha = 0f
+            translationY = -120f
+            animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(320L)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        }
+
+        bannerDismissJob = lifecycleScope.launch {
+            delay(4500L)
+            dismissAchievementBanner()
+        }
+    }
+
+    private fun dismissAchievementBanner() {
+        bannerDismissJob?.cancel()
+        if (binding.cardAchievementBanner.visibility != View.VISIBLE) return
+        binding.cardAchievementBanner.animate()
+            .alpha(0f)
+            .translationY(-120f)
+            .setDuration(240L)
+            .withEndAction {
+                binding.cardAchievementBanner.visibility = View.GONE
+            }
+            .start()
+    }
+
     private fun animateEntry() {
-        val buttons = listOf(binding.btnAdd200, binding.btnAdd300, binding.btnAdd500)
+        val buttons = listOf(binding.btnAdd200, binding.btnAdd300, binding.btnAdd500, binding.btnAddCustom)
         buttons.forEachIndexed { index, view ->
             view.alpha = 0f
-            view.translationY = 100f
+            view.translationY = 80f
             view.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setStartDelay(index * 100L + 500)
-                .setDuration(500)
+                .setStartDelay(index * 70L + 300)
+                .setDuration(420)
                 .setInterpolator(DecelerateInterpolator())
                 .start()
         }

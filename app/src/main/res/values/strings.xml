@@ -105,4 +105,18 @@
     <string name="goal_explanation_empty">Preencha peso e data de nascimento</string>
     <string name="dialog_error_backup">Erro no backup: %1$s</string>
     <string name="dialog_error_restore">Erro na restauração: %1$s</string>
+
+    <!-- Wave 1 UI Strings -->
+    <string name="outro_valor">+ Outro</string>
+    <string name="historico_vazio_titulo">Nenhum registro hoje</string>
+    <string name="historico_vazio_subtitulo">Que tal beber um copo de água agora?</string>
+    <string name="origem_app">Pelo app</string>
+    <string name="origem_notificacao">Pela notificação</string>
+    <string name="origem_widget">Pelo widget</string>
+    <string name="excluir_registro">Excluir registro</string>
+    <string name="registro_removido_format">Registro de %1$dml removido</string>
+    <string name="desfazer">Desfazer</string>
+    <string name="valor_invalido_ml">Digite um valor entre 1 e 5000 ml</string>
+    <string name="conquista_desbloqueada_label">Conquista desbloqueada!</string>
+    <string name="conquistas_desbloqueadas_extra_format">%1$s (+%2$d)</string>
 </resources>
