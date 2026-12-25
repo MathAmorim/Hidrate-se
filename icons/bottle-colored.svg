@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Colecionador de Goles: Garrafa esportiva com nível de água ciano -->
+  <!-- Tampa -->
+  <rect x="19" y="4" width="10" height="5" rx="2" fill="#0284C7" stroke="#1E293B" stroke-width="1.8"/>
+  <rect x="17" y="9" width="14" height="3.5" rx="1.2" fill="#38BDF8" stroke="#1E293B" stroke-width="1.6"/>
+  <!-- Corpo da garrafa -->
+  <path d="M17 12.5L14 17.5V40C14 42.2 15.8 44 18 44H30C32.2 44 34 42.2 34 40V17.5L31 12.5Z" fill="#E0F2FE" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Água dentro -->
+  <path d="M15 24C18 22.5 21 25.5 24 24C27 22.5 30 25.5 33 24V40C33 41.7 31.7 43 30 43H18C16.3 43 15 41.7 15 40Z" fill="#06B6D4"/>
+  <path d="M15 29C18 27.5 21 30.5 24 29C27 27.5 30 30.5 33 29V40C33 41.7 31.7 43 30 43H18C16.3 43 15 41.7 15 40Z" fill="#0891B2" opacity="0.65"/>
+  <!-- Marcações de ml -->
+  <line x1="27" y1="20" x2="31" y2="20" stroke="#1E293B" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="28" y1="26" x2="31" y2="26" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="27" y1="32" x2="31" y2="32" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="28" y1="38" x2="31" y2="38" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

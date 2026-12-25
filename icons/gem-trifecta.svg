@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Trifecta Completa: Diamante facetado ciano/violeta com 3 facetas -->
+  <polygon points="13,11 35,11 43,21 24,41 5,21" fill="#A855F7" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Topo esquerdo (ciano) -->
+  <polygon points="13,11 24,11 18,21 5,21" fill="#38BDF8" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Topo central (lilás claro) -->
+  <polygon points="24,11 35,11 30,21 18,21" fill="#E879F9" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Topo direito (violeta) -->
+  <polygon points="35,11 43,21 30,21" fill="#C084FC" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Faceta central inferior -->
+  <polygon points="18,21 30,21 24,41" fill="#22D3EE" stroke="#1E293B" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Brilho -->
+  <path d="M11 6L12 9L15 10L12 11L11 14L10 11L7 10L10 9Z" fill="#FEF08A"/>
+</svg>

@@ -37,3 +37,26 @@ Propostas de melhorias de UX e novas funcionalidades documentadas para implement
 - **Widget Extra (2x2 ou Circular) + Material You (Dynamic Color):** aproveitar `minSdk = 31` (Android 12+) para suportar cores dinâmicas do papel de parede e oferecer um segundo widget compacto com gráfico circular.
 - **Exportar Relatório em CSV:** além do backup criptografado `.hds`, permitir exportar o histórico em formato CSV para análise em planilhas ou compartilhamento com nutricionista.
 - **Modo "Não Perturbe" / Pausa Temporária:** botão para pausar lembretes por um período (ex.: 2 horas) sem precisar alterar os horários fixos de acordar/dormir.
+
+---
+
+## 3. Novas Conquistas e Progressões (Gamificação)
+
+### Evolução de Conquistas Atuais para Séries Progressivas
+- **Hidratação Expressa** *(Notificação)*: Níveis `1 / 15 / 50 / 150` vezes (`ic_bell_express_colored`).
+- **Sempre à Mão** *(Widget)*: Níveis `1 / 15 / 50 / 150` vezes (`ic_widget_star_colored`).
+- **Madrugador** *(05:00–08:59)*: Níveis `1 / 7 / 30 / 100` dias (`ic_day_forecast`).
+- **Até a Última Gota** *(última hora antes de dormir)*: Níveis `1 / 7 / 30` dias (`ic_night_moon`).
+- **Super-Hidratado** *(≥ 200% da meta)*: Níveis `1 / 5 / 15` dias (`ic_super_hydrated_colored`).
+
+### Novas Conquistas Únicas
+- **Semana Perfeita (`perfect_week`)**: 100% da meta em todos os 7 dias de uma semana calendário (Seg–Dom) — `ic_crown_colored`.
+- **Fim de Semana Hidratado (`weekend_warrior`)**: 100% da meta no sábado e domingo consecutivos — `ic_weekend_sun`.
+- **Ritmo Constante (`steady_pace`)**: consumo registrado em 6 horas distintas no mesmo dia — `ic_clock_rhythm`.
+- **Meio-Dia no Alvo (`halfway_noon`)**: atingiu ≥ 50% da meta antes das 12:00 — `ic_noon_sun`.
+- **Volta por Cima (`comeback_phoenix`)**: bateu a meta após ficar 2+ dias sem bater — `ic_bolt_comeback`.
+- **Trifecta Completa (`all_sources_day`)**: usou App, Notificação e Widget no mesmo dia — `ic_gem_trifecta`.
+
+### Nova Série Progressiva
+- **Colecionador de Goles (`records_count`)**: `50 / 250 / 1.000` registros salvos — `ic_bottle_colored`.
+

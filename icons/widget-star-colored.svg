@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- Sempre à Mão: Estrela dourada facetada com brilhos ciano -->
+  <polygon points="24,6 29.6,17.2 42,19 33,27.8 35.1,40.2 24,34.3 12.9,40.2 15,27.8 6,19 18.4,17.2" fill="#FACC15" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="24,6 29.6,17.2 24,24 18.4,17.2" fill="#FEF08A"/>
+  <polygon points="24,24 35.1,40.2 24,34.3" fill="#F59E0B" opacity="0.7"/>
+  <polygon points="24,24 42,19 33,27.8" fill="#F59E0B" opacity="0.45"/>
+  <path d="M10 8L11 10.5L13.5 11.5L11 12.5L10 15L9 12.5L6.5 11.5L9 10.5Z" fill="#38BDF8"/>
+  <circle cx="39.5" cy="11" r="2" fill="#38BDF8"/>
+</svg>
