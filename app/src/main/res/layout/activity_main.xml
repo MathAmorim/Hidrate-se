@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Tela Principal do App Hidrate-se -->
-<androidx.drawerlayout.widget.DrawerLayout 
+<androidx.drawerlayout.widget.DrawerLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/drawer_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#1a1a1a"
+    android:background="@color/background_primary"
     tools:openDrawer="start">
 
     <!-- Main Content -->
     <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:id="@+id/coordinator_root"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
@@ -19,7 +20,7 @@
         <com.google.android.material.appbar.AppBarLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#1a1a1a"
+            android:background="@color/background_primary"
             app:elevation="0dp">
 
             <androidx.appcompat.widget.Toolbar
@@ -27,13 +28,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
                 android:background="@android:color/transparent"
-                app:titleTextColor="#FFFFFF">
+                app:titleTextColor="@color/text_primary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:orientation="horizontal"
                     android:gravity="center_vertical"
+                    android:orientation="horizontal"
                     android:paddingEnd="16dp">
 
                     <ImageButton
@@ -41,29 +42,53 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:src="@drawable/ic_menu"
                         android:contentDescription="Menu"
-                        app:tint="#FFFFFF" />
+                        android:src="@drawable/ic_menu"
+                        app:tint="@color/text_primary" />
 
                     <View
                         android:layout_width="0dp"
                         android:layout_height="1dp"
                         android:layout_weight="1" />
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_marginEnd="6dp"
-                        android:contentDescription="@string/lembretes"
-                        android:src="@drawable/ic_bell_express_colored" />
-
-                    <TextView
-                        android:id="@+id/tv_next_notification"
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_next_notification"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/proximo_10_00"
-                        android:textColor="#9ca3af"
-                        android:textSize="14sp" />
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        app:cardBackgroundColor="@color/background_secondary"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/background_tertiary"
+                        app:strokeWidth="1dp">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="6dp">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_marginEnd="6dp"
+                                android:contentDescription="@string/lembretes"
+                                android:src="@drawable/ic_bell_express_colored" />
+
+                            <TextView
+                                android:id="@+id/tv_next_notification"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/proximo_10_00"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                    </com.google.android.material.card.MaterialCardView>
 
                 </LinearLayout>
 
@@ -88,37 +113,39 @@
                     android:id="@+id/tv_greeting"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
                     android:text="@string/ola_usuario"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/text_primary"
                     android:textSize="24sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="8dp" />
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="16dp"
                     android:text="@string/mantenha_se_hidratado_hoje"
-                    android:textColor="#9ca3af"
-                    android:textSize="14sp"
-                    android:layout_marginBottom="16dp" />
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="14sp" />
 
                 <!-- Motivational Phrase -->
                 <TextView
                     android:id="@+id/tv_motivation"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="24dp"
+                    android:gravity="center"
                     android:text="@string/hora_de_se_hidratar"
                     android:textColor="#4ade80"
                     android:textSize="16sp"
-                    android:textStyle="italic"
-                    android:gravity="center"
-                    android:layout_marginBottom="24dp" />
+                    android:textStyle="italic" />
 
                 <!-- Water Progress Circle -->
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="40dp">
+                    android:layout_marginBottom="32dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false">
 
                     <!-- Circular Progress Container -->
                     <FrameLayout
@@ -140,10 +167,10 @@
                             style="?android:attr/progressBarStyleHorizontal"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:progressDrawable="@drawable/circular_progress_background"
                             android:indeterminate="false"
                             android:max="100"
-                            android:progress="100" />
+                            android:progress="100"
+                            android:progressDrawable="@drawable/circular_progress_background" />
 
                         <!-- Actual Progress -->
                         <ProgressBar
@@ -151,31 +178,32 @@
                             style="?android:attr/progressBarStyleHorizontal"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:progressDrawable="@drawable/circular_progress_primary"
                             android:indeterminate="false"
                             android:max="100"
-                            android:progress="0" />
+                            android:progress="0"
+                            android:progressDrawable="@drawable/circular_progress_primary" />
 
                         <!-- Center Content -->
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
-                            android:orientation="vertical"
-                            android:gravity="center">
+                            android:gravity="center"
+                            android:orientation="vertical">
 
                             <ImageView
                                 android:layout_width="64dp"
                                 android:layout_height="64dp"
-                                android:src="@drawable/ic_first_sip_colored"
-                                android:layout_marginBottom="8dp" />
+                                android:layout_marginBottom="8dp"
+                                android:contentDescription="@string/hidrate_se"
+                                android:src="@drawable/ic_first_sip_colored" />
 
                             <TextView
                                 android:id="@+id/tv_current_intake"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0ml"
-                                android:textColor="#FFFFFF"
+                                android:textColor="@color/text_primary"
                                 android:textSize="32sp"
                                 android:textStyle="bold" />
 
@@ -183,78 +211,86 @@
                                 android:id="@+id/tv_goal"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
                                 android:text="@string/de_2000ml"
-                                android:textColor="#9ca3af"
-                                android:textSize="14sp"
-                                android:layout_marginTop="4dp" />
+                                android:textColor="@color/text_tertiary"
+                                android:textSize="14sp" />
 
                             <TextView
                                 android:id="@+id/tv_percentage"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
                                 android:text="0%"
                                 android:textSize="20sp"
-                                android:textStyle="bold"
-                                android:layout_marginTop="8dp" />
+                                android:textStyle="bold" />
 
                         </LinearLayout>
 
                     </FrameLayout>
 
-
+                    <!-- Goal Celebration Confetti Overlay -->
+                    <com.mathamorim.hidratese.view.GoalCelebrationView
+                        android:id="@+id/goal_celebration"
+                        android:layout_width="match_parent"
+                        android:layout_height="280dp"
+                        android:layout_centerInParent="true"
+                        android:clickable="false"
+                        android:focusable="false" />
 
                 </RelativeLayout>
 
                 <!-- Streak Card -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_streak"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="24dp"
-                    app:cardBackgroundColor="#2d1b4e"
+                    app:cardBackgroundColor="@color/background_secondary"
                     app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp">
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/background_tertiary"
+                    app:strokeWidth="1.5dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center"
                         android:orientation="horizontal"
-                        android:padding="20dp"
-                        android:gravity="center">
+                        android:padding="18dp">
 
                         <com.mathamorim.hidratese.view.StreakFireView
                             android:id="@+id/iv_streak_fire"
                             android:layout_width="54dp"
                             android:layout_height="54dp"
-                            android:layout_marginEnd="12dp" />
+                            android:layout_marginEnd="14dp" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:orientation="vertical"
-                            android:gravity="center_vertical">
+                            android:gravity="center_vertical"
+                            android:orientation="vertical">
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/sequencia_atual"
-                                android:textColor="#9ca3af"
-                                android:textSize="12sp"
-                                android:textAlignment="viewStart" />
+                                android:textAlignment="viewStart"
+                                android:textColor="@color/text_tertiary"
+                                android:textSize="12sp" />
 
                             <TextView
                                 android:id="@+id/tv_streak_days"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/txt_0_dias"
-                                android:textColor="#FFFFFF"
-                                android:textSize="20sp"
-                                android:textStyle="bold"
                                 android:layout_marginTop="4dp"
-                                android:textAlignment="viewStart" />
+                                android:text="@string/txt_0_dias"
+                                android:textAlignment="viewStart"
+                                android:textColor="@color/text_primary"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
 
                         </LinearLayout>
-
-
 
                     </LinearLayout>
 
@@ -264,65 +300,103 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
                     android:text="@string/adicionar_agua"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="16dp" />
+                    android:textStyle="bold" />
 
                 <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="3"
-                    android:rowCount="2"
+                    android:layout_marginBottom="24dp"
                     android:alignmentMode="alignMargins"
+                    android:columnCount="2"
                     android:columnOrderPreserved="false"
-                    android:layout_marginBottom="24dp">
+                    android:rowCount="2">
 
                     <!-- 200ml Button -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_add_200"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="56dp"
                         android:layout_columnWeight="1"
-                        android:layout_margin="4dp"
+                        android:layout_margin="5dp"
                         android:text="200ml"
-                        android:textColor="#FFFFFF"
-                        app:backgroundTint="@color/secondary_color"
-                        app:cornerRadius="12dp"
-                        style="@style/Widget.Material3.Button.ElevatedButton" />
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/background_secondary"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_first_sip_colored"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="22dp"
+                        app:iconTint="@null"
+                        app:strokeColor="@color/background_tertiary"
+                        app:strokeWidth="1dp" />
 
                     <!-- 300ml Button -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_add_300"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="56dp"
                         android:layout_columnWeight="1"
-                        android:layout_margin="4dp"
+                        android:layout_margin="5dp"
                         android:text="300ml"
-                        android:textColor="#FFFFFF"
-                        app:backgroundTint="@color/secondary_color"
-                        app:cornerRadius="12dp"
-                        style="@style/Widget.Material3.Button.ElevatedButton" />
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/background_secondary"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_ocean_glass_colored"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="22dp"
+                        app:iconTint="@null"
+                        app:strokeColor="@color/background_tertiary"
+                        app:strokeWidth="1dp" />
 
                     <!-- 500ml Button -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_add_500"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="56dp"
                         android:layout_columnWeight="1"
-                        android:layout_margin="4dp"
+                        android:layout_margin="5dp"
                         android:text="500ml"
-                        android:textColor="#FFFFFF"
-                        app:backgroundTint="@color/secondary_color"
-                        app:cornerRadius="12dp"
-                        style="@style/Widget.Material3.Button.ElevatedButton" />
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="@color/background_secondary"
+                        app:cornerRadius="14dp"
+                        app:icon="@drawable/ic_bottle_colored"
+                        app:iconGravity="textStart"
+                        app:iconPadding="8dp"
+                        app:iconSize="22dp"
+                        app:iconTint="@null"
+                        app:strokeColor="@color/background_tertiary"
+                        app:strokeWidth="1dp" />
 
-
-
-
-
-
+                    <!-- Custom Amount Button -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_add_custom"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:layout_columnWeight="1"
+                        android:layout_margin="5dp"
+                        android:text="@string/outro_valor"
+                        android:textColor="@color/primary_light"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        app:backgroundTint="#1806b6d4"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="@color/primary_color"
+                        app:strokeWidth="1.2dp" />
 
                 </GridLayout>
 
@@ -330,16 +404,16 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_marginBottom="14dp"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="16dp">
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/historico_de_hoje"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -348,10 +422,60 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/txt_0_entradas"
-                        android:textColor="#9ca3af"
+                        android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
 
                 </LinearLayout>
+
+                <!-- Empty History State -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_empty_history"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/background_secondary"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/background_tertiary"
+                    app:strokeWidth="1dp"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="20dp"
+                        android:paddingVertical="24dp">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:layout_marginBottom="10dp"
+                            android:alpha="0.85"
+                            android:contentDescription="@string/historico_vazio_titulo"
+                            android:src="@drawable/ic_ocean_glass_colored" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/historico_vazio_titulo"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="center"
+                            android:text="@string/historico_vazio_subtitulo"
+                            android:textColor="@color/text_tertiary"
+                            android:textSize="13sp" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- History RecyclerView -->
                 <androidx.recyclerview.widget.RecyclerView
@@ -366,7 +490,70 @@
 
         </androidx.core.widget.NestedScrollView>
 
+        <!-- Floating Achievement Unlocked Banner -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_achievement_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="64dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/background_secondary"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="8dp"
+            app:strokeColor="@color/primary_color"
+            app:strokeWidth="1.5dp"
+            tools:visibility="gone">
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:id="@+id/iv_banner_icon"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="12dp"
+                    android:contentDescription="@string/conquistas"
+                    tools:src="@drawable/ic_trophy_colored" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/conquista_desbloqueada_label"
+                        android:textColor="@color/primary_light"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_banner_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        tools:text="O Primeiro Gole" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
@@ -376,10 +563,10 @@
         android:layout_width="280dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="#1a1a1a"
+        android:background="@color/background_primary"
         app:headerLayout="@layout/nav_header"
-        app:menu="@menu/drawer_menu"
         app:itemIconTint="@color/nav_item_color"
-        app:itemTextColor="@color/nav_item_color" />
+        app:itemTextColor="@color/nav_item_color"
+        app:menu="@menu/drawer_menu" />
 
 </androidx.drawerlayout.widget.DrawerLayout>
