@@ -33,12 +33,22 @@ object WindowInsetsHelper {
         }
 
         val initialTopPadding = topInsetView?.paddingTop ?: 0
+        val initialTopHeight = topInsetView?.layoutParams?.height ?: 0
         val initialBottomPadding = bottomInsetView?.paddingBottom ?: 0
 
         val rootView = window.decorView.findViewById<View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            topInsetView?.updatePadding(top = initialTopPadding + systemBars.top)
+            topInsetView?.let { view ->
+                if (initialTopHeight > 0) {
+                    val lp = view.layoutParams
+                    if (lp != null && lp.height != initialTopHeight + systemBars.top) {
+                        lp.height = initialTopHeight + systemBars.top
+                        view.layoutParams = lp
+                    }
+                }
+                view.updatePadding(top = initialTopPadding + systemBars.top)
+            }
             bottomInsetView?.updatePadding(bottom = initialBottomPadding + systemBars.bottom)
             insets
         }
