@@ -16,8 +16,8 @@
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:contentDescription="@string/hidrate_se"
             android:src="@drawable/ic_first_sip_colored" />
 
@@ -29,53 +29,60 @@
             android:gravity="end"
             android:text="🔥 0d"
             android:textColor="@color/text_secondary"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
     </LinearLayout>
 
-    <!-- Center Circular Progress Ring -->
+    <!-- Center Circular Progress Ring (expands cleanly vertically) -->
     <FrameLayout
-        android:layout_width="92dp"
-        android:layout_height="92dp"
-        android:layout_marginVertical="4dp">
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <ProgressBar
-            android:id="@+id/widget_progress_bar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:indeterminate="false"
-            android:max="100"
-            android:progress="60"
-            android:progressDrawable="@drawable/widget_circular_progress" />
+        <FrameLayout
+            android:layout_width="102dp"
+            android:layout_height="102dp"
+            android:layout_gravity="center">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:orientation="vertical">
+            <ProgressBar
+                android:id="@+id/widget_progress_bar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:indeterminate="false"
+                android:max="100"
+                android:progress="60"
+                android:progressDrawable="@drawable/widget_circular_progress" />
 
-            <TextView
-                android:id="@+id/widget_tv_percentage"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="60%"
-                android:textColor="@color/primary_color"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/widget_tv_progress"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="1200ml"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/widget_tv_percentage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="60%"
+                    android:textColor="@color/primary_color"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
 
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/widget_tv_progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="1200ml"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+        </FrameLayout>
 
     </FrameLayout>
 
@@ -89,51 +96,51 @@
         <Button
             android:id="@+id/widget_btn_slot_1"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
             android:background="@drawable/widget_button_background"
             android:text="+200ml"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="13sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/widget_btn_slot_2"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="38dp"
             android:layout_marginStart="5dp"
             android:layout_weight="1"
             android:background="@drawable/widget_button_background"
             android:text="+300ml"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="13sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/widget_btn_slot_3"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="38dp"
             android:layout_marginStart="5dp"
             android:layout_weight="1"
             android:background="@drawable/widget_button_background"
             android:text="+500ml"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="13sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/widget_btn_undo"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:layout_marginStart="5dp"
             android:background="@drawable/widget_pill_neutral"
             android:contentDescription="@string/widget_desfazer_desc"
-            android:padding="6dp"
+            android:padding="7dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_undo_widget"
             android:visibility="gone" />

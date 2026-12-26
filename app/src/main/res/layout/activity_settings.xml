@@ -299,16 +299,13 @@
                         android:layout_marginBottom="16dp"
                         android:background="@color/background_tertiary" />
 
-                    <!-- Home Screen Widget -->
+                    <!-- Home Screen Widgets -->
                     <LinearLayout
-                        android:id="@+id/btn_add_widget"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
                         android:gravity="center_vertical"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true">
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="10dp">
 
                         <ImageView
                             android:layout_width="24dp"
@@ -337,11 +334,37 @@
                                 android:textSize="12sp" />
                         </LinearLayout>
 
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_add"
-                            app:tint="@color/text_disabled" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_add_widget_bar"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:text="@string/widget_btn_barra"
+                            android:textColor="@color/text_primary"
+                            app:backgroundTint="@color/background_tertiary"
+                            app:cornerRadius="10dp"
+                            app:strokeColor="@color/background_tertiary" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_add_widget_circular"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/widget_btn_circular"
+                            android:textColor="@color/text_primary"
+                            app:backgroundTint="@color/background_tertiary"
+                            app:cornerRadius="10dp"
+                            app:strokeColor="@color/background_tertiary" />
 
                     </LinearLayout>
 

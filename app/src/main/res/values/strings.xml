@@ -165,4 +165,6 @@
     <string name="widget_botao_2_hint">Botão 2 (ml)</string>
     <string name="widget_botao_3_hint">Botão 3 (ml)</string>
     <string name="widget_escolher_tipo_titulo">Escolha o tipo de Widget</string>
+    <string name="widget_btn_barra">+ Barra (4×1)</string>
+    <string name="widget_btn_circular">+ Circular (2×2)</string>
 </resources>
