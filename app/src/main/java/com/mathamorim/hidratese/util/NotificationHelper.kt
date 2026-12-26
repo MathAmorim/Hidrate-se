@@ -28,6 +28,7 @@ class NotificationHelper(private val context: Context) {
         const val ACTION_ADD_500 = "com.mathamorim.hidratese.ACTION_ADD_500"
         const val ACTION_SHOW_NOTIFICATION = "com.mathamorim.hidratese.ACTION_SHOW_NOTIFICATION"
         const val ACTION_DAILY_RESET = "com.mathamorim.hidratese.ACTION_DAILY_RESET"
+        const val ACTION_MIDNIGHT_REFRESH = "com.mathamorim.hidratese.ACTION_MIDNIGHT_REFRESH"
 
         internal fun resolveActiveWindow(
             nowMillis: Long,
@@ -170,12 +171,36 @@ class NotificationHelper(private val context: Context) {
                 }
             }
         }
+        scheduleMidnightRefresh(alarmManager)
     }
 
     private fun saveAlarmTimeForUI(timeInMillis: Long) {
         val prefs = context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
         val sdf = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
         prefs.edit().putString("next_alarm_time_str", sdf.format(timeInMillis)).apply()
+    }
+
+    private fun scheduleMidnightRefresh(alarmManager: AlarmManager) {
+        val triggerAt = NotificationScheduleCalculator.calculateNextMidnightMillis(System.currentTimeMillis())
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            action = ACTION_MIDNIGHT_REFRESH
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            998, // Dedicated ID for midnight widget + permanent notification rollover
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+            } else {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+            }
+        } else {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+        }
     }
 
     private fun scheduleNextDayPlanning(startHour: Int, startMinute: Int, alarmManager: AlarmManager) {

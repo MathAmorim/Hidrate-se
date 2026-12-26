@@ -40,6 +40,7 @@ import com.mathamorim.hidratese.util.WindowInsetsHelper
 import com.mathamorim.hidratese.view.StreakFireView
 import com.mathamorim.hidratese.viewmodel.MainUiState
 import com.mathamorim.hidratese.viewmodel.MainViewModel
+import com.mathamorim.hidratese.widget.WaterWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -101,14 +102,28 @@ class MainActivity : AppCompatActivity() {
         notificationHelper = NotificationHelper(this)
         notificationHelper.createNotificationChannel()
 
-        lifecycleScope.launch {
-            notificationHelper.showPermanentNotification()
-        }
+        syncExternalSurfaces(rescheduleAlarms = true)
 
         checkNotificationPermissions()
         setupNavigation()
         setupButtons()
         observeUiState()
+    }
+
+    private fun syncExternalSurfaces(rescheduleAlarms: Boolean) {
+        WaterWidgetProvider.requestWidgetUpdate(this)
+        if (!::notificationHelper.isInitialized) return
+        lifecycleScope.launch(Dispatchers.IO) {
+            notificationHelper.showPermanentNotification()
+            if (rescheduleAlarms) {
+                notificationHelper.scheduleDailyNotificationsOptimized()
+                withContext(Dispatchers.Main) {
+                    if (::binding.isInitialized) {
+                        updateNextNotificationUI()
+                    }
+                }
+            }
+        }
     }
 
     private fun applyAccentStyling() {
@@ -135,7 +150,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         if (::binding.isInitialized) {
-            viewModel.refreshDayWindowIfNeeded()
+            val dayChanged = viewModel.refreshDayWindowIfNeeded()
+            syncExternalSurfaces(rescheduleAlarms = dayChanged)
             updateNextNotificationUI()
         }
     }

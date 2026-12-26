@@ -107,4 +107,22 @@ object NotificationScheduleCalculator {
             isOutsideActiveHours = false
         )
     }
+
+    /**
+     * Returns the epoch millis for 00:00:05 of the next calendar day in [zoneId],
+     * guaranteeing that midnight rollover refreshes run strictly inside the new day.
+     */
+    fun calculateNextMidnightMillis(
+        nowMillis: Long,
+        zoneId: java.time.ZoneId = java.time.ZoneId.systemDefault()
+    ): Long {
+        val nextDay = java.time.Instant.ofEpochMilli(nowMillis)
+            .atZone(zoneId)
+            .toLocalDate()
+            .plusDays(1)
+        return nextDay.atStartOfDay(zoneId)
+            .plusSeconds(5)
+            .toInstant()
+            .toEpochMilli()
+    }
 }

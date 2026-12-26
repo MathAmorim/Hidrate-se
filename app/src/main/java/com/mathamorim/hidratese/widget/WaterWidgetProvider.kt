@@ -23,6 +23,23 @@ class WaterWidgetProvider : AppWidgetProvider() {
         const val ACTION_ADD_200 = "com.mathamorim.hidratese.widget.ACTION_ADD_200"
         const val ACTION_ADD_500 = "com.mathamorim.hidratese.widget.ACTION_ADD_500"
         const val ACTION_UPDATE_WIDGET = "com.mathamorim.hidratese.widget.ACTION_UPDATE_WIDGET"
+
+        private val REFRESH_ACTIONS = setOf(
+            ACTION_UPDATE_WIDGET,
+            Intent.ACTION_DATE_CHANGED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED
+        )
+
+        fun requestWidgetUpdate(context: Context) {
+            val appContext = context.applicationContext
+            val intent = Intent(appContext, WaterWidgetProvider::class.java).apply {
+                action = ACTION_UPDATE_WIDGET
+            }
+            appContext.sendBroadcast(intent)
+        }
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -44,7 +61,7 @@ class WaterWidgetProvider : AppWidgetProvider() {
         val action = intent.action
         if (action == ACTION_ADD_200 || action == ACTION_ADD_500) {
             val amount = if (action == ACTION_ADD_200) 200 else 500
-            
+
             val pendingResult = goAsync()
             CoroutineScope(Dispatchers.IO).launch {
                 try {
@@ -53,34 +70,29 @@ class WaterWidgetProvider : AppWidgetProvider() {
                         source = com.mathamorim.hidratese.data.HydrationRepository.SOURCE_WIDGET,
                         broadcastWidgetUpdate = false
                     )
-
-                    // Trigger update for all widgets directly
-                    val appWidgetManager = AppWidgetManager.getInstance(context)
-                    val componentName = ComponentName(context, WaterWidgetProvider::class.java)
-                    val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
-
-                    appWidgetIds.forEach { appWidgetId ->
-                        updateAppWidget(context, appWidgetManager, appWidgetId)
-                    }
+                    refreshAllWidgets(context)
                 } finally {
                     pendingResult.finish()
                 }
             }
-        } else if (action == ACTION_UPDATE_WIDGET) {
-             val pendingResult = goAsync()
-             CoroutineScope(Dispatchers.IO).launch {
-                 try {
-                     val appWidgetManager = AppWidgetManager.getInstance(context)
-                     val componentName = ComponentName(context, WaterWidgetProvider::class.java)
-                     val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
-                     
-                     appWidgetIds.forEach { appWidgetId ->
-                        updateAppWidget(context, appWidgetManager, appWidgetId)
-                     }
-                 } finally {
-                     pendingResult.finish()
-                 }
-             }
+        } else if (action in REFRESH_ACTIONS) {
+            val pendingResult = goAsync()
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    refreshAllWidgets(context)
+                } finally {
+                    pendingResult.finish()
+                }
+            }
+        }
+    }
+
+    private suspend fun refreshAllWidgets(context: Context) {
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        val componentName = ComponentName(context, WaterWidgetProvider::class.java)
+        val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
+        appWidgetIds.forEach { appWidgetId ->
+            updateAppWidget(context, appWidgetManager, appWidgetId)
         }
     }
 
