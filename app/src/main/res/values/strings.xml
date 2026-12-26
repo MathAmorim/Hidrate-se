@@ -152,4 +152,21 @@
     <string name="licencas_codigo_aberto">Licenças de Código Aberto</string>
     <string name="copiar_info_app">Copiar informações do app</string>
     <string name="info_app_copiada">Informações do app copiadas!</string>
+
+    <!-- Widget Redesign & Config Strings -->
+    <string name="widget_nome_principal">Hidrate-se (Barra 4×1)</string>
+    <string name="widget_nome_expandido">Hidrate-se (Barra 4×2)</string>
+    <string name="widget_nome_compacto">Hidrate-se (Circular 2×2)</string>
+    <string name="widget_meta_batida_badge">Meta batida! 🎉</string>
+    <string name="widget_desfazer_desc">Desfazer último registro</string>
+    <string name="widget_botoes_titulo">Botões rápidos do Widget</string>
+    <string name="widget_2_botoes">2 botões</string>
+    <string name="widget_3_botoes">3 botões</string>
+    <string name="widget_botao_1_hint">Botão 1 (ml)</string>
+    <string name="widget_botao_2_hint">Botão 2 (ml)</string>
+    <string name="widget_botao_3_hint">Botão 3 (ml)</string>
+    <string name="widget_escolher_tipo_titulo">Escolha o tipo de Widget</string>
+    <string name="widget_btn_barra">+ Barra (4×1)</string>
+    <string name="widget_btn_barra_expandida">+ Barra (4×2)</string>
+    <string name="widget_btn_circular">+ Circular (2×2)</string>
 </resources>

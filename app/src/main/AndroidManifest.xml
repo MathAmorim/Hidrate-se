@@ -54,7 +54,8 @@
 
         <receiver
             android:name=".widget.WaterWidgetProvider"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/widget_nome_principal">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="android.intent.action.DATE_CHANGED" />
@@ -64,12 +65,64 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_200" />
                 <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_500" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_1" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_2" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_3" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_UNDO_LAST" />
                 <action android:name="com.mathamorim.hidratese.widget.ACTION_UPDATE_WIDGET" />
             </intent-filter>
 
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WaterExpandedWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_nome_expandido">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_200" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_500" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_1" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_2" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_3" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_UNDO_LAST" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_UPDATE_WIDGET" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_expanded_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WaterCompactWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_nome_compacto">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_1" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_2" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_3" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_UNDO_LAST" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_UPDATE_WIDGET" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_compact_info" />
         </receiver>
     </application>
 

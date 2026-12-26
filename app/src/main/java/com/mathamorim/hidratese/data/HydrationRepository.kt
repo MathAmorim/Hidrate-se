@@ -75,10 +75,7 @@ class HydrationRepository(context: Context) {
     }
 
     fun requestWidgetUpdate() {
-        val intent = Intent(appContext, WaterWidgetProvider::class.java).apply {
-            action = WaterWidgetProvider.ACTION_UPDATE_WIDGET
-        }
-        appContext.sendBroadcast(intent)
+        WaterWidgetProvider.requestWidgetUpdate(appContext)
     }
 
     companion object {
