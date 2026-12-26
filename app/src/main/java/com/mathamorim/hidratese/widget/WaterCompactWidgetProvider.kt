@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import com.mathamorim.hidratese.MainActivity
@@ -21,8 +22,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Compact 2x2 circular progress home screen widget with streak badge,
- * quick-add button (using configured Slot 1 amount), and discrete undo action.
+ * Compact circular progress home screen widget:
+ * - 2x2: 1 quick-add button (Slot 1) + discrete undo
+ * - 3x2: 2 quick-add buttons (Slots 1, 2) + discrete undo
+ * - 4x2+: up to 3 quick-add buttons (matching WidgetPrefs) + discrete undo
  */
 class WaterCompactWidgetProvider : AppWidgetProvider() {
 
@@ -68,6 +71,11 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
             val accent = ThemeManager.getAccentPalette(context)
             val activeColor = if (summary.isGoalMet) COLOR_GOAL_MET else accent.primaryColor
 
+            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 120)
+            val visibleButtons = WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp, config.buttonCount)
+            val includeUnit = visibleButtons == 1 || minWidthDp >= WidgetUiFormatter.CIRCULAR_THREE_BUTTONS_MIN_WIDTH_DP
+
             val views = RemoteViews(context.packageName, R.layout.widget_circular)
 
             val bgRes = if (summary.isGoalMet) {
@@ -89,18 +97,38 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
                 ColorStateList.valueOf(activeColor)
             )
 
+            val buttonTint = ColorStateList.valueOf(accent.primaryColor)
             views.setTextViewText(
                 R.id.widget_btn_slot_1,
-                WidgetUiFormatter.formatButtonLabel(config.slot1Ml, includeUnit = true)
+                WidgetUiFormatter.formatButtonLabel(config.slot1Ml, includeUnit)
             )
-            views.setColorStateList(
-                R.id.widget_btn_slot_1,
-                "setBackgroundTintList",
-                ColorStateList.valueOf(accent.primaryColor)
+            views.setTextViewText(
+                R.id.widget_btn_slot_2,
+                WidgetUiFormatter.formatButtonLabel(config.slot2Ml, includeUnit)
             )
+            views.setTextViewText(
+                R.id.widget_btn_slot_3,
+                WidgetUiFormatter.formatButtonLabel(config.slot3Ml, includeUnit)
+            )
+
+            views.setColorStateList(R.id.widget_btn_slot_1, "setBackgroundTintList", buttonTint)
+            views.setColorStateList(R.id.widget_btn_slot_2, "setBackgroundTintList", buttonTint)
+            views.setColorStateList(R.id.widget_btn_slot_3, "setBackgroundTintList", buttonTint)
+
+            views.setViewVisibility(R.id.widget_btn_slot_2, if (visibleButtons >= 2) View.VISIBLE else View.GONE)
+            views.setViewVisibility(R.id.widget_btn_slot_3, if (visibleButtons >= 3) View.VISIBLE else View.GONE)
+
             views.setOnClickPendingIntent(
                 R.id.widget_btn_slot_1,
                 getPendingIntent(context, WaterWidgetProvider.ACTION_ADD_SLOT_1, 201)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_slot_2,
+                getPendingIntent(context, WaterWidgetProvider.ACTION_ADD_SLOT_2, 203)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_slot_3,
+                getPendingIntent(context, WaterWidgetProvider.ACTION_ADD_SLOT_3, 204)
             )
 
             views.setViewVisibility(R.id.widget_btn_undo, if (todayRecords.isNotEmpty()) View.VISIBLE else View.GONE)
@@ -147,12 +175,36 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                updateAppWidget(context, appWidgetManager, appWidgetId)
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
 
         when (intent.action) {
-            WaterWidgetProvider.ACTION_ADD_SLOT_1 -> {
-                val amount = WidgetPrefs.getConfig(context).slot1Ml
+            WaterWidgetProvider.ACTION_ADD_SLOT_1,
+            WaterWidgetProvider.ACTION_ADD_SLOT_2,
+            WaterWidgetProvider.ACTION_ADD_SLOT_3 -> {
+                val config = WidgetPrefs.getConfig(context)
+                val amount = when (intent.action) {
+                    WaterWidgetProvider.ACTION_ADD_SLOT_2 -> config.slot2Ml
+                    WaterWidgetProvider.ACTION_ADD_SLOT_3 -> config.slot3Ml
+                    else -> config.slot1Ml
+                }
                 val pendingResult = goAsync()
                 CoroutineScope(Dispatchers.IO).launch {
                     try {

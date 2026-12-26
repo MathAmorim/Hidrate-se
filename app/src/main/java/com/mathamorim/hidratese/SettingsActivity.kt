@@ -287,9 +287,28 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun requestPinWidget() {
+        val options = arrayOf(
+            getString(R.string.widget_nome_principal),
+            getString(R.string.widget_nome_compacto)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.widget_escolher_tipo_titulo)
+            .setItems(options) { _, which ->
+                val providerClass = if (which == 0) {
+                    WaterWidgetProvider::class.java
+                } else {
+                    com.mathamorim.hidratese.widget.WaterCompactWidgetProvider::class.java
+                }
+                pinSelectedWidget(providerClass)
+            }
+            .setNegativeButton(R.string.cancelar, null)
+            .show()
+    }
+
+    private fun pinSelectedWidget(providerClass: Class<*>) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val appWidgetManager = AppWidgetManager.getInstance(this)
-            val myProvider = ComponentName(this, WaterWidgetProvider::class.java)
+            val myProvider = ComponentName(this, providerClass)
 
             if (appWidgetManager.isRequestPinAppWidgetSupported) {
                 Toast.makeText(this, getString(R.string.toast_widget_requested), Toast.LENGTH_SHORT).show()

@@ -24,11 +24,31 @@ class WidgetPrefsAndFormatterTest {
     }
 
     @Test
-    fun chooseLayoutModeSwitchesAt110dpThreshold() {
-        assertEquals(WidgetUiFormatter.LayoutMode.COMPACT_4X1, WidgetUiFormatter.chooseLayoutMode(60))
-        assertEquals(WidgetUiFormatter.LayoutMode.COMPACT_4X1, WidgetUiFormatter.chooseLayoutMode(109))
-        assertEquals(WidgetUiFormatter.LayoutMode.EXPANDED_4X2, WidgetUiFormatter.chooseLayoutMode(110))
-        assertEquals(WidgetUiFormatter.LayoutMode.EXPANDED_4X2, WidgetUiFormatter.chooseLayoutMode(180))
+    fun chooseLayoutModeSelectsCompactWideAndExpandedByDimensions() {
+        assertEquals(
+            WidgetUiFormatter.LayoutMode.COMPACT_4X1,
+            WidgetUiFormatter.chooseLayoutMode(minWidthDp = 260, minHeightDp = 70)
+        )
+        assertEquals(
+            WidgetUiFormatter.LayoutMode.WIDE_5X1,
+            WidgetUiFormatter.chooseLayoutMode(minWidthDp = 320, minHeightDp = 70)
+        )
+        assertEquals(
+            WidgetUiFormatter.LayoutMode.EXPANDED_4X2,
+            WidgetUiFormatter.chooseLayoutMode(minWidthDp = 260, minHeightDp = 110)
+        )
+        assertEquals(
+            WidgetUiFormatter.LayoutMode.EXPANDED_4X2,
+            WidgetUiFormatter.chooseLayoutMode(minWidthDp = 340, minHeightDp = 140)
+        )
+    }
+
+    @Test
+    fun chooseCircularButtonSlotsScalesWithWidthAndRespectsConfiguredCount() {
+        assertEquals(1, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 140, configuredCount = 3))
+        assertEquals(2, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 210, configuredCount = 3))
+        assertEquals(3, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 300, configuredCount = 3))
+        assertEquals(2, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 300, configuredCount = 2))
     }
 
     @Test

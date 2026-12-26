@@ -89,6 +89,8 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_1" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_2" />
+                <action android:name="com.mathamorim.hidratese.widget.ACTION_ADD_SLOT_3" />
                 <action android:name="com.mathamorim.hidratese.widget.ACTION_UNDO_LAST" />
                 <action android:name="com.mathamorim.hidratese.widget.ACTION_UPDATE_WIDGET" />
             </intent-filter>

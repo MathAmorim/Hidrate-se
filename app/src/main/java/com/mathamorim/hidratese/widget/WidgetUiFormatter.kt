@@ -7,6 +7,7 @@ object WidgetUiFormatter {
 
     enum class LayoutMode {
         COMPACT_4X1,
+        WIDE_5X1,
         EXPANDED_4X2
     }
 
@@ -21,9 +22,24 @@ object WidgetUiFormatter {
     )
 
     const val EXPANDED_MIN_HEIGHT_DP = 110
+    const val WIDE_BAR_MIN_WIDTH_DP = 310
+    const val CIRCULAR_TWO_BUTTONS_MIN_WIDTH_DP = 190
+    const val CIRCULAR_THREE_BUTTONS_MIN_WIDTH_DP = 280
 
-    fun chooseLayoutMode(minHeightDp: Int): LayoutMode =
-        if (minHeightDp >= EXPANDED_MIN_HEIGHT_DP) LayoutMode.EXPANDED_4X2 else LayoutMode.COMPACT_4X1
+    fun chooseLayoutMode(minWidthDp: Int, minHeightDp: Int): LayoutMode = when {
+        minHeightDp >= EXPANDED_MIN_HEIGHT_DP -> LayoutMode.EXPANDED_4X2
+        minWidthDp >= WIDE_BAR_MIN_WIDTH_DP -> LayoutMode.WIDE_5X1
+        else -> LayoutMode.COMPACT_4X1
+    }
+
+    fun chooseCircularButtonSlots(minWidthDp: Int, configuredCount: Int): Int {
+        val maxAllowed = WidgetPrefs.sanitizeButtonCount(configuredCount)
+        return when {
+            minWidthDp >= CIRCULAR_THREE_BUTTONS_MIN_WIDTH_DP -> maxAllowed
+            minWidthDp >= CIRCULAR_TWO_BUTTONS_MIN_WIDTH_DP -> minOf(2, maxAllowed)
+            else -> 1
+        }
+    }
 
     fun formatProgress(currentMl: Int, goalMl: Int): ProgressSummary {
         val safeCurrent = currentMl.coerceAtLeast(0)

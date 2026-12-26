@@ -180,11 +180,16 @@ class WaterWidgetProvider : AppWidgetProvider() {
         val streak = StreakManager.calculateStreakFromDailyTotals(dailyTotals, goal)
 
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+        val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
         val minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 60)
-        val layoutMode = WidgetUiFormatter.chooseLayoutMode(minHeightDp)
+        val layoutMode = WidgetUiFormatter.chooseLayoutMode(minWidthDp, minHeightDp)
         val isExpanded = layoutMode == WidgetUiFormatter.LayoutMode.EXPANDED_4X2
 
-        val layoutRes = if (isExpanded) R.layout.widget_medium else R.layout.widget_small
+        val layoutRes = when (layoutMode) {
+            WidgetUiFormatter.LayoutMode.EXPANDED_4X2 -> R.layout.widget_medium
+            WidgetUiFormatter.LayoutMode.WIDE_5X1 -> R.layout.widget_small_wide
+            WidgetUiFormatter.LayoutMode.COMPACT_4X1 -> R.layout.widget_small
+        }
         val views = RemoteViews(context.packageName, layoutRes)
 
         val summary = WidgetUiFormatter.formatProgress(current, goal)
@@ -205,7 +210,9 @@ class WaterWidgetProvider : AppWidgetProvider() {
         views.setTextViewText(R.id.widget_tv_percentage, summary.percentageText)
         views.setTextColor(R.id.widget_tv_percentage, activeColor)
         views.setTextViewText(R.id.widget_tv_streak, "🔥 ${WidgetUiFormatter.formatCompactStreak(streak)}")
-        views.setViewVisibility(R.id.widget_badge_goal_met, if (summary.isGoalMet) View.VISIBLE else View.GONE)
+        if (layoutMode != WidgetUiFormatter.LayoutMode.COMPACT_4X1) {
+            views.setViewVisibility(R.id.widget_badge_goal_met, if (summary.isGoalMet) View.VISIBLE else View.GONE)
+        }
 
         views.setProgressBar(R.id.widget_progress_bar, 100, summary.progressBarValue, false)
         views.setColorStateList(
