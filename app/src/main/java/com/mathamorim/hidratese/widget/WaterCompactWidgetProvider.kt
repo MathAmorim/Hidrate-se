@@ -15,6 +15,7 @@ import com.mathamorim.hidratese.R
 import com.mathamorim.hidratese.data.AppDatabase
 import com.mathamorim.hidratese.data.HydrationRepository
 import com.mathamorim.hidratese.util.DateUtils
+import com.mathamorim.hidratese.util.MotivationManager
 import com.mathamorim.hidratese.util.StreakManager
 import com.mathamorim.hidratese.util.ThemeManager
 import kotlinx.coroutines.CoroutineScope
@@ -22,10 +23,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Compact circular progress home screen widget:
- * - 2x2: 1 quick-add button (Slot 1) + discrete undo
- * - 3x2: 2 quick-add buttons (Slots 1, 2) + discrete undo
- * - 4x2+: up to 3 quick-add buttons (matching WidgetPrefs) + discrete undo
+ * Circular progress home screen widget:
+ * - 2x2: compact vertical ring + 1 quick-add button + discrete undo
+ * - 3x2: 2-column horizontal layout (ring left, stats + 2 quick-add buttons right)
+ * - 4x2 / 5x2: 2-column horizontal layout with up to 3 quick-add buttons (matching WidgetPrefs)
  */
 class WaterCompactWidgetProvider : AppWidgetProvider() {
 
@@ -73,10 +74,15 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
 
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
             val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 120)
+            val layoutMode = WidgetUiFormatter.chooseCircularLayoutMode(minWidthDp)
+            val isWide = layoutMode == WidgetUiFormatter.CircularLayoutMode.WIDE_HORIZONTAL
             val visibleButtons = WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp, config.buttonCount)
-            val includeUnit = visibleButtons == 1 || minWidthDp >= WidgetUiFormatter.CIRCULAR_THREE_BUTTONS_MIN_WIDTH_DP
+            val includeUnit = !isWide ||
+                (visibleButtons <= 2 && minWidthDp >= WidgetUiFormatter.CIRCULAR_THREE_BUTTONS_MIN_WIDTH_DP) ||
+                minWidthDp >= WidgetUiFormatter.WIDE_BAR_MIN_WIDTH_DP
 
-            val views = RemoteViews(context.packageName, R.layout.widget_circular)
+            val layoutRes = if (isWide) R.layout.widget_circular_wide else R.layout.widget_circular
+            val views = RemoteViews(context.packageName, layoutRes)
 
             val bgRes = if (summary.isGoalMet) {
                 R.drawable.widget_card_background_goal_met
@@ -89,6 +95,15 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_tv_percentage, summary.percentageText)
             views.setTextColor(R.id.widget_tv_percentage, activeColor)
             views.setTextViewText(R.id.widget_tv_progress, "${summary.currentMl}ml")
+
+            if (isWide) {
+                views.setTextViewText(R.id.widget_tv_progress_full, summary.progressText)
+                views.setTextViewText(R.id.widget_tv_incentive, MotivationManager.getPhrase(summary.percentage))
+                val prefs = context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
+                val nextTime = prefs.getString("next_alarm_time_str", "---") ?: "---"
+                views.setTextViewText(R.id.widget_tv_next_alarm, "🔔 $nextTime")
+                views.setViewVisibility(R.id.widget_badge_goal_met, if (summary.isGoalMet) View.VISIBLE else View.GONE)
+            }
 
             views.setProgressBar(R.id.widget_progress_bar, 100, summary.progressBarValue, false)
             views.setColorStateList(

@@ -44,11 +44,27 @@ class WidgetPrefsAndFormatterTest {
     }
 
     @Test
+    fun chooseCircularLayoutModeSwitchesToWideAt175Dp() {
+        assertEquals(
+            WidgetUiFormatter.CircularLayoutMode.COMPACT_2X2,
+            WidgetUiFormatter.chooseCircularLayoutMode(minWidthDp = 140)
+        )
+        assertEquals(
+            WidgetUiFormatter.CircularLayoutMode.WIDE_HORIZONTAL,
+            WidgetUiFormatter.chooseCircularLayoutMode(minWidthDp = 175)
+        )
+        assertEquals(
+            WidgetUiFormatter.CircularLayoutMode.WIDE_HORIZONTAL,
+            WidgetUiFormatter.chooseCircularLayoutMode(minWidthDp = 260)
+        )
+    }
+
+    @Test
     fun chooseCircularButtonSlotsScalesWithWidthAndRespectsConfiguredCount() {
         assertEquals(1, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 140, configuredCount = 3))
-        assertEquals(2, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 210, configuredCount = 3))
-        assertEquals(3, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 300, configuredCount = 3))
-        assertEquals(2, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 300, configuredCount = 2))
+        assertEquals(2, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 180, configuredCount = 3))
+        assertEquals(3, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 250, configuredCount = 3))
+        assertEquals(2, WidgetUiFormatter.chooseCircularButtonSlots(minWidthDp = 250, configuredCount = 2))
     }
 
     @Test
