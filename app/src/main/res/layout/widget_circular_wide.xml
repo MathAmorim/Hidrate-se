@@ -6,14 +6,14 @@
     android:background="@drawable/widget_card_background"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="12dp"
+    android:paddingHorizontal="10dp"
     android:paddingVertical="10dp">
 
     <!-- Left Column: Circular Progress Ring -->
     <FrameLayout
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:layout_marginEnd="12dp">
+        android:layout_width="90dp"
+        android:layout_height="90dp"
+        android:layout_marginEnd="10dp">
 
         <ProgressBar
             android:id="@+id/widget_progress_bar"
@@ -72,26 +72,30 @@
                 android:id="@+id/widget_tv_streak"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="5dp"
+                android:layout_marginEnd="4dp"
                 android:background="@drawable/widget_pill_neutral"
-                android:paddingHorizontal="7dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="6dp"
                 android:paddingVertical="2dp"
                 android:text="🔥 0d"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widget_tv_next_alarm"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="5dp"
+                android:layout_marginEnd="4dp"
                 android:background="@drawable/widget_pill_neutral"
-                android:paddingHorizontal="7dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="6dp"
                 android:paddingVertical="2dp"
                 android:text="🔔 --:--"
                 android:textColor="@color/text_tertiary"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/widget_badge_goal_met"
@@ -100,11 +104,11 @@
                 android:background="@drawable/widget_goal_badge"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:paddingHorizontal="7dp"
+                android:paddingHorizontal="6dp"
                 android:paddingVertical="2dp"
                 android:text="@string/widget_meta_batida_badge"
                 android:textColor="#34d399"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
 

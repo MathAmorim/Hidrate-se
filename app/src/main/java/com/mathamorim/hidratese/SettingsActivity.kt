@@ -232,6 +232,9 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnBackup.setOnClickListener { performBackup() }
         binding.btnRestore.setOnClickListener { restoreLauncher.launch(arrayOf("*/*")) }
         binding.btnAddWidgetBar.setOnClickListener { pinSelectedWidget(WaterWidgetProvider::class.java) }
+        binding.btnAddWidgetBarExpanded.setOnClickListener {
+            pinSelectedWidget(com.mathamorim.hidratese.widget.WaterExpandedWidgetProvider::class.java)
+        }
         binding.btnAddWidgetCircular.setOnClickListener {
             pinSelectedWidget(com.mathamorim.hidratese.widget.WaterCompactWidgetProvider::class.java)
         }

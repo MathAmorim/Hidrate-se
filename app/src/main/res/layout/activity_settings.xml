@@ -355,18 +355,30 @@
                             app:strokeColor="@color/background_tertiary" />
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_add_widget_circular"
+                            android:id="@+id/btn_add_widget_bar_expanded"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/widget_btn_circular"
+                            android:text="@string/widget_btn_barra_expandida"
                             android:textColor="@color/text_primary"
                             app:backgroundTint="@color/background_tertiary"
                             app:cornerRadius="10dp"
                             app:strokeColor="@color/background_tertiary" />
 
                     </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_add_widget_circular"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/widget_btn_circular"
+                        android:textColor="@color/text_primary"
+                        app:backgroundTint="@color/background_tertiary"
+                        app:cornerRadius="10dp"
+                        app:strokeColor="@color/background_tertiary" />
 
                     <View
                         android:layout_width="match_parent"

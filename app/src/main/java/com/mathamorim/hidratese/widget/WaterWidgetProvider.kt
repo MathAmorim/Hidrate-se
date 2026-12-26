@@ -22,6 +22,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+/**
+ * 1-row bar widget (4x1 / 5x1, locked to Y=1 via resizeMode="horizontal").
+ * Shares rendering and action handlers with [WaterExpandedWidgetProvider] (4x2 / 5x2).
+ */
 class WaterWidgetProvider : AppWidgetProvider() {
 
     companion object {
@@ -35,7 +39,7 @@ class WaterWidgetProvider : AppWidgetProvider() {
 
         private const val COLOR_GOAL_MET = 0xFF10B981.toInt()
 
-        private val REFRESH_ACTIONS = setOf(
+        internal val REFRESH_ACTIONS = setOf(
             ACTION_UPDATE_WIDGET,
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
@@ -46,15 +50,254 @@ class WaterWidgetProvider : AppWidgetProvider() {
 
         fun requestWidgetUpdate(context: Context) {
             val appContext = context.applicationContext
-            appContext.sendBroadcast(
-                Intent(appContext, WaterWidgetProvider::class.java).apply {
-                    action = ACTION_UPDATE_WIDGET
-                }
+            listOf(
+                WaterWidgetProvider::class.java,
+                WaterExpandedWidgetProvider::class.java,
+                WaterCompactWidgetProvider::class.java
+            ).forEach { providerClass ->
+                appContext.sendBroadcast(
+                    Intent(appContext, providerClass).apply {
+                        action = ACTION_UPDATE_WIDGET
+                    }
+                )
+            }
+        }
+
+        internal suspend fun refreshAllWidgetsDirect(context: Context) {
+            refreshProviderWidgets(
+                context = context,
+                providerClass = WaterWidgetProvider::class.java,
+                requestCodeOffset = 100,
+                forceExpanded = false
             )
-            appContext.sendBroadcast(
-                Intent(appContext, WaterCompactWidgetProvider::class.java).apply {
-                    action = ACTION_UPDATE_WIDGET
+            refreshProviderWidgets(
+                context = context,
+                providerClass = WaterExpandedWidgetProvider::class.java,
+                requestCodeOffset = 300,
+                forceExpanded = true
+            )
+            WaterCompactWidgetProvider.refreshAllWidgetsDirect(context)
+        }
+
+        internal suspend fun refreshProviderWidgets(
+            context: Context,
+            providerClass: Class<out AppWidgetProvider>,
+            requestCodeOffset: Int,
+            forceExpanded: Boolean
+        ) {
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            val componentName = ComponentName(context, providerClass)
+            val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
+            appWidgetIds.forEach { appWidgetId ->
+                updateBarWidget(
+                    context = context,
+                    appWidgetManager = appWidgetManager,
+                    appWidgetId = appWidgetId,
+                    providerClass = providerClass,
+                    requestCodeOffset = requestCodeOffset,
+                    forceExpanded = forceExpanded
+                )
+            }
+        }
+
+        internal fun handleReceiveAction(
+            provider: AppWidgetProvider,
+            context: Context,
+            intent: Intent,
+            providerClass: Class<out AppWidgetProvider>,
+            requestCodeOffset: Int,
+            forceExpanded: Boolean
+        ) {
+            val action = intent.action ?: return
+            when (action) {
+                ACTION_ADD_SLOT_1, ACTION_ADD_SLOT_2, ACTION_ADD_SLOT_3, ACTION_ADD_200, ACTION_ADD_500 -> {
+                    val config = WidgetPrefs.getConfig(context)
+                    val amount = when (action) {
+                        ACTION_ADD_SLOT_1 -> config.slot1Ml
+                        ACTION_ADD_SLOT_2 -> config.slot2Ml
+                        ACTION_ADD_SLOT_3 -> config.slot3Ml
+                        ACTION_ADD_200 -> 200
+                        else -> 500
+                    }
+                    val pendingResult = provider.goAsync()
+                    CoroutineScope(Dispatchers.IO).launch {
+                        try {
+                            HydrationRepository(context).recordWaterIntake(
+                                amountMl = amount,
+                                source = HydrationRepository.SOURCE_WIDGET,
+                                broadcastWidgetUpdate = false
+                            )
+                            refreshAllWidgetsDirect(context)
+                        } finally {
+                            pendingResult.finish()
+                        }
+                    }
                 }
+                ACTION_UNDO_LAST -> {
+                    val pendingResult = provider.goAsync()
+                    CoroutineScope(Dispatchers.IO).launch {
+                        try {
+                            val db = AppDatabase.getDatabase(context)
+                            val todayRecords = db.waterRecordDao().getRecordsForDay(
+                                DateUtils.getStartOfDay(),
+                                DateUtils.getEndOfDay()
+                            )
+                            val lastRecord = todayRecords.firstOrNull()
+                            if (lastRecord != null) {
+                                HydrationRepository(context).deleteWaterRecord(
+                                    record = lastRecord,
+                                    broadcastWidgetUpdate = false
+                                )
+                            }
+                            refreshAllWidgetsDirect(context)
+                        } finally {
+                            pendingResult.finish()
+                        }
+                    }
+                }
+                in REFRESH_ACTIONS -> {
+                    val pendingResult = provider.goAsync()
+                    CoroutineScope(Dispatchers.IO).launch {
+                        try {
+                            refreshProviderWidgets(
+                                context = context,
+                                providerClass = providerClass,
+                                requestCodeOffset = requestCodeOffset,
+                                forceExpanded = forceExpanded
+                            )
+                        } finally {
+                            pendingResult.finish()
+                        }
+                    }
+                }
+            }
+        }
+
+        internal suspend fun updateBarWidget(
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            appWidgetId: Int,
+            providerClass: Class<out AppWidgetProvider>,
+            requestCodeOffset: Int,
+            forceExpanded: Boolean
+        ) {
+            val db = AppDatabase.getDatabase(context)
+            val todayStart = DateUtils.getStartOfDay()
+            val todayEnd = DateUtils.getEndOfDay()
+
+            val todayRecords = db.waterRecordDao().getRecordsForDay(todayStart, todayEnd)
+            val current = todayRecords.sumOf { it.amount }
+            val user = db.userDao().getUser()
+            val goal = user?.dailyGoal ?: 2000
+            val dailyTotals = db.waterRecordDao().getDailyTotals()
+            val streak = StreakManager.calculateStreakFromDailyTotals(dailyTotals, goal)
+
+            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+            val minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 60)
+            val layoutMode = if (forceExpanded) {
+                WidgetUiFormatter.LayoutMode.EXPANDED_4X2
+            } else {
+                WidgetUiFormatter.chooseLayoutMode(minWidthDp, minHeightDp)
+            }
+            val isExpanded = layoutMode == WidgetUiFormatter.LayoutMode.EXPANDED_4X2
+
+            val layoutRes = when (layoutMode) {
+                WidgetUiFormatter.LayoutMode.EXPANDED_4X2 -> R.layout.widget_medium
+                WidgetUiFormatter.LayoutMode.WIDE_5X1 -> R.layout.widget_small_wide
+                WidgetUiFormatter.LayoutMode.COMPACT_4X1 -> R.layout.widget_small
+            }
+            val views = RemoteViews(context.packageName, layoutRes)
+
+            val summary = WidgetUiFormatter.formatProgress(current, goal)
+            val config = WidgetPrefs.getConfig(context)
+            val accent = ThemeManager.getAccentPalette(context)
+            val activeColor = if (summary.isGoalMet) COLOR_GOAL_MET else accent.primaryColor
+
+            val bgRes = if (summary.isGoalMet) {
+                R.drawable.widget_card_background_goal_met
+            } else {
+                R.drawable.widget_card_background
+            }
+            views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
+
+            views.setTextViewText(R.id.widget_tv_progress, summary.progressText)
+            views.setTextViewText(R.id.widget_tv_percentage, summary.percentageText)
+            views.setTextColor(R.id.widget_tv_percentage, activeColor)
+            views.setTextViewText(R.id.widget_tv_streak, "🔥 ${WidgetUiFormatter.formatCompactStreak(streak)}")
+            if (layoutMode != WidgetUiFormatter.LayoutMode.COMPACT_4X1) {
+                views.setViewVisibility(R.id.widget_badge_goal_met, if (summary.isGoalMet) View.VISIBLE else View.GONE)
+            }
+
+            views.setProgressBar(R.id.widget_progress_bar, 100, summary.progressBarValue, false)
+            views.setColorStateList(
+                R.id.widget_progress_bar,
+                "setProgressTintList",
+                ColorStateList.valueOf(activeColor)
+            )
+
+            if (isExpanded) {
+                views.setTextViewText(R.id.widget_tv_incentive, MotivationManager.getPhrase(summary.percentage))
+                val prefs = context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
+                val nextTime = prefs.getString("next_alarm_time_str", "---") ?: "---"
+                views.setTextViewText(R.id.widget_tv_next_alarm, "🔔 $nextTime")
+            }
+
+            val buttonTint = ColorStateList.valueOf(accent.primaryColor)
+            views.setTextViewText(R.id.widget_btn_slot_1, WidgetUiFormatter.formatButtonLabel(config.slot1Ml, isExpanded))
+            views.setTextViewText(R.id.widget_btn_slot_2, WidgetUiFormatter.formatButtonLabel(config.slot2Ml, isExpanded))
+            views.setTextViewText(R.id.widget_btn_slot_3, WidgetUiFormatter.formatButtonLabel(config.slot3Ml, isExpanded))
+
+            views.setColorStateList(R.id.widget_btn_slot_1, "setBackgroundTintList", buttonTint)
+            views.setColorStateList(R.id.widget_btn_slot_2, "setBackgroundTintList", buttonTint)
+            views.setColorStateList(R.id.widget_btn_slot_3, "setBackgroundTintList", buttonTint)
+            views.setViewVisibility(R.id.widget_btn_slot_3, if (config.buttonCount >= 3) View.VISIBLE else View.GONE)
+
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_slot_1,
+                getPendingIntent(context, providerClass, ACTION_ADD_SLOT_1, requestCodeOffset + 1)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_slot_2,
+                getPendingIntent(context, providerClass, ACTION_ADD_SLOT_2, requestCodeOffset + 2)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_slot_3,
+                getPendingIntent(context, providerClass, ACTION_ADD_SLOT_3, requestCodeOffset + 3)
+            )
+
+            views.setViewVisibility(R.id.widget_btn_undo, if (todayRecords.isNotEmpty()) View.VISIBLE else View.GONE)
+            views.setOnClickPendingIntent(
+                R.id.widget_btn_undo,
+                getPendingIntent(context, providerClass, ACTION_UNDO_LAST, requestCodeOffset + 4)
+            )
+
+            val appIntent = Intent(context, MainActivity::class.java)
+            val appPendingIntent = PendingIntent.getActivity(
+                context,
+                requestCodeOffset,
+                appIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_root, appPendingIntent)
+
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        private fun getPendingIntent(
+            context: Context,
+            providerClass: Class<out AppWidgetProvider>,
+            action: String,
+            requestCode: Int
+        ): PendingIntent {
+            val intent = Intent(context, providerClass).apply {
+                this.action = action
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                requestCode,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         }
     }
@@ -64,7 +307,14 @@ class WaterWidgetProvider : AppWidgetProvider() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 appWidgetIds.forEach { appWidgetId ->
-                    updateAppWidget(context, appWidgetManager, appWidgetId)
+                    updateBarWidget(
+                        context = context,
+                        appWidgetManager = appWidgetManager,
+                        appWidgetId = appWidgetId,
+                        providerClass = WaterWidgetProvider::class.java,
+                        requestCodeOffset = 100,
+                        forceExpanded = false
+                    )
                 }
             } finally {
                 pendingResult.finish()
@@ -82,7 +332,14 @@ class WaterWidgetProvider : AppWidgetProvider() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                updateAppWidget(context, appWidgetManager, appWidgetId)
+                updateBarWidget(
+                    context = context,
+                    appWidgetManager = appWidgetManager,
+                    appWidgetId = appWidgetId,
+                    providerClass = WaterWidgetProvider::class.java,
+                    requestCodeOffset = 100,
+                    forceExpanded = false
+                )
             } finally {
                 pendingResult.finish()
             }
@@ -91,184 +348,13 @@ class WaterWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-
-        val action = intent.action ?: return
-        when (action) {
-            ACTION_ADD_SLOT_1, ACTION_ADD_SLOT_2, ACTION_ADD_SLOT_3, ACTION_ADD_200, ACTION_ADD_500 -> {
-                val config = WidgetPrefs.getConfig(context)
-                val amount = when (action) {
-                    ACTION_ADD_SLOT_1 -> config.slot1Ml
-                    ACTION_ADD_SLOT_2 -> config.slot2Ml
-                    ACTION_ADD_SLOT_3 -> config.slot3Ml
-                    ACTION_ADD_200 -> 200
-                    else -> 500
-                }
-                val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
-                    try {
-                        HydrationRepository(context).recordWaterIntake(
-                            amountMl = amount,
-                            source = HydrationRepository.SOURCE_WIDGET,
-                            broadcastWidgetUpdate = false
-                        )
-                        refreshAllWidgets(context)
-                        WaterCompactWidgetProvider.refreshAllWidgetsDirect(context)
-                    } finally {
-                        pendingResult.finish()
-                    }
-                }
-            }
-            ACTION_UNDO_LAST -> {
-                val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
-                    try {
-                        val db = AppDatabase.getDatabase(context)
-                        val todayRecords = db.waterRecordDao().getRecordsForDay(
-                            DateUtils.getStartOfDay(),
-                            DateUtils.getEndOfDay()
-                        )
-                        val lastRecord = todayRecords.firstOrNull()
-                        if (lastRecord != null) {
-                            HydrationRepository(context).deleteWaterRecord(
-                                record = lastRecord,
-                                broadcastWidgetUpdate = false
-                            )
-                        }
-                        refreshAllWidgets(context)
-                        WaterCompactWidgetProvider.refreshAllWidgetsDirect(context)
-                    } finally {
-                        pendingResult.finish()
-                    }
-                }
-            }
-            in REFRESH_ACTIONS -> {
-                val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
-                    try {
-                        refreshAllWidgets(context)
-                    } finally {
-                        pendingResult.finish()
-                    }
-                }
-            }
-        }
-    }
-
-    private suspend fun refreshAllWidgets(context: Context) {
-        val appWidgetManager = AppWidgetManager.getInstance(context)
-        val componentName = ComponentName(context, WaterWidgetProvider::class.java)
-        val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)
-        appWidgetIds.forEach { appWidgetId ->
-            updateAppWidget(context, appWidgetManager, appWidgetId)
-        }
-    }
-
-    private suspend fun updateAppWidget(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetId: Int
-    ) {
-        val db = AppDatabase.getDatabase(context)
-        val todayStart = DateUtils.getStartOfDay()
-        val todayEnd = DateUtils.getEndOfDay()
-
-        val todayRecords = db.waterRecordDao().getRecordsForDay(todayStart, todayEnd)
-        val current = todayRecords.sumOf { it.amount }
-        val user = db.userDao().getUser()
-        val goal = user?.dailyGoal ?: 2000
-        val dailyTotals = db.waterRecordDao().getDailyTotals()
-        val streak = StreakManager.calculateStreakFromDailyTotals(dailyTotals, goal)
-
-        val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-        val minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-        val minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 60)
-        val layoutMode = WidgetUiFormatter.chooseLayoutMode(minWidthDp, minHeightDp)
-        val isExpanded = layoutMode == WidgetUiFormatter.LayoutMode.EXPANDED_4X2
-
-        val layoutRes = when (layoutMode) {
-            WidgetUiFormatter.LayoutMode.EXPANDED_4X2 -> R.layout.widget_medium
-            WidgetUiFormatter.LayoutMode.WIDE_5X1 -> R.layout.widget_small_wide
-            WidgetUiFormatter.LayoutMode.COMPACT_4X1 -> R.layout.widget_small
-        }
-        val views = RemoteViews(context.packageName, layoutRes)
-
-        val summary = WidgetUiFormatter.formatProgress(current, goal)
-        val config = WidgetPrefs.getConfig(context)
-        val accent = ThemeManager.getAccentPalette(context)
-        val activeColor = if (summary.isGoalMet) COLOR_GOAL_MET else accent.primaryColor
-
-        // Card border & background
-        val bgRes = if (summary.isGoalMet) {
-            R.drawable.widget_card_background_goal_met
-        } else {
-            R.drawable.widget_card_background
-        }
-        views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
-
-        // Progress texts & bar
-        views.setTextViewText(R.id.widget_tv_progress, summary.progressText)
-        views.setTextViewText(R.id.widget_tv_percentage, summary.percentageText)
-        views.setTextColor(R.id.widget_tv_percentage, activeColor)
-        views.setTextViewText(R.id.widget_tv_streak, "🔥 ${WidgetUiFormatter.formatCompactStreak(streak)}")
-        if (layoutMode != WidgetUiFormatter.LayoutMode.COMPACT_4X1) {
-            views.setViewVisibility(R.id.widget_badge_goal_met, if (summary.isGoalMet) View.VISIBLE else View.GONE)
-        }
-
-        views.setProgressBar(R.id.widget_progress_bar, 100, summary.progressBarValue, false)
-        views.setColorStateList(
-            R.id.widget_progress_bar,
-            "setProgressTintList",
-            ColorStateList.valueOf(activeColor)
-        )
-
-        if (isExpanded) {
-            views.setTextViewText(R.id.widget_tv_incentive, MotivationManager.getPhrase(summary.percentage))
-            val prefs = context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
-            val nextTime = prefs.getString("next_alarm_time_str", "---") ?: "---"
-            views.setTextViewText(R.id.widget_tv_next_alarm, "🔔 $nextTime")
-        }
-
-        // Configurable 2 or 3 quick-add buttons
-        val buttonTint = ColorStateList.valueOf(accent.primaryColor)
-        views.setTextViewText(R.id.widget_btn_slot_1, WidgetUiFormatter.formatButtonLabel(config.slot1Ml, isExpanded))
-        views.setTextViewText(R.id.widget_btn_slot_2, WidgetUiFormatter.formatButtonLabel(config.slot2Ml, isExpanded))
-        views.setTextViewText(R.id.widget_btn_slot_3, WidgetUiFormatter.formatButtonLabel(config.slot3Ml, isExpanded))
-
-        views.setColorStateList(R.id.widget_btn_slot_1, "setBackgroundTintList", buttonTint)
-        views.setColorStateList(R.id.widget_btn_slot_2, "setBackgroundTintList", buttonTint)
-        views.setColorStateList(R.id.widget_btn_slot_3, "setBackgroundTintList", buttonTint)
-        views.setViewVisibility(R.id.widget_btn_slot_3, if (config.buttonCount >= 3) View.VISIBLE else View.GONE)
-
-        views.setOnClickPendingIntent(R.id.widget_btn_slot_1, getPendingIntent(context, ACTION_ADD_SLOT_1, 101))
-        views.setOnClickPendingIntent(R.id.widget_btn_slot_2, getPendingIntent(context, ACTION_ADD_SLOT_2, 102))
-        views.setOnClickPendingIntent(R.id.widget_btn_slot_3, getPendingIntent(context, ACTION_ADD_SLOT_3, 103))
-
-        // Discrete Undo button (visible when there is at least one entry today)
-        views.setViewVisibility(R.id.widget_btn_undo, if (todayRecords.isNotEmpty()) View.VISIBLE else View.GONE)
-        views.setOnClickPendingIntent(R.id.widget_btn_undo, getPendingIntent(context, ACTION_UNDO_LAST, 104))
-
-        // Open App on card click
-        val appIntent = Intent(context, MainActivity::class.java)
-        val appPendingIntent = PendingIntent.getActivity(
-            context,
-            100,
-            appIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        views.setOnClickPendingIntent(R.id.widget_root, appPendingIntent)
-
-        appWidgetManager.updateAppWidget(appWidgetId, views)
-    }
-
-    private fun getPendingIntent(context: Context, action: String, requestCode: Int): PendingIntent {
-        val intent = Intent(context, WaterWidgetProvider::class.java).apply {
-            this.action = action
-        }
-        return PendingIntent.getBroadcast(
-            context,
-            requestCode,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        handleReceiveAction(
+            provider = this,
+            context = context,
+            intent = intent,
+            providerClass = WaterWidgetProvider::class.java,
+            requestCodeOffset = 100,
+            forceExpanded = false
         )
     }
 }
