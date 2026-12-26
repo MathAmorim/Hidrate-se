@@ -78,8 +78,53 @@ class SettingsActivity : AppCompatActivity() {
 
         setupViews()
         setupAppearanceControls()
+        setupWidgetButtonControls()
         loadUserData()
         checkIfIsFirstRun()
+    }
+
+    private fun setupWidgetButtonControls() {
+        val config = com.mathamorim.hidratese.widget.WidgetPrefs.getConfig(this)
+        if (config.buttonCount == 2) {
+            binding.chipWidget2Buttons.isChecked = true
+            binding.tilWidgetSlot3.visibility = android.view.View.GONE
+        } else {
+            binding.chipWidget3Buttons.isChecked = true
+            binding.tilWidgetSlot3.visibility = android.view.View.VISIBLE
+        }
+        binding.etWidgetSlot1.setText(config.slot1Ml.toString())
+        binding.etWidgetSlot2.setText(config.slot2Ml.toString())
+        binding.etWidgetSlot3.setText(config.slot3Ml.toString())
+
+        binding.chipGroupWidgetButtons.setOnCheckedStateChangeListener { _, checkedIds ->
+            val isTwo = checkedIds.firstOrNull() == R.id.chip_widget_2_buttons
+            binding.tilWidgetSlot3.visibility = if (isTwo) android.view.View.GONE else android.view.View.VISIBLE
+        }
+    }
+
+    private fun saveWidgetButtonConfig() {
+        val count = if (binding.chipWidget2Buttons.isChecked) 2 else 3
+        val s1 = com.mathamorim.hidratese.widget.WidgetPrefs.sanitizeAmount(
+            binding.etWidgetSlot1.text?.toString()?.trim()?.toIntOrNull(),
+            com.mathamorim.hidratese.widget.WidgetPrefs.DEFAULT_SLOT_1_ML
+        )
+        val s2 = com.mathamorim.hidratese.widget.WidgetPrefs.sanitizeAmount(
+            binding.etWidgetSlot2.text?.toString()?.trim()?.toIntOrNull(),
+            com.mathamorim.hidratese.widget.WidgetPrefs.DEFAULT_SLOT_2_ML
+        )
+        val s3 = com.mathamorim.hidratese.widget.WidgetPrefs.sanitizeAmount(
+            binding.etWidgetSlot3.text?.toString()?.trim()?.toIntOrNull(),
+            com.mathamorim.hidratese.widget.WidgetPrefs.DEFAULT_SLOT_3_ML
+        )
+        com.mathamorim.hidratese.widget.WidgetPrefs.saveConfig(
+            this,
+            com.mathamorim.hidratese.widget.WidgetPrefs.Config(
+                buttonCount = count,
+                slot1Ml = s1,
+                slot2Ml = s2,
+                slot3Ml = s3
+            )
+        )
     }
 
     private fun setupAppearanceControls() {
@@ -106,6 +151,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             if (mode != ThemeManager.getThemeMode(this)) {
                 ThemeManager.setThemeMode(this, mode)
+                WaterWidgetProvider.requestWidgetUpdate(this)
             }
         }
 
@@ -117,6 +163,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             if (palette != ThemeManager.getAccentPalette(this)) {
                 ThemeManager.setAccentPalette(this, palette)
+                WaterWidgetProvider.requestWidgetUpdate(this)
                 recreate()
             }
         }
@@ -401,6 +448,8 @@ class SettingsActivity : AppCompatActivity() {
             return
         }
 
+        saveWidgetButtonConfig()
+
         val age = calculateAge(selectedBirthDate)
         val goal = calculateGoal(weight, age)
 
@@ -431,10 +480,7 @@ class SettingsActivity : AppCompatActivity() {
                 notificationHelper.scheduleDailyNotificationsOptimized()
             }
 
-            val widgetIntent = Intent(this@SettingsActivity, WaterWidgetProvider::class.java).apply {
-                action = WaterWidgetProvider.ACTION_UPDATE_WIDGET
-            }
-            sendBroadcast(widgetIntent)
+            WaterWidgetProvider.requestWidgetUpdate(this@SettingsActivity)
 
             withContext(Dispatchers.Main) {
                 if (isFirstTimeOnboarding) {

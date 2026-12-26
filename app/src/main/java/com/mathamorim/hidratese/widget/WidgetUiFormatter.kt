@@ -1,0 +1,47 @@
+package com.mathamorim.hidratese.widget
+
+/**
+ * Pure JVM-testable formatting and layout decision helpers for home screen widgets.
+ */
+object WidgetUiFormatter {
+
+    enum class LayoutMode {
+        COMPACT_4X1,
+        EXPANDED_4X2
+    }
+
+    data class ProgressSummary(
+        val currentMl: Int,
+        val goalMl: Int,
+        val percentage: Int,
+        val progressBarValue: Int,
+        val isGoalMet: Boolean,
+        val progressText: String,
+        val percentageText: String
+    )
+
+    const val EXPANDED_MIN_HEIGHT_DP = 110
+
+    fun chooseLayoutMode(minHeightDp: Int): LayoutMode =
+        if (minHeightDp >= EXPANDED_MIN_HEIGHT_DP) LayoutMode.EXPANDED_4X2 else LayoutMode.COMPACT_4X1
+
+    fun formatProgress(currentMl: Int, goalMl: Int): ProgressSummary {
+        val safeCurrent = currentMl.coerceAtLeast(0)
+        val safeGoal = goalMl.coerceAtLeast(0)
+        val percentage = if (safeGoal > 0) (safeCurrent * 100 / safeGoal) else 0
+        return ProgressSummary(
+            currentMl = safeCurrent,
+            goalMl = safeGoal,
+            percentage = percentage,
+            progressBarValue = percentage.coerceIn(0, 100),
+            isGoalMet = safeGoal > 0 && percentage >= 100,
+            progressText = "${safeCurrent}ml / ${safeGoal}ml",
+            percentageText = "${percentage}%"
+        )
+    }
+
+    fun formatButtonLabel(amountMl: Int, includeUnit: Boolean): String =
+        if (includeUnit) "+${amountMl}ml" else "+${amountMl}"
+
+    fun formatCompactStreak(streakDays: Int): String = "${streakDays.coerceAtLeast(0)}d"
+}
