@@ -138,4 +138,18 @@
     <string name="paleta_esmeralda">Esmeralda</string>
     <string name="paleta_roxo">Roxo</string>
     <string name="nav_resumo_format">Meta: %1$dml • %2$s</string>
+
+    <!-- About & Legal Strings -->
+    <string name="privacidade_primeiro_titulo">Privacidade em 1º lugar</string>
+    <string name="privacidade_item_offline">100% offline — seus dados ficam só no seu aparelho</string>
+    <string name="privacidade_item_sem_anuncios">Sem anúncios, sem rastreadores e sem venda de dados</string>
+    <string name="privacidade_item_backup">Backup local criptografado (.hds) sob seu controle</string>
+    <string name="aviso_saude_titulo">Aviso de Saúde</string>
+    <string name="aviso_saude_texto">O cálculo de meta diária é uma referência geral de bem-estar e não substitui orientação médica ou nutricional. Em casos de restrição hídrica, gestação ou condições renais/cardíacas, siga a recomendação de um profissional de saúde.</string>
+    <string name="legal_e_documentos">Legal e Documentos</string>
+    <string name="termos_de_uso">Termos de Uso</string>
+    <string name="politica_de_privacidade">Política de Privacidade (LGPD)</string>
+    <string name="licencas_codigo_aberto">Licenças de Código Aberto</string>
+    <string name="copiar_info_app">Copiar informações do app</string>
+    <string name="info_app_copiada">Informações do app copiadas!</string>
 </resources>
