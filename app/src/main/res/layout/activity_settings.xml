@@ -885,6 +885,22 @@
 
                     </LinearLayout>
 
+                    <!-- Temporary Notification Preview (safe to remove) -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_test_notifications"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/testar_notificacoes"
+                        android:textColor="@color/primary_color"
+                        app:cornerRadius="8dp"
+                        app:icon="@drawable/ic_bell_express_colored"
+                        app:iconGravity="textStart"
+                        app:iconSize="20dp"
+                        app:iconTint="@null"
+                        app:strokeColor="@color/primary_color" />
+
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>

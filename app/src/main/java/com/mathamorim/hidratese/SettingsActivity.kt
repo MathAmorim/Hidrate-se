@@ -152,6 +152,7 @@ class SettingsActivity : AppCompatActivity() {
             if (mode != ThemeManager.getThemeMode(this)) {
                 ThemeManager.setThemeMode(this, mode)
                 WaterWidgetProvider.requestWidgetUpdate(this)
+                lifecycleScope.launch(Dispatchers.IO) { notificationHelper.showPermanentNotification() }
             }
         }
 
@@ -164,6 +165,7 @@ class SettingsActivity : AppCompatActivity() {
             if (palette != ThemeManager.getAccentPalette(this)) {
                 ThemeManager.setAccentPalette(this, palette)
                 WaterWidgetProvider.requestWidgetUpdate(this)
+                lifecycleScope.launch(Dispatchers.IO) { notificationHelper.showPermanentNotification() }
                 recreate()
             }
         }
@@ -238,6 +240,21 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnAddWidgetCircular.setOnClickListener {
             pinSelectedWidget(com.mathamorim.hidratese.widget.WaterCompactWidgetProvider::class.java)
         }
+
+        // region Temporary Notification Preview (isolated for easy removal)
+        binding.btnTestNotifications.setOnClickListener {
+            lifecycleScope.launch(Dispatchers.IO) {
+                notificationHelper.showTestNotificationsPreview()
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        getString(R.string.notificacoes_teste_enviadas),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+        // endregion
 
         binding.btnBatteryOptimization.setOnClickListener {
             try {

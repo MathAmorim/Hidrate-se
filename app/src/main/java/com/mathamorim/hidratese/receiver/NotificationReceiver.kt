@@ -24,6 +24,18 @@ class NotificationReceiver : BroadcastReceiver() {
                         notificationHelper.showPermanentNotification()
                         WaterWidgetProvider.requestWidgetUpdate(context)
                     }
+                    NotificationHelper.ACTION_ADD_SLOT_1,
+                    NotificationHelper.ACTION_ADD_SLOT_2,
+                    NotificationHelper.ACTION_ADD_SLOT_3 -> {
+                        val config = com.mathamorim.hidratese.widget.WidgetPrefs.getConfig(context)
+                        val amount = when (intent.action) {
+                            NotificationHelper.ACTION_ADD_SLOT_2 -> config.slot2Ml
+                            NotificationHelper.ACTION_ADD_SLOT_3 -> config.slot3Ml
+                            else -> config.slot1Ml
+                        }
+                        addWater(context, amount)
+                        androidx.core.app.NotificationManagerCompat.from(context).cancel(NotificationHelper.NOTIFICATION_ID)
+                    }
                     NotificationHelper.ACTION_ADD_200 -> {
                         addWater(context, 200)
                         // Cancel notification after action
