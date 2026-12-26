@@ -67,10 +67,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             initialValue = MainUiState()
         )
 
-    fun refreshDayWindowIfNeeded() {
+    fun refreshDayWindowIfNeeded(): Boolean {
         val updated = DateUtils.getStartOfDay() to DateUtils.getEndOfDay()
-        if (currentDayBounds.value != updated) {
+        return if (currentDayBounds.value != updated) {
             currentDayBounds.value = updated
+            true
+        } else {
+            false
         }
     }
 
