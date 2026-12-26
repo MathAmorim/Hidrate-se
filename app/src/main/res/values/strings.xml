@@ -169,8 +169,4 @@
     <string name="widget_btn_barra">+ Barra (4×1)</string>
     <string name="widget_btn_barra_expandida">+ Barra (4×2)</string>
     <string name="widget_btn_circular">+ Circular (2×2)</string>
-
-    <!-- Temporary Notification Preview (safe to remove) -->
-    <string name="testar_notificacoes">Testar visual das notificações</string>
-    <string name="notificacoes_teste_enviadas">Notificações de teste enviadas!</string>
 </resources>

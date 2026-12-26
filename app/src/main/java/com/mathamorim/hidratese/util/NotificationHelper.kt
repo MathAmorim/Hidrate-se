@@ -29,6 +29,8 @@ class NotificationHelper(private val context: Context) {
         const val PERMANENT_CHANNEL_ID = "water_permanent_channel"
         const val NOTIFICATION_ID = 1001
         const val PERMANENT_NOTIFICATION_ID = 2002
+        private const val GROUP_KEY_HYDRATION = "com.mathamorim.hidratese.HYDRATION_GROUP"
+        private const val GROUP_SUMMARY_NOTIFICATION_ID = 1000
 
         const val ACTION_ADD_200 = "com.mathamorim.hidratese.ACTION_ADD_200"
         const val ACTION_ADD_300 = "com.mathamorim.hidratese.ACTION_ADD_300"
@@ -295,6 +297,8 @@ class NotificationHelper(private val context: Context) {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setGroup(GROUP_KEY_HYDRATION)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
             .setContentIntent(createOpenMainPendingIntent())
             .setAutoCancel(true)
 
@@ -304,6 +308,7 @@ class NotificationHelper(private val context: Context) {
             with(NotificationManagerCompat.from(context)) {
                 notify(NOTIFICATION_ID, builder.build())
             }
+            postGroupSummaryNotification(accent.primaryColor)
         } catch (e: SecurityException) {
             e.printStackTrace()
         }
@@ -330,6 +335,13 @@ class NotificationHelper(private val context: Context) {
 
         // Only notify if goal is reached or exceeded
         if (totalWater >= user.dailyGoal) {
+            // Dismiss any pending reminder notification since the goal is already met
+            try {
+                NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+            } catch (e: SecurityException) {
+                e.printStackTrace()
+            }
+
             // Check if it was JUST reached (i.e., without the last entry, it was below)
             // This prevents spamming if they drink more after reaching the goal
             val lastEntry = history.maxByOrNull { it.timestamp }
@@ -378,6 +390,8 @@ class NotificationHelper(private val context: Context) {
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setGroup(GROUP_KEY_HYDRATION)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
             .setContentIntent(createOpenMainPendingIntent())
             .setAutoCancel(true)
             .addAction(0, "Ver Estatísticas", statsPendingIntent)
@@ -386,6 +400,7 @@ class NotificationHelper(private val context: Context) {
             with(NotificationManagerCompat.from(context)) {
                 notify(NOTIFICATION_ID + 1, builder.build()) // Different ID
             }
+            postGroupSummaryNotification(COLOR_GOAL_MET)
         } catch (e: SecurityException) {
             e.printStackTrace()
         }
@@ -482,20 +497,25 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
-    // region Temporary Notification Preview (isolated for easy removal)
-    suspend fun showTestNotificationsPreview() {
-        val database = com.mathamorim.hidratese.data.AppDatabase.getDatabase(context)
-        val user = database.userDao().getUser()
-        val goal = user?.dailyGoal ?: 2000
-        val today = DateUtils.getCurrentDate()
-        val totalWater = database.waterRecordDao().getRecordsByDate(today).sumOf { it.amount }
-        val dailyTotals = database.waterRecordDao().getDailyTotals()
-        val streak = StreakManager.calculateStreakFromDailyTotals(dailyTotals, goal)
+    private fun postGroupSummaryNotification(accentColor: Int) {
+        val summaryBuilder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_droplet)
+            .setColor(accentColor)
+            .setContentTitle(context.getString(R.string.app_name))
+            .setGroup(GROUP_KEY_HYDRATION)
+            .setGroupSummary(true)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+            .setAutoCancel(true)
+            .setContentIntent(createOpenMainPendingIntent())
 
-        postReminderNotification(totalWater, goal, streak)
-        postGoalReachedNotification(maxOf(totalWater, goal), goal, maxOf(streak, 1))
+        try {
+            with(NotificationManagerCompat.from(context)) {
+                notify(GROUP_SUMMARY_NOTIFICATION_ID, summaryBuilder.build())
+            }
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+        }
     }
-    // endregion
 
     private fun createOpenMainPendingIntent(): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {

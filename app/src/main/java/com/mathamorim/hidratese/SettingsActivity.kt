@@ -241,21 +241,6 @@ class SettingsActivity : AppCompatActivity() {
             pinSelectedWidget(com.mathamorim.hidratese.widget.WaterCompactWidgetProvider::class.java)
         }
 
-        // region Temporary Notification Preview (isolated for easy removal)
-        binding.btnTestNotifications.setOnClickListener {
-            lifecycleScope.launch(Dispatchers.IO) {
-                notificationHelper.showTestNotificationsPreview()
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(
-                        this@SettingsActivity,
-                        getString(R.string.notificacoes_teste_enviadas),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-        }
-        // endregion
-
         binding.btnBatteryOptimization.setOnClickListener {
             try {
                 startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
