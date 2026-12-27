@@ -157,12 +157,12 @@
                         android:layout_height="280dp"
                         android:layout_centerHorizontal="true">
 
-                        <!-- Animated Water Fill (Clipped inside progress ring) -->
+                        <!-- Animated Water Fill (Clipped inside 120dp inner radius of progress ring) -->
                         <com.mathamorim.hidratese.view.WaterWaveView
                             android:id="@+id/water_wave"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_margin="12dp" />
+                            android:layout_margin="20dp" />
 
                         <!-- Background Circle -->
                         <ProgressBar
@@ -216,7 +216,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="@string/de_2000ml"
-                                android:textColor="@color/text_tertiary"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <TextView

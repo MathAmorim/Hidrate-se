@@ -3,6 +3,7 @@
 <LinearLayout 
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
@@ -107,9 +108,10 @@
                             android:id="@+id/et_weight"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="70.0"
+                            android:digits="0123456789.,"
+                            android:inputType="numberDecimal"
                             android:textColor="@color/text_primary"
-                            android:inputType="numberDecimal" />
+                            tools:text="70.0" />
 
                     </com.google.android.material.textfield.TextInputLayout>
 
@@ -134,11 +136,11 @@
                             android:id="@+id/et_birth_date"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="01/01/1990"
-                            android:textColor="@color/text_primary"
-                            android:focusable="false"
                             android:clickable="true"
-                            android:inputType="none" />
+                            android:focusable="false"
+                            android:inputType="none"
+                            android:textColor="@color/text_primary"
+                            tools:text="01/01/1990" />
 
                     </com.google.android.material.textfield.TextInputLayout>
 

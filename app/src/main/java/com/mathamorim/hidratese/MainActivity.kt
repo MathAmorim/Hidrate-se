@@ -133,12 +133,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyAccentStyling() {
         val accent = appliedAccentPalette
+        val isLight = ThemeManager.isLightMode(this)
         binding.btnAddCustom.strokeColor = ColorStateList.valueOf(accent.primaryColor)
         binding.btnAddCustom.setTextColor(accent.primaryColor)
         binding.btnAddCustom.backgroundTintList = ColorStateList.valueOf(
             (accent.primaryColor and 0x00FFFFFF) or 0x1A000000
         )
         binding.tvPercentage.setTextColor(accent.primaryColor)
+        binding.progressWater.progressTintList = ColorStateList.valueOf(accent.primaryColor)
+        binding.waterWave.setWavePalette(
+            primaryColor = accent.primaryColor,
+            primaryLight = accent.primaryLight,
+            primaryDark = accent.primaryDark,
+            isLightMode = isLight
+        )
 
         val headerView = binding.navView.getHeaderView(0)
         val headerContainer = headerView?.findViewById<View>(R.id.nav_header_container)
