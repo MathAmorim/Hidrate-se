@@ -79,20 +79,13 @@ class WaterWaveView @JvmOverloads constructor(
 
     private var lastFrameTimeMs: Long = 0L
 
-    private var wavePrimaryColor: Int = 0xFF06B6D4.toInt()
-    private var waveLightColor: Int = 0xFF22D3EE.toInt()
-    private var waveDarkColor: Int = 0xFF0E7490.toInt()
+    private val wavePrimaryColor: Int = 0xFF06B6D4.toInt()
+    private val waveLightColor: Int = 0xFF22D3EE.toInt()
+    private val waveDarkColor: Int = 0xFF0E7490.toInt()
     private var waveIsLightMode: Boolean = false
 
-    fun setWavePalette(
-        primaryColor: Int,
-        primaryLight: Int,
-        primaryDark: Int,
-        isLightMode: Boolean
-    ) {
-        wavePrimaryColor = primaryColor
-        waveLightColor = primaryLight
-        waveDarkColor = primaryDark
+    fun setLightMode(isLightMode: Boolean) {
+        if (waveIsLightMode == isLightMode) return
         waveIsLightMode = isLightMode
         if (width > 0 && height > 0) {
             rebuildShaders(height.toFloat())
