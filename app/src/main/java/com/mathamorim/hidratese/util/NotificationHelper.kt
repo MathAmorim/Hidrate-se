@@ -6,14 +6,21 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Build
-import android.provider.Settings
+import android.view.View
+import android.widget.RemoteViews
+import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.mathamorim.hidratese.MainActivity
 import com.mathamorim.hidratese.R
+import com.mathamorim.hidratese.StatisticsActivity
 import com.mathamorim.hidratese.receiver.NotificationReceiver
-import com.mathamorim.hidratese.util.MotivationManager
+import com.mathamorim.hidratese.widget.WidgetPrefs
 
 class NotificationHelper(private val context: Context) {
 
@@ -22,13 +29,20 @@ class NotificationHelper(private val context: Context) {
         const val PERMANENT_CHANNEL_ID = "water_permanent_channel"
         const val NOTIFICATION_ID = 1001
         const val PERMANENT_NOTIFICATION_ID = 2002
-        
+        private const val GROUP_KEY_HYDRATION = "com.mathamorim.hidratese.HYDRATION_GROUP"
+        private const val GROUP_SUMMARY_NOTIFICATION_ID = 1000
+
         const val ACTION_ADD_200 = "com.mathamorim.hidratese.ACTION_ADD_200"
         const val ACTION_ADD_300 = "com.mathamorim.hidratese.ACTION_ADD_300"
         const val ACTION_ADD_500 = "com.mathamorim.hidratese.ACTION_ADD_500"
+        const val ACTION_ADD_SLOT_1 = "com.mathamorim.hidratese.ACTION_ADD_SLOT_1"
+        const val ACTION_ADD_SLOT_2 = "com.mathamorim.hidratese.ACTION_ADD_SLOT_2"
+        const val ACTION_ADD_SLOT_3 = "com.mathamorim.hidratese.ACTION_ADD_SLOT_3"
         const val ACTION_SHOW_NOTIFICATION = "com.mathamorim.hidratese.ACTION_SHOW_NOTIFICATION"
         const val ACTION_DAILY_RESET = "com.mathamorim.hidratese.ACTION_DAILY_RESET"
         const val ACTION_MIDNIGHT_REFRESH = "com.mathamorim.hidratese.ACTION_MIDNIGHT_REFRESH"
+
+        private const val COLOR_GOAL_MET = 0xFF10B981.toInt()
 
         internal fun resolveActiveWindow(
             nowMillis: Long,
@@ -53,7 +67,7 @@ class NotificationHelper(private val context: Context) {
             val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
                 description = descriptionText
             }
-            
+
             val permName = "Painel Fixo de Hidratação"
             val permDesc = "Atalhos contínuos para água"
             val permImportance = NotificationManager.IMPORTANCE_LOW // Silencioso
@@ -61,7 +75,7 @@ class NotificationHelper(private val context: Context) {
                 description = permDesc
                 setShowBadge(false)
             }
-            
+
             val notificationManager: NotificationManager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
@@ -69,15 +83,14 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
-
     fun cancelNotifications() {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, NotificationReceiver::class.java).apply {
-             action = ACTION_SHOW_NOTIFICATION
+            action = ACTION_SHOW_NOTIFICATION
         }
 
         for (i in 0..10) { // Cancel up to 10 slots
-             val pendingIntent = PendingIntent.getBroadcast(
+            val pendingIntent = PendingIntent.getBroadcast(
                 context,
                 i,
                 intent,
@@ -89,22 +102,21 @@ class NotificationHelper(private val context: Context) {
             }
         }
     }
-    
+
     // Modified to use fixed IDs for scheduling to allow cancellation
     private fun scheduleAlarmWithId(triggerTime: Long, alarmManager: AlarmManager, id: Int) {
-         val intent = Intent(context, NotificationReceiver::class.java).apply {
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
             action = ACTION_SHOW_NOTIFICATION
         }
-        
+
         val pendingIntent = PendingIntent.getBroadcast(
             context,
-            id, 
+            id,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        
-        // ... (same alarm setting logic)
-         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (alarmManager.canScheduleExactAlarms()) {
                 alarmManager.setExactAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
@@ -126,26 +138,26 @@ class NotificationHelper(private val context: Context) {
             )
         }
     }
-    
+
     // Schedule next notification dynamically based on remaining water and wake/sleep times
     suspend fun scheduleDailyNotificationsOptimized() {
         val database = com.mathamorim.hidratese.data.AppDatabase.getDatabase(context)
         val user = database.userDao().getUser() ?: return
-        
+
         cancelNotifications() // Sempre limpar pendentes para agendar apenas O PRÓXIMO alvo
 
-        val today = com.mathamorim.hidratese.util.DateUtils.getCurrentDate()
+        val today = DateUtils.getCurrentDate()
         val history = database.waterRecordDao().getRecordsByDate(today)
         val totalWater = history.sumOf { it.amount }
-        
+
         val wakeUpParts = user.wakeUpTime.split(":").mapNotNull { it.toIntOrNull() }
         val sleepParts = user.sleepTime.split(":").mapNotNull { it.toIntOrNull() }
-        
+
         val startHour = if (wakeUpParts.size == 2) wakeUpParts[0] else 8
         val startMinute = if (wakeUpParts.size == 2) wakeUpParts[1] else 0
         val endHour = if (sleepParts.size == 2) sleepParts[0] else 22
         val endMinute = if (sleepParts.size == 2) sleepParts[1] else 0
-        
+
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val decision = NotificationScheduleCalculator.calculateNextNotification(
             nowMillis = System.currentTimeMillis(),
@@ -211,18 +223,17 @@ class NotificationHelper(private val context: Context) {
             set(java.util.Calendar.SECOND, 0)
         }
 
-        
         val intent = Intent(context, NotificationReceiver::class.java).apply {
             action = ACTION_DAILY_RESET
         }
-        
+
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             999, // Special ID for daily planner
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (alarmManager.canScheduleExactAlarms()) {
                 alarmManager.setExactAndAllowWhileIdle(
@@ -248,62 +259,64 @@ class NotificationHelper(private val context: Context) {
 
     suspend fun showNotification() {
         val database = com.mathamorim.hidratese.data.AppDatabase.getDatabase(context)
-        
-        // Check if goal is met
-        val today = com.mathamorim.hidratese.util.DateUtils.getCurrentDate()
+
+        val today = DateUtils.getCurrentDate()
         val history = database.waterRecordDao().getRecordsByDate(today)
         val totalWater = history.sumOf { it.amount }
         val user = database.userDao().getUser()
-        
+
         if (user != null && totalWater >= user.dailyGoal) {
             return // Goal met, don't notify
         }
 
         val goal = user?.dailyGoal ?: 2000
+        val dailyTotals = database.waterRecordDao().getDailyTotals()
+        val streak = StreakManager.calculateStreakFromDailyTotals(dailyTotals, goal)
+        postReminderNotification(totalWater, goal, streak)
+    }
+
+    private fun postReminderNotification(totalWater: Int, goal: Int, streak: Int) {
         val percentage = if (goal > 0) (totalWater * 100 / goal) else 0
         val motivationPhrase = MotivationManager.getPhrase(percentage)
-
-        // Create an explicit intent for an Activity in your app
-        val intent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
-        val pendingIntent: PendingIntent = PendingIntent.getActivity(
-            context, 0, intent, PendingIntent.FLAG_IMMUTABLE
+        val content = NotificationUiFormatter.formatReminderContent(
+            currentMl = totalWater,
+            goalMl = goal,
+            streakDays = streak,
+            motivationPhrase = motivationPhrase
         )
-        
-        // Action Intents
-        val add200Intent = Intent(context, NotificationReceiver::class.java).apply { action = ACTION_ADD_200 }
-        val add200Pending = PendingIntent.getBroadcast(context, 200, add200Intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        
-        val add300Intent = Intent(context, NotificationReceiver::class.java).apply { action = ACTION_ADD_300 }
-        val add300Pending = PendingIntent.getBroadcast(context, 300, add300Intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        
-        val add500Intent = Intent(context, NotificationReceiver::class.java).apply { action = ACTION_ADD_500 }
-        val add500Pending = PendingIntent.getBroadcast(context, 500, add500Intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val accent = ThemeManager.getAccentPalette(context)
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_droplet)
-            .setContentTitle("Hora de se hidratar!")
-            .setContentText(motivationPhrase)
+            .setColor(accent.primaryColor)
+            .setLargeIcon(renderVectorToBitmap(R.drawable.ic_bell_express_colored))
+            .setSubText(content.subText)
+            .setContentTitle(content.title)
+            .setContentText(content.shortText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(content.expandedText))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setContentIntent(pendingIntent)
+            .setGroup(GROUP_KEY_HYDRATION)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+            .setContentIntent(createOpenMainPendingIntent())
             .setAutoCancel(true)
-            .addAction(0, "+200ml", add200Pending)
-            .addAction(0, "+300ml", add300Pending)
-            .addAction(0, "+500ml", add500Pending)
+
+        addConfiguredQuickActions(builder)
 
         try {
             with(NotificationManagerCompat.from(context)) {
                 notify(NOTIFICATION_ID, builder.build())
             }
+            postGroupSummaryNotification(accent.primaryColor)
         } catch (e: SecurityException) {
             e.printStackTrace()
         }
     }
-    
+
     fun checkPermissions(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            androidx.core.content.ContextCompat.checkSelfPermission(
+            ContextCompat.checkSelfPermission(
                 context,
                 android.Manifest.permission.POST_NOTIFICATIONS
             ) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -315,122 +328,248 @@ class NotificationHelper(private val context: Context) {
     suspend fun showGoalReachedNotification() {
         val database = com.mathamorim.hidratese.data.AppDatabase.getDatabase(context)
         val user = database.userDao().getUser() ?: return
-        
-        val today = com.mathamorim.hidratese.util.DateUtils.getCurrentDate()
+
+        val today = DateUtils.getCurrentDate()
         val history = database.waterRecordDao().getRecordsByDate(today)
         val totalWater = history.sumOf { it.amount }
-        
+
         // Only notify if goal is reached or exceeded
         if (totalWater >= user.dailyGoal) {
+            // Dismiss any pending reminder notification since the goal is already met
+            try {
+                NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+            } catch (e: SecurityException) {
+                e.printStackTrace()
+            }
+
             // Check if it was JUST reached (i.e., without the last entry, it was below)
             // This prevents spamming if they drink more after reaching the goal
             val lastEntry = history.maxByOrNull { it.timestamp }
             val previousTotal = totalWater - (lastEntry?.amount ?: 0)
-            
+
             if (previousTotal < user.dailyGoal) {
-                val phrase = MotivationManager.getPhrase(100)
-                
-                val intent = Intent(context, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                }
-                val pendingIntent: PendingIntent = PendingIntent.getActivity(
-                    context, 0, intent, PendingIntent.FLAG_IMMUTABLE
-                )
-
-                val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-                    .setSmallIcon(R.drawable.ic_trophy_new)
-                    .setContentTitle("Meta Batida! 🎉")
-                    .setContentText(phrase)
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setContentIntent(pendingIntent)
-                    .setAutoCancel(true)
-
-                try {
-                    with(NotificationManagerCompat.from(context)) {
-                        notify(NOTIFICATION_ID + 1, builder.build()) // Different ID
-                    }
-                } catch (e: SecurityException) {
-                    e.printStackTrace()
-                }
+                val dailyTotals = database.waterRecordDao().getDailyTotals()
+                val streak = StreakManager.calculateStreakFromDailyTotals(dailyTotals, user.dailyGoal)
+                postGoalReachedNotification(totalWater, user.dailyGoal, streak)
             }
         }
-        
-        // Sempre que o ecrã atualiza ou bate meta, se o widget fixo estiver ON, atualiza-o
+
+        // Sempre que o ecrã atualiza ou bate meta, se o painel fixo estiver ON, atualiza-o
         if (user.isPermanentNotificationEnabled) {
             showPermanentNotification()
         }
     }
-    
-    suspend fun showPermanentNotification() {
-         val database = com.mathamorim.hidratese.data.AppDatabase.getDatabase(context)
-         val user = database.userDao().getUser()
-         if (user == null || !user.isPermanentNotificationEnabled) return
-         
-         val today = com.mathamorim.hidratese.util.DateUtils.getCurrentDate()
-         val history = database.waterRecordDao().getRecordsByDate(today)
-         val totalWater = history.sumOf { it.amount }
-         val goal = user.dailyGoal
-         
-         val percentage = if (goal > 0) (totalWater * 100 / goal) else 0
-         val displayPhrase = "${totalWater}ml / ${goal}ml"
-         
-         val motivationText = if (percentage >= 100) {
-             MotivationManager.getPhrase(percentage)
-         } else {
-             "Faltam ${goal - totalWater}ml para a meta"
-         }
-         
-         val intent = Intent(context, MainActivity::class.java).apply {
-             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-         }
-         val pendingIntent: PendingIntent = PendingIntent.getActivity(
-             context, 0, intent, PendingIntent.FLAG_IMMUTABLE
-         )
-         
-         // Action Intents
-         val add200Intent = Intent(context, NotificationReceiver::class.java).apply { action = ACTION_ADD_200 }
-         val add200Pending = PendingIntent.getBroadcast(context, 200, add200Intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-         
-         val add300Intent = Intent(context, NotificationReceiver::class.java).apply { action = ACTION_ADD_300 }
-         val add300Pending = PendingIntent.getBroadcast(context, 300, add300Intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-         
-         val add500Intent = Intent(context, NotificationReceiver::class.java).apply { action = ACTION_ADD_500 }
-         val add500Pending = PendingIntent.getBroadcast(context, 500, add500Intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
- 
-         val builder = NotificationCompat.Builder(context, PERMANENT_CHANNEL_ID)
-             .setSmallIcon(R.drawable.ic_droplet)
-             .setContentTitle("Hidrate-se: $displayPhrase")
-             .setContentText(motivationText)
-             .setPriority(NotificationCompat.PRIORITY_LOW) // Silencioso
-             .setOngoing(true) // Assinala como trabalho contínuo
-             .setContentIntent(pendingIntent)
-             
-         if (percentage < 100) {
-             builder.addAction(0, "+200ml", add200Pending)
-                    .addAction(0, "+300ml", add300Pending)
-                    .addAction(0, "+500ml", add500Pending)
-         }
- 
-         try {
-             val notification = builder.build()
-             // Forçar inamovibilidade no Android
-             notification.flags = notification.flags or NotificationCompat.FLAG_ONGOING_EVENT or NotificationCompat.FLAG_NO_CLEAR
-             
-             with(NotificationManagerCompat.from(context)) {
-                 notify(PERMANENT_NOTIFICATION_ID, notification)
-             }
-         } catch (e: SecurityException) {
-             e.printStackTrace()
-         }
+
+    private fun postGoalReachedNotification(totalWater: Int, goal: Int, streak: Int) {
+        val phrase = MotivationManager.getPhrase(100)
+        val content = NotificationUiFormatter.formatGoalReachedContent(
+            currentMl = totalWater,
+            goalMl = goal,
+            streakDays = streak,
+            motivationPhrase = phrase
+        )
+
+        val statsIntent = Intent(context, StatisticsActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val statsPendingIntent = PendingIntent.getActivity(
+            context,
+            220,
+            statsIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_trophy_new)
+            .setColor(COLOR_GOAL_MET)
+            .setLargeIcon(renderVectorToBitmap(R.drawable.ic_trophy_colored))
+            .setSubText(content.subText)
+            .setContentTitle(content.title)
+            .setContentText(content.shortText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(content.expandedText))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setGroup(GROUP_KEY_HYDRATION)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+            .setContentIntent(createOpenMainPendingIntent())
+            .setAutoCancel(true)
+            .addAction(0, "Ver Estatísticas", statsPendingIntent)
+
+        try {
+            with(NotificationManagerCompat.from(context)) {
+                notify(NOTIFICATION_ID + 1, builder.build()) // Different ID
+            }
+            postGroupSummaryNotification(COLOR_GOAL_MET)
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+        }
     }
-    
+
+    suspend fun showPermanentNotification() {
+        val database = com.mathamorim.hidratese.data.AppDatabase.getDatabase(context)
+        val user = database.userDao().getUser()
+        if (user == null || !user.isPermanentNotificationEnabled) return
+
+        val today = DateUtils.getCurrentDate()
+        val history = database.waterRecordDao().getRecordsByDate(today)
+        val totalWater = history.sumOf { it.amount }
+        val goal = user.dailyGoal
+        val dailyTotals = database.waterRecordDao().getDailyTotals()
+        val streak = StreakManager.calculateStreakFromDailyTotals(dailyTotals, goal)
+
+        val prefs = context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
+        val nextAlarm = prefs.getString("next_alarm_time_str", "---") ?: "---"
+        val percentage = if (goal > 0) (totalWater * 100 / goal) else 0
+        val motivationPhrase = MotivationManager.getPhrase(percentage)
+
+        val content = NotificationUiFormatter.formatPermanentContent(
+            currentMl = totalWater,
+            goalMl = goal,
+            streakDays = streak,
+            nextAlarmTime = nextAlarm,
+            motivationPhrase = motivationPhrase
+        )
+
+        val accent = ThemeManager.getAccentPalette(context)
+        val activeColor = if (content.isGoalMet) COLOR_GOAL_MET else accent.primaryColor
+        val progressTint = ColorStateList.valueOf(activeColor)
+
+        val collapsedViews = RemoteViews(context.packageName, R.layout.notification_permanent_collapsed).apply {
+            setTextViewText(R.id.notif_tv_progress, content.progressText)
+            setTextViewText(R.id.notif_tv_streak, content.streakText)
+            setTextViewText(R.id.notif_tv_percentage, content.percentageText)
+            setTextColor(R.id.notif_tv_percentage, activeColor)
+            setProgressBar(R.id.notif_progress_bar, 100, content.progressBarValue, false)
+            setColorStateList(R.id.notif_progress_bar, "setProgressTintList", progressTint)
+        }
+
+        val expandedViews = RemoteViews(context.packageName, R.layout.notification_permanent_expanded).apply {
+            setTextViewText(R.id.notif_tv_progress, content.progressText)
+            setTextViewText(R.id.notif_tv_percentage, content.percentageText)
+            setTextColor(R.id.notif_tv_percentage, activeColor)
+            setTextViewText(R.id.notif_tv_streak, content.streakText)
+            setTextViewText(R.id.notif_tv_next_alarm, content.nextAlarmText)
+            setViewVisibility(R.id.notif_badge_goal_met, if (content.isGoalMet) View.VISIBLE else View.GONE)
+            setProgressBar(R.id.notif_progress_bar, 100, content.progressBarValue, false)
+            setColorStateList(R.id.notif_progress_bar, "setProgressTintList", progressTint)
+            setTextViewText(R.id.notif_tv_status, content.statusLine)
+        }
+
+        val builder = NotificationCompat.Builder(context, PERMANENT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_droplet)
+            .setColor(activeColor)
+            .setContentTitle(content.fallbackTitle)
+            .setContentText(content.statusLine)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(collapsedViews)
+            .setCustomBigContentView(expandedViews)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_LOW) // Silencioso
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setOngoing(true) // Assinala como trabalho contínuo
+            .setContentIntent(createOpenMainPendingIntent())
+
+        // Always keep configured quick-add buttons available (even after 100%)
+        addConfiguredQuickActions(builder)
+
+        try {
+            val notification = builder.build()
+            // Forçar inamovibilidade no Android
+            notification.flags = notification.flags or NotificationCompat.FLAG_ONGOING_EVENT or NotificationCompat.FLAG_NO_CLEAR
+
+            with(NotificationManagerCompat.from(context)) {
+                notify(PERMANENT_NOTIFICATION_ID, notification)
+            }
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+        }
+    }
+
     fun hidePermanentNotification() {
-         try {
-             with(NotificationManagerCompat.from(context)) {
-                 cancel(PERMANENT_NOTIFICATION_ID)
-             }
-         } catch (e: SecurityException) {
-             e.printStackTrace()
-         }
+        try {
+            with(NotificationManagerCompat.from(context)) {
+                cancel(PERMANENT_NOTIFICATION_ID)
+            }
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun postGroupSummaryNotification(accentColor: Int) {
+        val summaryBuilder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_droplet)
+            .setColor(accentColor)
+            .setContentTitle(context.getString(R.string.app_name))
+            .setGroup(GROUP_KEY_HYDRATION)
+            .setGroupSummary(true)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+            .setAutoCancel(true)
+            .setContentIntent(createOpenMainPendingIntent())
+
+        try {
+            with(NotificationManagerCompat.from(context)) {
+                notify(GROUP_SUMMARY_NOTIFICATION_ID, summaryBuilder.build())
+            }
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun createOpenMainPendingIntent(): PendingIntent {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        return PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun addConfiguredQuickActions(builder: NotificationCompat.Builder) {
+        val config = WidgetPrefs.getConfig(context)
+        builder.addAction(
+            0,
+            "+${config.slot1Ml}ml",
+            createBroadcastActionPendingIntent(ACTION_ADD_SLOT_1, 211)
+        )
+        builder.addAction(
+            0,
+            "+${config.slot2Ml}ml",
+            createBroadcastActionPendingIntent(ACTION_ADD_SLOT_2, 212)
+        )
+        if (config.buttonCount >= 3) {
+            builder.addAction(
+                0,
+                "+${config.slot3Ml}ml",
+                createBroadcastActionPendingIntent(ACTION_ADD_SLOT_3, 213)
+            )
+        }
+    }
+
+    private fun createBroadcastActionPendingIntent(action: String, requestCode: Int): PendingIntent {
+        val intent = Intent(context, NotificationReceiver::class.java).apply {
+            this.action = action
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun renderVectorToBitmap(@DrawableRes drawableRes: Int, sizeDp: Int = 48): Bitmap? {
+        val drawable = ContextCompat.getDrawable(context, drawableRes) ?: return null
+        val density = context.resources.displayMetrics.density
+        val sizePx = (sizeDp * density).toInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        drawable.setBounds(0, 0, canvas.width, canvas.height)
+        drawable.draw(canvas)
+        return bitmap
     }
 }

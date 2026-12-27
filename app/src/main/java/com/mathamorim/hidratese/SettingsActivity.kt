@@ -152,6 +152,7 @@ class SettingsActivity : AppCompatActivity() {
             if (mode != ThemeManager.getThemeMode(this)) {
                 ThemeManager.setThemeMode(this, mode)
                 WaterWidgetProvider.requestWidgetUpdate(this)
+                lifecycleScope.launch(Dispatchers.IO) { notificationHelper.showPermanentNotification() }
             }
         }
 
@@ -164,6 +165,7 @@ class SettingsActivity : AppCompatActivity() {
             if (palette != ThemeManager.getAccentPalette(this)) {
                 ThemeManager.setAccentPalette(this, palette)
                 WaterWidgetProvider.requestWidgetUpdate(this)
+                lifecycleScope.launch(Dispatchers.IO) { notificationHelper.showPermanentNotification() }
                 recreate()
             }
         }
