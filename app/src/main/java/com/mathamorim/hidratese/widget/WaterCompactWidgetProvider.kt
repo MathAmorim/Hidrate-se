@@ -91,7 +91,16 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
             }
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
 
-            views.setTextViewText(R.id.widget_tv_streak, "🔥 ${WidgetUiFormatter.formatCompactStreak(streak)}")
+            val dormantTextColor = androidx.core.content.ContextCompat.getColor(context, R.color.text_secondary)
+            val streakFlameBitmap = com.mathamorim.hidratese.util.StreakFlameBitmapRenderer.renderFlameBitmap(
+                context,
+                streak,
+                sizeDp = if (isWide) 14 else 16
+            )
+            val streakTextColor = com.mathamorim.hidratese.util.StreakFlameBitmapRenderer.resolveBadgeTextColor(streak, dormantTextColor)
+            views.setImageViewBitmap(R.id.widget_iv_streak_flame, streakFlameBitmap)
+            views.setTextViewText(R.id.widget_tv_streak, WidgetUiFormatter.formatCompactStreak(streak))
+            views.setTextColor(R.id.widget_tv_streak, streakTextColor)
             views.setTextViewText(R.id.widget_tv_percentage, summary.percentageText)
             views.setTextColor(R.id.widget_tv_percentage, activeColor)
             views.setTextViewText(R.id.widget_tv_progress, "${summary.currentMl}ml")

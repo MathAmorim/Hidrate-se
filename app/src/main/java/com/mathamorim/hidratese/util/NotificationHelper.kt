@@ -437,10 +437,16 @@ class NotificationHelper(private val context: Context) {
         val accent = ThemeManager.getAccentPalette(context)
         val activeColor = if (content.isGoalMet) COLOR_GOAL_MET else accent.primaryColor
         val progressTint = ColorStateList.valueOf(activeColor)
+        val dormantTextColor = ContextCompat.getColor(context, R.color.text_secondary)
+        val streakLabel = "${streak.coerceAtLeast(0)}d"
+        val streakFlameBitmap = StreakFlameBitmapRenderer.renderFlameBitmap(context, streak, sizeDp = 15)
+        val streakTextColor = StreakFlameBitmapRenderer.resolveBadgeTextColor(streak, dormantTextColor)
 
         val collapsedViews = RemoteViews(context.packageName, R.layout.notification_permanent_collapsed).apply {
             setTextViewText(R.id.notif_tv_progress, content.progressText)
-            setTextViewText(R.id.notif_tv_streak, content.streakText)
+            setImageViewBitmap(R.id.notif_iv_streak_flame, streakFlameBitmap)
+            setTextViewText(R.id.notif_tv_streak, streakLabel)
+            setTextColor(R.id.notif_tv_streak, streakTextColor)
             setTextViewText(R.id.notif_tv_percentage, content.percentageText)
             setTextColor(R.id.notif_tv_percentage, activeColor)
             setProgressBar(R.id.notif_progress_bar, 100, content.progressBarValue, false)
@@ -451,7 +457,9 @@ class NotificationHelper(private val context: Context) {
             setTextViewText(R.id.notif_tv_progress, content.progressText)
             setTextViewText(R.id.notif_tv_percentage, content.percentageText)
             setTextColor(R.id.notif_tv_percentage, activeColor)
-            setTextViewText(R.id.notif_tv_streak, content.streakText)
+            setImageViewBitmap(R.id.notif_iv_streak_flame, streakFlameBitmap)
+            setTextViewText(R.id.notif_tv_streak, streakLabel)
+            setTextColor(R.id.notif_tv_streak, streakTextColor)
             setTextViewText(R.id.notif_tv_next_alarm, content.nextAlarmText)
             setViewVisibility(R.id.notif_badge_goal_met, if (content.isGoalMet) View.VISIBLE else View.GONE)
             setProgressBar(R.id.notif_progress_bar, 100, content.progressBarValue, false)

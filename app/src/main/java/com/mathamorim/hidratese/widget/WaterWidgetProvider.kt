@@ -224,7 +224,12 @@ class WaterWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_tv_progress, summary.progressText)
             views.setTextViewText(R.id.widget_tv_percentage, summary.percentageText)
             views.setTextColor(R.id.widget_tv_percentage, activeColor)
-            views.setTextViewText(R.id.widget_tv_streak, "🔥 ${WidgetUiFormatter.formatCompactStreak(streak)}")
+            val dormantTextColor = androidx.core.content.ContextCompat.getColor(context, R.color.text_secondary)
+            val streakFlameBitmap = com.mathamorim.hidratese.util.StreakFlameBitmapRenderer.renderFlameBitmap(context, streak, sizeDp = 16)
+            val streakTextColor = com.mathamorim.hidratese.util.StreakFlameBitmapRenderer.resolveBadgeTextColor(streak, dormantTextColor)
+            views.setImageViewBitmap(R.id.widget_iv_streak_flame, streakFlameBitmap)
+            views.setTextViewText(R.id.widget_tv_streak, WidgetUiFormatter.formatCompactStreak(streak))
+            views.setTextColor(R.id.widget_tv_streak, streakTextColor)
             if (layoutMode != WidgetUiFormatter.LayoutMode.COMPACT_4X1) {
                 views.setViewVisibility(R.id.widget_badge_goal_met, if (summary.isGoalMet) View.VISIBLE else View.GONE)
             }
