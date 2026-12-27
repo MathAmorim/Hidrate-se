@@ -1,5 +1,7 @@
 package com.mathamorim.hidratese.data
 
+import android.content.Context
+import androidx.annotation.StringRes
 import com.mathamorim.hidratese.R
 import com.mathamorim.hidratese.data.dao.UserDao
 import com.mathamorim.hidratese.data.dao.WaterRecordDao
@@ -16,8 +18,20 @@ import java.time.temporal.ChronoUnit
 
 class AchievementRepository(
     private val waterRecordDao: WaterRecordDao,
-    private val userDao: UserDao
+    private val userDao: UserDao,
+    private val context: Context? = null
 ) {
+
+    private fun str(@StringRes resId: Int, fallback: String): String =
+        context?.getString(resId) ?: fallback
+
+    private fun str(@StringRes resId: Int, fallback: String, vararg args: Any): String =
+        context?.getString(resId, *args) ?: String.format(fallback, *args)
+
+    private fun levelTitle(@StringRes baseResId: Int, fallbackBase: String, level: Int): String {
+        val base = str(baseResId, fallbackBase)
+        return str(R.string.ach_level_format, "%1\$s Level %2\$d", base, level)
+    }
 
     suspend fun getAchievements(): List<Achievement> = withContext(Dispatchers.IO) {
         val records = waterRecordDao.getAllRecords()
@@ -27,15 +41,20 @@ class AchievementRepository(
         val zoneId = ZoneId.systemDefault()
 
         val achievements = mutableListOf<Achievement>()
+        val unitTimes = str(R.string.ach_unit_times, "times")
+        val unitDays = str(R.string.ach_unit_days, "days")
+        val unitLiters = str(R.string.ach_unit_liters, "L")
+        val unitGoals = str(R.string.ach_unit_goals, "goals")
+        val unitRecords = str(R.string.ach_unit_records, "entries")
 
         // --- Unique Achievements ---
 
-        // 1. O Primeiro Gole
+        // 1. First Sip
         achievements.add(
             Achievement(
                 id = "first_sip",
-                title = "O Primeiro Gole",
-                description = "Registrou o primeiro consumo de água no aplicativo.",
+                title = str(R.string.ach_first_sip_title, "The First Sip"),
+                description = str(R.string.ach_first_sip_desc, "Logged your very first water intake in the app."),
                 iconResId = R.drawable.ic_first_sip_colored,
                 accentColor = COLOR_FIRST_SIP,
                 preserveIconColors = true,
@@ -45,13 +64,13 @@ class AchievementRepository(
             )
         )
 
-        // 2. Semana Perfeita (Seg-Dom)
+        // 2. Perfect Week (Mon-Sun)
         val hasPerfectWeek = dailyGoal > 0 && hasPerfectWeek(records, dailyGoal, zoneId)
         achievements.add(
             Achievement(
                 id = "perfect_week",
-                title = "Semana Perfeita",
-                description = "Bateu 100% da meta em todos os 7 dias de uma semana (Seg–Dom).",
+                title = str(R.string.ach_perfect_week_title, "Perfect Week"),
+                description = str(R.string.ach_perfect_week_desc, "Reached 100% of your goal on all 7 days of a week (Mon–Sun)."),
                 iconResId = R.drawable.ic_crown_colored,
                 accentColor = COLOR_PERFECT_WEEK,
                 preserveIconColors = true,
@@ -61,13 +80,13 @@ class AchievementRepository(
             )
         )
 
-        // 3. Fim de Semana Hidratado (Sábado + Domingo)
+        // 3. Hydrated Weekend (Saturday + Sunday)
         val hasWeekend = dailyGoal > 0 && hasHydratedWeekend(records, dailyGoal, zoneId)
         achievements.add(
             Achievement(
                 id = "weekend_warrior",
-                title = "Fim de Semana Hidratado",
-                description = "Bateu 100% da meta no sábado e no domingo consecutivos.",
+                title = str(R.string.ach_weekend_title, "Hydrated Weekend"),
+                description = str(R.string.ach_weekend_desc, "Reached 100% of your goal on consecutive Saturday and Sunday."),
                 iconResId = R.drawable.ic_weekend_sun,
                 accentColor = COLOR_WEEKEND,
                 preserveIconColors = true,
@@ -77,13 +96,13 @@ class AchievementRepository(
             )
         )
 
-        // 4. Ritmo Constante (6 horas distintas no mesmo dia)
+        // 4. Steady Pace (6 distinct hours in the same day)
         val hasSteadyPace = hasSteadyPaceDay(records, minDistinctHours = 6, zoneId = zoneId)
         achievements.add(
             Achievement(
                 id = "steady_pace",
-                title = "Ritmo Constante",
-                description = "Registrou consumo em pelo menos 6 horas diferentes no mesmo dia.",
+                title = str(R.string.ach_steady_pace_title, "Steady Pace"),
+                description = str(R.string.ach_steady_pace_desc, "Logged water intake in at least 6 different hours on the same day."),
                 iconResId = R.drawable.ic_clock_rhythm,
                 accentColor = COLOR_STEADY_PACE,
                 preserveIconColors = true,
@@ -93,13 +112,13 @@ class AchievementRepository(
             )
         )
 
-        // 5. Meio-Dia no Alvo (>= 50% antes das 12:00)
+        // 5. Noon Target (>= 50% before 12:00)
         val hasHalfwayNoon = dailyGoal > 0 && hasHalfwayByNoon(records, dailyGoal, zoneId)
         achievements.add(
             Achievement(
                 id = "halfway_noon",
-                title = "Meio-Dia no Alvo",
-                description = "Atingiu pelo menos 50% da meta diária antes das 12:00.",
+                title = str(R.string.ach_halfway_noon_title, "Noon Target"),
+                description = str(R.string.ach_halfway_noon_desc, "Reached at least 50% of your daily goal before 12:00 PM."),
                 iconResId = R.drawable.ic_noon_sun,
                 accentColor = COLOR_HALFWAY_NOON,
                 preserveIconColors = true,
@@ -109,13 +128,13 @@ class AchievementRepository(
             )
         )
 
-        // 6. Volta por Cima (retomou a meta após 2+ dias sem bater)
+        // 6. Strong Comeback (resumed goal after 2+ missed days)
         val hasComeback = dailyGoal > 0 && hasComebackAfterGap(records, dailyGoal, minGapDays = 2, zoneId = zoneId)
         achievements.add(
             Achievement(
                 id = "comeback_phoenix",
-                title = "Volta por Cima",
-                description = "Voltou a bater a meta após ficar 2 ou mais dias sem atingir o objetivo.",
+                title = str(R.string.ach_comeback_title, "Strong Comeback"),
+                description = str(R.string.ach_comeback_desc, "Reached your goal again after missing it for 2 or more days."),
                 iconResId = R.drawable.ic_bolt_comeback,
                 accentColor = COLOR_COMEBACK,
                 preserveIconColors = true,
@@ -125,13 +144,13 @@ class AchievementRepository(
             )
         )
 
-        // 7. Trifecta Completa (App + Notificação + Widget no mesmo dia)
+        // 7. Complete Trifecta (App + Notification + Widget in the same day)
         val hasTrifecta = hasAllSourcesInSingleDay(records, zoneId)
         achievements.add(
             Achievement(
                 id = "all_sources_day",
-                title = "Trifecta Completa",
-                description = "Registrou água pelo App, Notificação e Widget no mesmo dia.",
+                title = str(R.string.ach_trifecta_title, "Complete Trifecta"),
+                description = str(R.string.ach_trifecta_desc, "Logged water via App, Notification, and Widget on the same day."),
                 iconResId = R.drawable.ic_gem_trifecta,
                 accentColor = COLOR_TRIFECTA,
                 preserveIconColors = true,
@@ -141,188 +160,208 @@ class AchievementRepository(
             )
         )
 
-        // --- Progressive Series (Evolved Existing + New) ---
+        // --- Progressive Series ---
 
-        // Hidratação Expressa (Notificação: 1 / 15 / 50 / 150 vezes)
+        // Express Hydration (Notification: 1 / 15 / 50 / 150 times)
         val notificationCount = records.count { it.source == HydrationRepository.SOURCE_NOTIFICATION }
         listOf(1, 15, 50, 150).forEachIndexed { index, target ->
-            val label = if (target == 1) "vez" else "vezes"
+            val desc = if (target == 1) {
+                str(R.string.ach_express_desc_one, "Added water via Notification %1\$d time.", target)
+            } else {
+                str(R.string.ach_express_desc_other, "Added water via Notification %1\$d times.", target)
+            }
             achievements.add(
                 Achievement(
                     id = if (target == 1) "express_hydration" else "express_hydration_$target",
-                    title = "Hidratação Expressa Nível ${index + 1}",
-                    description = "Adicionou água pela Notificação $target $label.",
+                    title = levelTitle(R.string.ach_express_base_title, "Express Hydration", index + 1),
+                    description = desc,
                     iconResId = R.drawable.ic_bell_express_colored,
                     accentColor = COLOR_NOTIFICATION,
                     preserveIconColors = true,
                     isUnlocked = notificationCount >= target,
                     progress = minOf(notificationCount, target),
                     maxProgress = target,
-                    progressUnit = "vezes",
+                    progressUnit = unitTimes,
                     seriesKey = SERIES_NOTIFICATION
                 )
             )
         }
 
-        // Sempre à Mão (Widget: 1 / 15 / 50 / 150 vezes)
+        // Always Handy (Widget: 1 / 15 / 50 / 150 times)
         val widgetCount = records.count { it.source == HydrationRepository.SOURCE_WIDGET }
         listOf(1, 15, 50, 150).forEachIndexed { index, target ->
-            val label = if (target == 1) "vez" else "vezes"
+            val desc = if (target == 1) {
+                str(R.string.ach_handy_desc_one, "Added water via Widget %1\$d time.", target)
+            } else {
+                str(R.string.ach_handy_desc_other, "Added water via Widget %1\$d times.", target)
+            }
             achievements.add(
                 Achievement(
                     id = if (target == 1) "always_handy" else "always_handy_$target",
-                    title = "Sempre à Mão Nível ${index + 1}",
-                    description = "Adicionou água pelo Widget $target $label.",
+                    title = levelTitle(R.string.ach_handy_base_title, "Always Handy", index + 1),
+                    description = desc,
                     iconResId = R.drawable.ic_widget_star_colored,
                     accentColor = COLOR_WIDGET,
                     preserveIconColors = true,
                     isUnlocked = widgetCount >= target,
                     progress = minOf(widgetCount, target),
                     maxProgress = target,
-                    progressUnit = "vezes",
+                    progressUnit = unitTimes,
                     seriesKey = SERIES_WIDGET
                 )
             )
         }
 
-        // Madrugador (Dias distintos com consumo entre 05:00 e 08:59: 1 / 7 / 30 / 100 dias)
+        // Early Bird (Distinct days 05:00-08:59: 1 / 7 / 30 / 100 days)
         val earlyBirdDays = countEarlyBirdDays(records, zoneId)
         listOf(1, 7, 30, 100).forEachIndexed { index, target ->
-            val label = if (target == 1) "dia" else "dias"
+            val desc = if (target == 1) {
+                str(R.string.ach_early_bird_desc_one, "Drank water in the morning (05:00–09:00) on %1\$d day.", target)
+            } else {
+                str(R.string.ach_early_bird_desc_other, "Drank water in the morning (05:00–09:00) on %1\$d days.", target)
+            }
             achievements.add(
                 Achievement(
                     id = if (target == 1) "early_bird" else "early_bird_$target",
-                    title = "Madrugador Nível ${index + 1}",
-                    description = "Bebeu água pela manhã (05:00–09:00) em $target $label.",
+                    title = levelTitle(R.string.ach_early_bird_base_title, "Early Bird", index + 1),
+                    description = desc,
                     iconResId = R.drawable.ic_day_forecast,
                     accentColor = COLOR_EARLY_BIRD,
                     preserveIconColors = true,
                     isUnlocked = earlyBirdDays >= target,
                     progress = minOf(earlyBirdDays, target),
                     maxProgress = target,
-                    progressUnit = "dias",
+                    progressUnit = unitDays,
                     seriesKey = SERIES_EARLY_BIRD
                 )
             )
         }
 
-        // Até a Última Gota (Dias distintos na última hora ativa: 1 / 7 / 30 dias)
+        // To the Last Drop (Distinct days in last active hour: 1 / 7 / 30 days)
         val lastDropDays = if (user != null) countLastActiveHourDays(records, sleepTime, zoneId) else 0
         listOf(1, 7, 30).forEachIndexed { index, target ->
-            val label = if (target == 1) "dia" else "dias"
+            val desc = if (target == 1) {
+                str(R.string.ach_last_drop_desc_one, "Logged water in the last hour before bed on %1\$d day.", target)
+            } else {
+                str(R.string.ach_last_drop_desc_other, "Logged water in the last hour before bed on %1\$d days.", target)
+            }
             achievements.add(
                 Achievement(
                     id = if (target == 1) "last_drop" else "last_drop_$target",
-                    title = "Até a Última Gota Nível ${index + 1}",
-                    description = "Registrou consumo na última hora antes de dormir em $target $label.",
+                    title = levelTitle(R.string.ach_last_drop_base_title, "To the Last Drop", index + 1),
+                    description = desc,
                     iconResId = R.drawable.ic_night_moon,
                     accentColor = COLOR_LAST_DROP,
                     preserveIconColors = true,
                     isUnlocked = lastDropDays >= target,
                     progress = minOf(lastDropDays, target),
                     maxProgress = target,
-                    progressUnit = "dias",
+                    progressUnit = unitDays,
                     seriesKey = SERIES_LAST_DROP
                 )
             )
         }
 
-        // Super-Hidratado (Dias >= 200% da meta: 1 / 5 / 15 dias)
+        // Super Hydrated (Days >= 200% of goal: 1 / 5 / 15 days)
         val superHydratedDays = if (dailyGoal > 0) countDaysAtLeastPercent(records, dailyGoal, 200, zoneId) else 0
         listOf(1, 5, 15).forEachIndexed { index, target ->
-            val label = if (target == 1) "dia" else "dias"
+            val desc = if (target == 1) {
+                str(R.string.ach_super_hydrated_desc_one, "Reached 200%% of your daily goal on %1\$d day.", target)
+            } else {
+                str(R.string.ach_super_hydrated_desc_other, "Reached 200%% of your daily goal on %1\$d days.", target)
+            }
             achievements.add(
                 Achievement(
                     id = if (target == 1) "super_hydrated" else "super_hydrated_$target",
-                    title = "Super-Hidratado Nível ${index + 1}",
-                    description = "Atingiu 200% da meta diária em $target $label.",
+                    title = levelTitle(R.string.ach_super_hydrated_base_title, "Super Hydrated", index + 1),
+                    description = desc,
                     iconResId = R.drawable.ic_super_hydrated_colored,
                     accentColor = COLOR_SUPER_HYDRATED,
                     preserveIconColors = true,
                     isUnlocked = superHydratedDays >= target,
                     progress = minOf(superHydratedDays, target),
                     maxProgress = target,
-                    progressUnit = "dias",
+                    progressUnit = unitDays,
                     seriesKey = SERIES_SUPER_HYDRATED
                 )
             )
         }
 
-        // Chama da Consistência (Streak: 3 / 7 / 14 / 30 / 100 dias seguidos)
+        // Flame of Consistency (Streak: 3 / 7 / 14 / 30 / 100 consecutive days)
         val maxStreak = if (dailyGoal > 0) calculateMaxStreak(records, dailyGoal, zoneId) else 0
         listOf(3, 7, 14, 30, 100).forEachIndexed { index, target ->
             achievements.add(
                 Achievement(
                     id = "streak_$target",
-                    title = "Chama da Consistência Nível ${index + 1}",
-                    description = "$target dias seguidos batendo a meta.",
+                    title = levelTitle(R.string.ach_streak_base_title, "Flame of Consistency", index + 1),
+                    description = str(R.string.ach_streak_desc, "%1\$d consecutive days reaching your goal.", target),
                     iconResId = R.drawable.ic_streak_fire_colored,
                     accentColor = if (target >= 100) COLOR_LEGENDARY_STREAK else COLOR_STREAK,
                     preserveIconColors = true,
                     isUnlocked = maxStreak >= target,
                     progress = minOf(maxStreak, target),
                     maxProgress = target,
-                    progressUnit = "dias",
+                    progressUnit = unitDays,
                     seriesKey = SERIES_STREAK
                 )
             )
         }
 
-        // Oceano Interior (Volume total: 10 / 50 / 100 / 250 L)
+        // Inner Ocean (Total volume: 10 / 50 / 100 / 250 L)
         val totalVolume = records.sumOf { it.amount.toLong() } / 1000
         listOf(10, 50, 100, 250).forEachIndexed { index, target ->
             achievements.add(
                 Achievement(
                     id = "volume_$target",
-                    title = "Oceano Interior Nível ${index + 1}",
-                    description = "Bebeu $target Litros no total.",
+                    title = levelTitle(R.string.ach_volume_base_title, "Inner Ocean", index + 1),
+                    description = str(R.string.ach_volume_desc, "Drank %1\$d Liters in total.", target),
                     iconResId = R.drawable.ic_ocean_glass_colored,
                     accentColor = COLOR_VOLUME,
                     preserveIconColors = true,
                     isUnlocked = totalVolume >= target,
                     progress = minOf(totalVolume.toInt(), target),
                     maxProgress = target,
-                    progressUnit = "L",
+                    progressUnit = unitLiters,
                     seriesKey = SERIES_VOLUME
                 )
             )
         }
 
-        // Na Mosca (Metas batidas: 10 / 50 / 365 vezes)
+        // Bullseye (Goals met: 10 / 50 / 365 times)
         val goalsMetCount = if (dailyGoal > 0) countDaysAtLeastPercent(records, dailyGoal, 100, zoneId) else 0
         listOf(10, 50, 365).forEachIndexed { index, target ->
             achievements.add(
                 Achievement(
                     id = "goals_met_$target",
-                    title = "Na Mosca Nível ${index + 1}",
-                    description = "Bateu a meta $target vezes.",
+                    title = levelTitle(R.string.ach_goals_met_base_title, "Bullseye", index + 1),
+                    description = str(R.string.ach_goals_met_desc, "Reached your daily goal %1\$d times.", target),
                     iconResId = R.drawable.ic_target,
                     accentColor = COLOR_GOALS_MET,
                     preserveIconColors = true,
                     isUnlocked = goalsMetCount >= target,
                     progress = minOf(goalsMetCount, target),
                     maxProgress = target,
-                    progressUnit = "metas",
+                    progressUnit = unitGoals,
                     seriesKey = SERIES_GOALS_MET
                 )
             )
         }
 
-        // Colecionador de Goles (Total de registros: 50 / 250 / 1000)
+        // Sip Collector (Total entries: 50 / 250 / 1000)
         val totalRecords = records.size
         listOf(50, 250, 1000).forEachIndexed { index, target ->
             achievements.add(
                 Achievement(
                     id = "records_count_$target",
-                    title = "Colecionador de Goles Nível ${index + 1}",
-                    description = "Registrou $target consumos de água no aplicativo.",
+                    title = levelTitle(R.string.ach_records_base_title, "Sip Collector", index + 1),
+                    description = str(R.string.ach_records_desc, "Logged %1\$d water entries in the app.", target),
                     iconResId = R.drawable.ic_bottle_colored,
                     accentColor = COLOR_RECORDS_COUNT,
                     preserveIconColors = true,
                     isUnlocked = totalRecords >= target,
                     progress = minOf(totalRecords, target),
                     maxProgress = target,
-                    progressUnit = "registros",
+                    progressUnit = unitRecords,
                     seriesKey = SERIES_RECORDS_COUNT
                 )
             )

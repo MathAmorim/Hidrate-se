@@ -28,7 +28,7 @@ class LegalDocumentActivity : AppCompatActivity() {
         )
 
         val docType = LegalDocuments.parseType(intent.getStringExtra(EXTRA_DOC_TYPE))
-        val document = LegalDocuments.getDocument(docType)
+        val document = LegalDocuments.getDocument(this, docType)
 
         binding.toolbar.title = document.title
         setSupportActionBar(binding.toolbar)

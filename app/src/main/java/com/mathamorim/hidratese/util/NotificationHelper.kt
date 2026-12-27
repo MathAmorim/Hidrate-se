@@ -61,15 +61,15 @@ class NotificationHelper(private val context: Context) {
 
     fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "Lembretes de Água"
-            val descriptionText = "Notificações para beber água"
+            val name = context.getString(R.string.notif_channel_reminder_name)
+            val descriptionText = context.getString(R.string.notif_channel_reminder_desc)
             val importance = NotificationManager.IMPORTANCE_HIGH
             val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
                 description = descriptionText
             }
 
-            val permName = "Painel Fixo de Hidratação"
-            val permDesc = "Atalhos contínuos para água"
+            val permName = context.getString(R.string.notif_channel_permanent_name)
+            val permDesc = context.getString(R.string.notif_channel_permanent_desc)
             val permImportance = NotificationManager.IMPORTANCE_LOW // Silencioso
             val permChannel = NotificationChannel(PERMANENT_CHANNEL_ID, permName, permImportance).apply {
                 description = permDesc
@@ -173,7 +173,7 @@ class NotificationHelper(private val context: Context) {
             is NotificationScheduleDecision.GoalMetForToday -> {
                 scheduleNextDayPlanning(startHour, startMinute, alarmManager = alarmManager)
                 val prefs = context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
-                prefs.edit().putString("next_alarm_time_str", "Amanhã").apply()
+                prefs.edit().putString("next_alarm_time_str", context.getString(R.string.notif_next_tomorrow)).apply()
             }
             is NotificationScheduleDecision.ScheduleAt -> {
                 scheduleAlarmWithId(decision.triggerTimeMillis, alarmManager, 0)
@@ -277,12 +277,13 @@ class NotificationHelper(private val context: Context) {
 
     private fun postReminderNotification(totalWater: Int, goal: Int, streak: Int) {
         val percentage = if (goal > 0) (totalWater * 100 / goal) else 0
-        val motivationPhrase = MotivationManager.getPhrase(percentage)
+        val motivationPhrase = MotivationManager.getPhrase(context, percentage)
         val content = NotificationUiFormatter.formatReminderContent(
             currentMl = totalWater,
             goalMl = goal,
             streakDays = streak,
-            motivationPhrase = motivationPhrase
+            motivationPhrase = motivationPhrase,
+            labels = NotificationUiFormatter.Labels.fromContext(context)
         )
         val accent = ThemeManager.getAccentPalette(context)
 
@@ -361,12 +362,13 @@ class NotificationHelper(private val context: Context) {
     }
 
     private fun postGoalReachedNotification(totalWater: Int, goal: Int, streak: Int) {
-        val phrase = MotivationManager.getPhrase(100)
+        val phrase = MotivationManager.getPhrase(context, 100)
         val content = NotificationUiFormatter.formatGoalReachedContent(
             currentMl = totalWater,
             goalMl = goal,
             streakDays = streak,
-            motivationPhrase = phrase
+            motivationPhrase = phrase,
+            labels = NotificationUiFormatter.Labels.fromContext(context)
         )
 
         val statsIntent = Intent(context, StatisticsActivity::class.java).apply {
@@ -394,7 +396,7 @@ class NotificationHelper(private val context: Context) {
             .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
             .setContentIntent(createOpenMainPendingIntent())
             .setAutoCancel(true)
-            .addAction(0, "Ver Estatísticas", statsPendingIntent)
+            .addAction(0, context.getString(R.string.notif_action_view_stats), statsPendingIntent)
 
         try {
             with(NotificationManagerCompat.from(context)) {
@@ -421,14 +423,15 @@ class NotificationHelper(private val context: Context) {
         val prefs = context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
         val nextAlarm = prefs.getString("next_alarm_time_str", "---") ?: "---"
         val percentage = if (goal > 0) (totalWater * 100 / goal) else 0
-        val motivationPhrase = MotivationManager.getPhrase(percentage)
+        val motivationPhrase = MotivationManager.getPhrase(context, percentage)
 
         val content = NotificationUiFormatter.formatPermanentContent(
             currentMl = totalWater,
             goalMl = goal,
             streakDays = streak,
             nextAlarmTime = nextAlarm,
-            motivationPhrase = motivationPhrase
+            motivationPhrase = motivationPhrase,
+            labels = NotificationUiFormatter.Labels.fromContext(context)
         )
 
         val accent = ThemeManager.getAccentPalette(context)

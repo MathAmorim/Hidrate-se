@@ -51,7 +51,7 @@ class AchievementsActivity : AppCompatActivity() {
         binding.rvAchievements.adapter = adapter
 
         val db = AppDatabase.getDatabase(this)
-        repository = AchievementRepository(db.waterRecordDao(), db.userDao())
+        repository = AchievementRepository(db.waterRecordDao(), db.userDao(), applicationContext)
 
         setupFilters()
         loadAchievements()

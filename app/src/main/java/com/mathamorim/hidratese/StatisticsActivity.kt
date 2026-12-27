@@ -205,7 +205,7 @@ class StatisticsActivity : AppCompatActivity() {
             index++
         }
 
-        val dataSet = BarDataSet(entries, "Consumo Diário").apply {
+        val dataSet = BarDataSet(entries, getString(R.string.consumo_diario)).apply {
             colors = ChartStyleHelper.resolveBarColors(amounts, dailyGoal)
             setDrawValues(false)
             highLightAlpha = 60

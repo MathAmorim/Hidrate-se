@@ -309,7 +309,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvGreeting.text = getString(R.string.greeting_format, state.userName)
         val streakText = resources.getQuantityString(R.plurals.streak_days, state.streak, state.streak)
         binding.tvStreakDays.text = streakText
-        binding.tvMotivation.text = MotivationManager.getPhrase(percentage)
+        binding.tvMotivation.text = MotivationManager.getPhrase(this, percentage)
 
         binding.navView.getHeaderView(0)?.let { header ->
             header.findViewById<TextView>(R.id.tv_nav_user_name)?.text = state.userName

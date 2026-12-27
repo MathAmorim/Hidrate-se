@@ -237,7 +237,7 @@ class WaterWidgetProvider : AppWidgetProvider() {
             )
 
             if (isExpanded) {
-                views.setTextViewText(R.id.widget_tv_incentive, MotivationManager.getPhrase(summary.percentage))
+                views.setTextViewText(R.id.widget_tv_incentive, MotivationManager.getPhrase(context, summary.percentage))
                 val prefs = context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
                 val nextTime = prefs.getString("next_alarm_time_str", "---") ?: "---"
                 views.setTextViewText(R.id.widget_tv_next_alarm, "🔔 $nextTime")
