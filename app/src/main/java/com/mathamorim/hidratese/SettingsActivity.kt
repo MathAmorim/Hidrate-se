@@ -455,8 +455,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun updateGoalDisplay() {
-        val weightStr = binding.etWeight.text.toString()
-        val weight = weightStr.toFloatOrNull() ?: 0f
+        val weight = parseWeightInput(binding.etWeight.text.toString()) ?: 0f
 
         if (weight > 0 && selectedBirthDate != 0L) {
             val age = com.mathamorim.hidratese.util.GoalCalculator.calculateAge(selectedBirthDate)
@@ -478,6 +477,9 @@ class SettingsActivity : AppCompatActivity() {
         com.mathamorim.hidratese.util.GoalCalculator.calculateDailyGoal(weight, age)
 
     companion object {
+        internal fun parseWeightInput(raw: String?): Float? =
+            raw?.trim()?.replace(",", ".")?.toFloatOrNull()
+
         internal fun calculateMultiplier(age: Int): Int =
             com.mathamorim.hidratese.util.GoalCalculator.getMultiplier(age)
 
@@ -486,7 +488,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun saveSettings() {
-        val name = binding.etUserName.text.toString()
+        val name = binding.etUserName.text.toString().trim()
         val weightStr = binding.etWeight.text.toString()
 
         if (name.isBlank() || weightStr.isBlank() || selectedBirthDate == 0L) {
@@ -494,7 +496,7 @@ class SettingsActivity : AppCompatActivity() {
             return
         }
 
-        val weight = weightStr.toFloatOrNull()
+        val weight = parseWeightInput(weightStr)
         if (weight == null || weight <= 0) {
             Toast.makeText(this, getString(R.string.toast_invalid_weight), Toast.LENGTH_SHORT).show()
             return
@@ -521,15 +523,14 @@ class SettingsActivity : AppCompatActivity() {
             db.userDao().insertUser(newUser)
 
             notificationHelper.createNotificationChannel()
+            if (!isFirstTimeOnboarding) {
+                notificationHelper.scheduleDailyNotificationsOptimized()
+            }
 
             if (newUser.isPermanentNotificationEnabled) {
                 notificationHelper.showPermanentNotification()
             } else {
                 notificationHelper.hidePermanentNotification()
-            }
-
-            if (!isFirstTimeOnboarding) {
-                notificationHelper.scheduleDailyNotificationsOptimized()
             }
 
             WaterWidgetProvider.requestWidgetUpdate(this@SettingsActivity)

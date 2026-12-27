@@ -111,12 +111,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun syncExternalSurfaces(rescheduleAlarms: Boolean) {
-        WaterWidgetProvider.requestWidgetUpdate(this)
-        if (!::notificationHelper.isInitialized) return
+        if (!::notificationHelper.isInitialized) {
+            WaterWidgetProvider.requestWidgetUpdate(this)
+            return
+        }
         lifecycleScope.launch(Dispatchers.IO) {
-            notificationHelper.showPermanentNotification()
             if (rescheduleAlarms) {
                 notificationHelper.scheduleDailyNotificationsOptimized()
+            }
+            notificationHelper.showPermanentNotification()
+            WaterWidgetProvider.requestWidgetUpdate(this@MainActivity)
+            if (rescheduleAlarms) {
                 withContext(Dispatchers.Main) {
                     if (::binding.isInitialized) {
                         updateNextNotificationUI()
@@ -150,6 +155,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         if (::binding.isInitialized) {
+            applyQuickAddButtonConfig()
             val dayChanged = viewModel.refreshDayWindowIfNeeded()
             syncExternalSurfaces(rescheduleAlarms = dayChanged)
             updateNextNotificationUI()
@@ -240,24 +246,35 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
-        binding.btnAdd200.setOnClickListener { view ->
-            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            viewModel.addWater(200)
-        }
-        binding.btnAdd300.setOnClickListener { view ->
-            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            viewModel.addWater(300)
-        }
-        binding.btnAdd500.setOnClickListener { view ->
-            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            viewModel.addWater(500)
-        }
+        applyQuickAddButtonConfig()
         binding.btnAddCustom.setOnClickListener { view ->
             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             showCustomAmountDialog()
         }
 
         animateEntry()
+    }
+
+    private fun applyQuickAddButtonConfig() {
+        val config = com.mathamorim.hidratese.widget.WidgetPrefs.getConfig(this)
+        binding.btnAdd200.text = getString(R.string.current_intake_format, config.slot1Ml)
+        binding.btnAdd200.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.addWater(config.slot1Ml)
+        }
+
+        binding.btnAdd300.text = getString(R.string.current_intake_format, config.slot2Ml)
+        binding.btnAdd300.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.addWater(config.slot2Ml)
+        }
+
+        binding.btnAdd500.visibility = if (config.buttonCount >= 3) View.VISIBLE else View.GONE
+        binding.btnAdd500.text = getString(R.string.current_intake_format, config.slot3Ml)
+        binding.btnAdd500.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.addWater(config.slot3Ml)
+        }
     }
 
     private fun showCustomAmountDialog() {

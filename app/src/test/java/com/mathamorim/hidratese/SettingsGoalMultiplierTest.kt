@@ -35,4 +35,13 @@ class SettingsGoalMultiplierTest {
     fun `daily goal calculation for 17 year old at 60kg is 2400ml`() {
         assertEquals(2400, SettingsActivity.calculateDailyGoal(60f, 17))
     }
+
+    @Test
+    fun `parseWeightInput accepts both comma and dot decimals`() {
+        assertEquals(70.5f, SettingsActivity.parseWeightInput("70,5"))
+        assertEquals(70.5f, SettingsActivity.parseWeightInput(" 70.5 "))
+        assertEquals(82f, SettingsActivity.parseWeightInput("82"))
+        assertEquals(null, SettingsActivity.parseWeightInput("abc"))
+        assertEquals(null, SettingsActivity.parseWeightInput(""))
+    }
 }

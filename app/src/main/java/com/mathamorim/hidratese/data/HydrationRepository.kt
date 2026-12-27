@@ -36,8 +36,8 @@ class HydrationRepository(context: Context) {
         )
         db.waterRecordDao().insert(record)
 
-        notificationHelper.showGoalReachedNotification()
         notificationHelper.scheduleDailyNotificationsOptimized()
+        notificationHelper.showGoalReachedNotification()
 
         if (broadcastWidgetUpdate) {
             requestWidgetUpdate()
@@ -58,8 +58,8 @@ class HydrationRepository(context: Context) {
 
     suspend fun deleteWaterRecord(record: WaterRecord, broadcastWidgetUpdate: Boolean = true) {
         db.waterRecordDao().delete(record)
-        notificationHelper.showPermanentNotification()
         notificationHelper.scheduleDailyNotificationsOptimized()
+        notificationHelper.showPermanentNotification()
         if (broadcastWidgetUpdate) {
             requestWidgetUpdate()
         }
@@ -67,8 +67,8 @@ class HydrationRepository(context: Context) {
 
     suspend fun restoreWaterRecord(record: WaterRecord, broadcastWidgetUpdate: Boolean = true) {
         db.waterRecordDao().insertOrReplace(record)
-        notificationHelper.showPermanentNotification()
         notificationHelper.scheduleDailyNotificationsOptimized()
+        notificationHelper.showPermanentNotification()
         if (broadcastWidgetUpdate) {
             requestWidgetUpdate()
         }

@@ -113,16 +113,16 @@ class StatisticsActivity : AppCompatActivity() {
             val dailyTotals = db.waterRecordDao().getDailyTotals()
             val streak = StreakManager.calculateStreakFromDailyTotals(dailyTotals, goal)
 
-            val weeklyData = getDailyTotals(7)
+            val monthlyData = getDailyTotals(30)
+            val weeklyData = monthlyData.entries.toList().takeLast(7).associate { it.key to it.value }.toSortedMap()
             val weeklyAvg = if (weeklyData.isNotEmpty()) weeklyData.values.sum() / 7 else 0
 
-            val monthlyData = getDailyTotals(30)
-
-            val yearlyData = getDailyTotals(365)
-            val bestDayEntry = yearlyData.maxByOrNull { it.value }
+            val bestDayRecord = dailyTotals.maxByOrNull { it.totalAmount }
+            val bestDayDateText = bestDayRecord?.date
+            val bestDayAmount = bestDayRecord?.totalAmount ?: 0
 
             withContext(Dispatchers.Main) {
-                updateUI(todayTotal, totalVolume, streak, weeklyAvg, goal, weeklyData, monthlyData, bestDayEntry)
+                updateUI(todayTotal, totalVolume, streak, weeklyAvg, goal, weeklyData, monthlyData, bestDayDateText, bestDayAmount)
             }
         }
     }
@@ -160,16 +160,17 @@ class StatisticsActivity : AppCompatActivity() {
         dailyGoal: Int,
         weeklyData: Map<Long, Int>,
         monthlyData: Map<Long, Int>,
-        bestDayEntry: Map.Entry<Long, Int>?
+        bestDayDateText: String?,
+        bestDayAmount: Int
     ) {
         binding.tvTodayTotal.text = "${todayTotal}ml"
         binding.tvTotalVolume.text = String.format("%.1fL", totalVolume / 1000f)
         binding.tvCurrentStreak.text = resources.getQuantityString(R.plurals.streak_days, streak, streak)
         binding.tvWeeklyAvg.text = "${weeklyAvg}ml"
 
-        if (bestDayEntry != null && bestDayEntry.value > 0) {
-            binding.tvBestDay.text = DateUtils.formatDate(bestDayEntry.key)
-            binding.tvBestDayAmount.text = "${bestDayEntry.value}ml"
+        if (!bestDayDateText.isNullOrBlank() && bestDayAmount > 0) {
+            binding.tvBestDay.text = bestDayDateText
+            binding.tvBestDayAmount.text = "${bestDayAmount}ml"
         } else {
             binding.tvBestDay.text = "--"
             binding.tvBestDayAmount.text = "0ml"
@@ -228,17 +229,19 @@ class StatisticsActivity : AppCompatActivity() {
     private fun setupMonthlyChart(data: Map<Long, Int>, dailyGoal: Int) {
         val entries = ArrayList<Entry>()
         val labels = ArrayList<String>()
+        val tooltipLabels = ArrayList<String>()
         val amounts = ArrayList<Int>()
 
         var index = 0f
         data.forEach { (timestamp, amount) ->
             entries.add(Entry(index, amount.toFloat()))
             labels.add(DateUtils.getDayOfMonth(timestamp))
+            tooltipLabels.add(DateUtils.formatDate(timestamp))
             amounts.add(amount)
             index++
         }
 
-        val dataSet = LineDataSet(entries, "Consumo Mensal").apply {
+        val dataSet = LineDataSet(entries, getString(R.string.consumo_mensal)).apply {
             color = Color.parseColor("#10b981")
             setDrawValues(false)
             lineWidth = 2.2f
@@ -261,7 +264,7 @@ class StatisticsActivity : AppCompatActivity() {
             this.data = LineData(dataSet)
             xAxis.valueFormatter = IndexAxisValueFormatter(labels)
             xAxis.labelCount = 6
-            marker = ChartMarkerView(this@StatisticsActivity, labels)
+            marker = ChartMarkerView(this@StatisticsActivity, tooltipLabels)
             invalidate()
         }
     }
