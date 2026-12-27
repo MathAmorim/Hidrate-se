@@ -169,6 +169,31 @@ class SettingsActivity : AppCompatActivity() {
                 recreate()
             }
         }
+
+        val currentLanguage = com.mathamorim.hidratese.util.LanguageManager.getCurrentLanguage()
+        when (currentLanguage) {
+            com.mathamorim.hidratese.util.LanguageManager.AppLanguage.PORTUGUESE -> binding.chipLangPt.isChecked = true
+            com.mathamorim.hidratese.util.LanguageManager.AppLanguage.ENGLISH -> binding.chipLangEn.isChecked = true
+            com.mathamorim.hidratese.util.LanguageManager.AppLanguage.SPANISH -> binding.chipLangEs.isChecked = true
+            com.mathamorim.hidratese.util.LanguageManager.AppLanguage.SYSTEM -> binding.chipLangSystem.isChecked = true
+        }
+
+        binding.chipGroupLanguage.setOnCheckedStateChangeListener { _, checkedIds ->
+            val selected = when (checkedIds.firstOrNull()) {
+                R.id.chip_lang_pt -> com.mathamorim.hidratese.util.LanguageManager.AppLanguage.PORTUGUESE
+                R.id.chip_lang_en -> com.mathamorim.hidratese.util.LanguageManager.AppLanguage.ENGLISH
+                R.id.chip_lang_es -> com.mathamorim.hidratese.util.LanguageManager.AppLanguage.SPANISH
+                else -> com.mathamorim.hidratese.util.LanguageManager.AppLanguage.SYSTEM
+            }
+            if (selected != com.mathamorim.hidratese.util.LanguageManager.getCurrentLanguage()) {
+                com.mathamorim.hidratese.util.LanguageManager.applyLanguage(selected)
+                WaterWidgetProvider.requestWidgetUpdate(this)
+                lifecycleScope.launch(Dispatchers.IO) {
+                    notificationHelper.createNotificationChannel()
+                    notificationHelper.showPermanentNotification()
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -214,9 +239,9 @@ class SettingsActivity : AppCompatActivity() {
             if (user == null || !user.onboardingCompleted) {
                 isFirstTimeOnboarding = true
                 withContext(Dispatchers.Main) {
-                    supportActionBar?.title = "Configuração Inicial"
+                    supportActionBar?.title = getString(R.string.onboarding_title)
                     supportActionBar?.setDisplayHomeAsUpEnabled(false)
-                    binding.btnSave.text = "Concluir e Começar"
+                    binding.btnSave.text = getString(R.string.onboarding_btn_finish)
                 }
             }
         }
@@ -281,7 +306,7 @@ class SettingsActivity : AppCompatActivity() {
                     e.printStackTrace()
                 }
             } else {
-                Toast.makeText(this, "Esta versão do Android não bloqueia alarmes exatos por padrão.", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.toast_alarms_not_blocked), Toast.LENGTH_LONG).show()
             }
         }
 

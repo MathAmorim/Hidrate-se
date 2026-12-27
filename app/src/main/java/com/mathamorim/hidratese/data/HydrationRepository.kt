@@ -14,7 +14,7 @@ class HydrationRepository(context: Context) {
     private val appContext = context.applicationContext
     private val db = AppDatabase.getDatabase(appContext)
     private val notificationHelper = NotificationHelper(appContext)
-    private val achievementRepository = AchievementRepository(db.waterRecordDao(), db.userDao())
+    private val achievementRepository = AchievementRepository(db.waterRecordDao(), db.userDao(), appContext)
     private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     suspend fun recordWaterIntake(

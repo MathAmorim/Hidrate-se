@@ -43,9 +43,9 @@ class BackupManager(private val context: Context) {
             val uri = saveFileToDownloads(fileName, encryptedData)
             
             if (uri != null) {
-                Result.success("Backup salvo em Downloads: $fileName")
+                Result.success(context.getString(com.mathamorim.hidratese.R.string.backup_saved_format, fileName))
             } else {
-                Result.failure(Exception("Falha ao salvar arquivo."))
+                Result.failure(Exception(context.getString(com.mathamorim.hidratese.R.string.backup_err_save)))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -55,14 +55,14 @@ class BackupManager(private val context: Context) {
     suspend fun performRestore(uri: Uri): Result<String> = withContext(Dispatchers.IO) {
         try {
             val inputStream = context.contentResolver.openInputStream(uri)
-                ?: return@withContext Result.failure(Exception("Não foi possível abrir o arquivo."))
-            
+                ?: return@withContext Result.failure(Exception(context.getString(com.mathamorim.hidratese.R.string.backup_err_open_file)))
+
             val encryptedBytes = inputStream.use { it.readBytes() }
-            
+
             val jsonData = decrypt(encryptedBytes)
             val backupData = gson.fromJson(jsonData, BackupData::class.java)
-                ?: return@withContext Result.failure(Exception("Arquivo de backup inválido."))
-            
+                ?: return@withContext Result.failure(Exception(context.getString(com.mathamorim.hidratese.R.string.backup_err_invalid_file)))
+
             val db = AppDatabase.getDatabase(context)
             db.withTransaction {
                 db.waterRecordDao().deleteAll()
@@ -76,7 +76,7 @@ class BackupManager(private val context: Context) {
                     db.waterRecordDao().insertAll(backupData.records)
                 }
             }
-            
+
             // Sync notifications & widget with restored user state
             val notificationHelper = com.mathamorim.hidratese.util.NotificationHelper(context)
             notificationHelper.createNotificationChannel()
@@ -87,15 +87,13 @@ class BackupManager(private val context: Context) {
             }
             notificationHelper.scheduleDailyNotificationsOptimized()
 
-            // Update Widget
-            val intent = Intent(context, WaterWidgetProvider::class.java)
-            intent.action = WaterWidgetProvider.ACTION_UPDATE_WIDGET
-            context.sendBroadcast(intent)
+            // Update all widgets
+            WaterWidgetProvider.requestWidgetUpdate(context)
 
-            Result.success("Dados restaurados com sucesso!")
+            Result.success(context.getString(com.mathamorim.hidratese.R.string.backup_restore_success))
         } catch (e: Exception) {
             e.printStackTrace()
-            Result.failure(Exception("Erro ao restaurar: Arquivo inválido ou senha incorreta."))
+            Result.failure(Exception(context.getString(com.mathamorim.hidratese.R.string.backup_err_restore_failed)))
         }
     }
 

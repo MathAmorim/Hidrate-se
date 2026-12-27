@@ -1,0 +1,312 @@
+<resources>
+    <string name="app_name">Hidrate-se</string>
+    <string name="navigation_drawer_open">Abrir menú de navegación</string>
+    <string name="navigation_drawer_close">Cerrar menú de navegación</string>
+    <string name="sobre">Acerca de</string>
+    <string name="hidrate_se">Hidrate-se</string>
+    <string name="versao_1_0_0">Versión 1.0.0</string>
+    <string name="sobre_o_app">Sobre la App</string>
+    <string name="hidrate_se_e_seu_companheiro">Hidrate-se es tu compañero diario para mantener una hidratación saludable. Con recordatorios inteligentes, seguimiento de metas y logros motivadores, cuidar tu salud nunca fue tan fácil.</string>
+    <string name="recursos">Funciones</string>
+    <string name="acompanhamento_de_consumo_diario">Seguimiento de consumo diario</string>
+    <string name="lembretes_inteligentes_personalizados">Recordatorios inteligentes personalizados</string>
+    <string name="sistema_de_conquistas_e_metas">Sistema de logros y metas</string>
+    <string name="estatisticas_e_graficos_detalhados">Estadísticas y gráficos detallados</string>
+    <string name="personalizacao_de_cores_e_temas">Personalización de colores y temas</string>
+    <string name="desenvolvido_com">Hecho con 💧</string>
+    <string name="txt_2026_hidrate_se">© 2026 Hidrate-se</string>
+    <string name="conquistas">Logros</string>
+    <string name="proximo_10_00">Próximo: 10:00</string>
+    <string name="ola_usuario">Hola, Usuario</string>
+    <string name="mantenha_se_hidratado_hoje">¡Mantente hidratado hoy!</string>
+    <string name="hora_de_se_hidratar">¡Hora de hidratarte! 💧</string>
+    <string name="de_2000ml">de 2000ml</string>
+    <string name="sequencia_atual">Racha Actual</string>
+    <string name="txt_0_dias">0 días</string>
+    <string name="adicionar_agua">Añadir Agua</string>
+    <string name="historico_de_hoje">Historial de Hoy</string>
+    <string name="txt_0_entradas">0 registros</string>
+    <string name="configuracoes">Ajustes</string>
+    <string name="perfil">Perfil</string>
+    <string name="nome">Nombre</string>
+    <string name="usuario">Usuario</string>
+    <string name="peso_kg">Peso (kg)</string>
+    <string name="data_de_nascimento">Fecha de Nacimiento</string>
+    <string name="lembretes">Recordatorios</string>
+    <string name="adicionar_widget_ecra">Widget en Pantalla de Inicio</string>
+    <string name="adicione_painel_ecra">Añadir widget de acceso rápido a la pantalla de inicio</string>
+    <string name="toast_widget_unsupported">Tu versión de Android o Launcher no admite añadir widgets automáticamente.</string>
+    <string name="toast_widget_requested">¡Solicitud de widget enviada!</string>
+    <string name="inicio_do_dia">Inicio del día</string>
+    <string name="fim_do_dia">Fin del día</string>
+    <string name="notificacao_permanente">Notificación Permanente</string>
+    <string name="painel_fixo_para_atalhos">Panel fijo de accesos rápidos</string>
+    <string name="meta_diaria">Meta Diaria</string>
+    <string name="meta_calculada">Meta calculada</string>
+    <string name="baseado_em_35ml_por_kg_de_peso_corporal">Basado en 35ml por kg de peso corporal</string>
+    <string name="salvar_alteracoes">Guardar Cambios</string>
+    <string name="permissoes_e_funcionamento">Permisos y Funcionamiento</string>
+    <string name="ajuste_estas_configuracoes_no_seu">Ajusta esta configuración en tu teléfono para asegurar que los recordatorios suenen a tiempo, incluso en segundo plano.</string>
+    <string name="otimizacao_de_bateria">Optimización de Batería</string>
+    <string name="inicio_automatico">Inicio Automático</string>
+    <string name="alarmes_e_lembretes">Alarmas y Recordatorios</string>
+    <string name="dados_e_armazenamento">Datos y Almacenamiento</string>
+    <string name="fazer_backup">Crear Copia de Seguridad</string>
+    <string name="restaurar_backup">Restaurar Copia</string>
+    <string name="estatisticas">Estadísticas</string>
+    <string name="hoje">Hoy</string>
+    <string name="media_7_dias">Media 7 días</string>
+    <string name="sequencia">Racha</string>
+    <string name="total">Total</string>
+    <string name="ultimos_7_dias">Últimos 7 Días</string>
+    <string name="ultimos_30_dias">Últimos 30 Días</string>
+    <string name="recordes">Récords</string>
+    <string name="melhor_dia">Mejor Día</string>
+    <string name="quantidade_ml">Cantidad (ml)</string>
+    <string name="sugestoes">Sugerencias:</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="adicionar">Añadir</string>
+    <string name="titulo_da_conquista">Título del Logro</string>
+    <string name="descricao_de_como_desbloquear_esta">Descripción de cómo desbloquear este increíble logro.</string>
+    <string name="mantenha_se_saudavel">Mantente saludable</string>
+    <string name="mantenha_se_hidratado">¡Mantente hidratado!</string>
+    <string name="meta_batida">¡Meta Cumplida! 🎉</string>
+    <string name="parabens">¡Felicidades!</string>
+    <string name="inicio">Inicio</string>
+
+    <!-- MainActivity Dynamic Strings -->
+    <string name="current_intake_format">%1$dml</string>
+    <string name="goal_format">de %1$dml</string>
+    <string name="percentage_format">%1$d%%</string>
+    <string name="greeting_format">Hola, %1$s</string>
+
+    <plurals name="streak_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="total_entries">
+        <item quantity="one">%1$d registro</item>
+        <item quantity="other">%1$d registros</item>
+    </plurals>
+    <string name="next_notification_format">Próximo: %1$s</string>
+
+    <!-- SettingsActivity Strings -->
+    <string name="toast_backup_start">Iniciando copia de seguridad...</string>
+    <string name="toast_restore_start">Restaurando datos...</string>
+    <string name="toast_fill_all_fields">Por favor, completa todos los campos</string>
+    <string name="toast_invalid_weight">Peso no válido</string>
+    <string name="toast_settings_saved">¡Ajustes guardados!</string>
+    <string name="toast_onboarding_done">¡Todo listo! Bienvenido(a) a Hidrate-se.</string>
+    <string name="toast_alarms_not_blocked">Esta versión de Android no bloquea alarmas exactas por defecto.</string>
+    <string name="dialog_permissions_title">Permisos del Sistema</string>
+    <string name="dialog_permissions_msg">Para asegurar que los recordatorios suenen a tiempo, Hidrate-se necesita permiso para Notificaciones, Alarmas Exactas y desactivar la Optimización de Batería en las siguientes pantallas.</string>
+    <string name="dialog_permissions_btn">¡Vamos!</string>
+    <string name="goal_explanation_format">Basado en %1$sml por kg de peso corporal</string>
+    <string name="goal_explanation_empty">Ingresa peso y fecha de nacimiento</string>
+    <string name="dialog_error_backup">Error en la copia: %1$s</string>
+    <string name="dialog_error_restore">Error al restaurar: %1$s</string>
+    <string name="onboarding_title">Configuración Inicial</string>
+    <string name="onboarding_btn_finish">Finalizar y Comenzar</string>
+    <string name="consumo_diario">Consumo Diario</string>
+
+    <!-- Backup Messages -->
+    <string name="backup_saved_format">Copia guardada en Descargas: %1$s</string>
+    <string name="backup_err_save">Error al guardar el archivo.</string>
+    <string name="backup_err_open_file">No se pudo abrir el archivo.</string>
+    <string name="backup_err_invalid_file">Archivo de copia no válido.</string>
+    <string name="backup_restore_success">¡Datos restaurados con éxito!</string>
+    <string name="backup_err_restore_failed">Error al restaurar: Archivo no válido o clave incorrecta.</string>
+
+    <!-- Wave 1 UI Strings -->
+    <string name="outro_valor">+ Otro</string>
+    <string name="historico_vazio_titulo">Sin registros hoy</string>
+    <string name="historico_vazio_subtitulo">¿Qué tal beber un vaso de agua ahora?</string>
+    <string name="origem_app">Desde la app</string>
+    <string name="origem_notificacao">Desde notificación</string>
+    <string name="origem_widget">Desde widget</string>
+    <string name="excluir_registro">Eliminar registro</string>
+    <string name="registro_removido_format">Registro de %1$dml eliminado</string>
+    <string name="desfazer">Deshacer</string>
+    <string name="valor_invalido_ml">Ingresa un valor entre 1 y 5000 ml</string>
+    <string name="conquista_desbloqueada_label">¡Logro desbloqueado!</string>
+    <string name="conquistas_desbloqueadas_extra_format">%1$s (+%2$d)</string>
+
+    <!-- Wave 2 UI Strings -->
+    <string name="status_ativo">Activo</string>
+    <string name="status_pendente">Pendiente</string>
+    <string name="meta_label_grafico">Meta</string>
+    <string name="versao_format">Versión %1$s</string>
+    <string name="badge_preview">Preview</string>
+
+    <!-- Wave 3 UI Strings -->
+    <string name="aparencia">Apariencia</string>
+    <string name="tema_do_app">Tema</string>
+    <string name="tema_escuro">Oscuro</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_sistema">Sistema</string>
+    <string name="cor_de_destaque">Color de énfasis</string>
+    <string name="paleta_oceano">Océano</string>
+    <string name="paleta_esmeralda">Esmeralda</string>
+    <string name="paleta_roxo">Violeta</string>
+    <string name="idioma_do_app">Idioma</string>
+    <string name="idioma_sistema">Sistema</string>
+    <string name="idioma_portugues">Português</string>
+    <string name="idioma_ingles">English</string>
+    <string name="idioma_espanhol">Español</string>
+    <string name="nav_resumo_format">Meta: %1$dml • %2$s</string>
+
+    <!-- Achievements Filters -->
+    <string name="filtro_todas">Todos</string>
+    <string name="filtro_desbloqueadas">Desbloqueados</string>
+    <string name="filtro_em_andamento">En progreso</string>
+    <string name="conquistas_vazio_filtro">Aún no hay logros en esta categoría.</string>
+
+    <!-- About & Legal Strings -->
+    <string name="privacidade_primeiro_titulo">Privacidad ante todo</string>
+    <string name="privacidade_item_offline" formatted="false">100% sin conexión — tus datos se quedan solo en tu dispositivo</string>
+    <string name="privacidade_item_sem_anuncios">Sin anuncios, sin rastreadores y sin venta de datos</string>
+    <string name="privacidade_item_backup">Copia local cifrada (.hds) bajo tu control</string>
+    <string name="aviso_saude_titulo">Aviso de Salud</string>
+    <string name="aviso_saude_texto">El cálculo de la meta diaria es una referencia general de bienestar y no sustituye el consejo médico o nutricional. En casos de restricción hídrica, embarazo o afecciones renales/cardíacas, sigue las indicaciones de un profesional de la salud.</string>
+    <string name="legal_e_documentos">Legal y Documentos</string>
+    <string name="termos_de_uso">Términos de Uso</string>
+    <string name="politica_de_privacidade">Política de Privacidad</string>
+    <string name="licencas_codigo_aberto">Licencias de Código Abierto</string>
+    <string name="copiar_info_app">Copiar información de la app</string>
+    <string name="info_app_copiada">¡Información de la app copiada!</string>
+
+    <!-- Legal Documents Content -->
+    <string name="legal_last_updated">25 de diciembre de 2026</string>
+    <string name="legal_terms_subtitle">Última actualización: %1$s</string>
+    <string name="legal_terms_s1_title">1. Propósito y Aviso de Salud</string>
+    <string name="legal_terms_s1_body">Hidrate-se es una aplicación de bienestar diseñada para ayudarte a recordar beber agua durante el día. El cálculo de la meta diaria (basado en peso corporal y edad) es solo una estimación de referencia general y NO constituye consejo médico, diagnóstico ni prescripción nutricional. Las personas con restricción hídrica, afecciones renales o cardíacas, embarazadas o niños deben seguir exclusivamente la orientación de un profesional de la salud.</string>
+    <string name="legal_terms_s2_title">2. Uso de la App y Recordatorios</string>
+    <string name="legal_terms_s2_body">Los recordatorios de hidratación dependen de los permisos otorgados en Android (Notificaciones, Alarmas Exactas y exención de Optimización de Batería). Las restricciones de ahorro de energía impuestas por el fabricante pueden retrasar o silenciar notificaciones; corresponde al usuario revisar estos permisos en Ajustes.</string>
+    <string name="legal_terms_s3_title">3. Copias Locales (.hds)</string>
+    <string name="legal_terms_s3_body">La aplicación permite exportar y restaurar tus datos en archivos cifrados .hds guardados en el dispositivo. La custodia, respaldo y protección del archivo exportado son responsabilidad exclusiva del usuario.</string>
+    <string name="legal_terms_s4_title">4. Actualizaciones y Propiedad</string>
+    <string name="legal_terms_s4_body">La aplicación puede recibir mejoras, correcciones y cambios de funciones sin previo aviso. Todo el código, identidad visual y contenido de Hidrate-se están protegidos por las leyes aplicables de propiedad intelectual, respetando las licencias de las bibliotecas de código abierto utilizadas.</string>
+    <string name="legal_privacy_subtitle">Privacidad primero • Actualizada el %1$s</string>
+    <string name="legal_privacy_s1_title">1. Almacenamiento 100% Local</string>
+    <string name="legal_privacy_s1_body">Hidrate-se respeta tu privacidad por defecto. Todos los datos ingresados en la app — nombre, peso, fecha de nacimiento, horarios de despertar y dormir, historial de consumo, preferencias de tema y logros — se almacenan exclusivamente en tu dispositivo (base de datos local Room y SharedPreferences). Ningún dato personal se envía a servidores externos, se vende ni se comparte con terceros.</string>
+    <string name="legal_privacy_s2_title">2. Sin Anuncios y Sin Rastreadores</string>
+    <string name="legal_privacy_s2_body">La aplicación no muestra anuncios, no utiliza SDKs publicitarios y no realiza seguimiento de comportamiento ni recopilación oculta de telemetría.</string>
+    <string name="legal_privacy_s3_title">3. Permisos del Sistema y Finalidad</string>
+    <string name="legal_privacy_s3_body">• Notificaciones (POST_NOTIFICATIONS): mostrar recordatorios periódicos y el panel fijo opcional.\n• Alarmas Exactas (SCHEDULE_EXACT_ALARM): activar recordatorios en los horarios calculados.\n• Inicio del sistema (RECEIVE_BOOT_COMPLETED): reprogramar tus recordatorios tras reiniciar el teléfono.\n• Optimización de Batería (opcional): evitar que el sistema detenga los recordatorios en segundo plano.</string>
+    <string name="legal_privacy_s4_title">4. Control y Eliminación de Tus Datos</string>
+    <string name="legal_privacy_s4_body">Tienes control total sobre tu información: puedes modificar tus datos en cualquier momento en Ajustes, exportar una copia en archivo .hds o borrar permanentemente todos los registros limpiando los datos de la app en los ajustes de Android o desinstalando Hidrate-se.</string>
+    <string name="legal_licenses_subtitle">Bibliotecas utilizadas en Hidrate-se</string>
+    <string name="legal_license_apache_body">Copyright © %1$s.\nLicenciado bajo Apache License, Version 2.0.</string>
+    <string name="legal_license_kotlin_body">Copyright © JetBrains s.r.o. y colaboradores.\nLicenciado bajo Apache License, Version 2.0.</string>
+
+    <!-- Widget Redesign & Config Strings -->
+    <string name="widget_nome_principal">Hidrate-se (Barra 4×1)</string>
+    <string name="widget_nome_expandido">Hidrate-se (Barra 4×2)</string>
+    <string name="widget_nome_compacto">Hidrate-se (Circular 2×2)</string>
+    <string name="widget_meta_batida_badge">¡Meta cumplida! 🎉</string>
+    <string name="widget_desfazer_desc">Deshacer último registro</string>
+    <string name="widget_botoes_titulo">Botones rápidos del Widget</string>
+    <string name="widget_2_botoes">2 botones</string>
+    <string name="widget_3_botoes">3 botones</string>
+    <string name="widget_botao_1_hint">Botón 1 (ml)</string>
+    <string name="widget_botao_2_hint">Botón 2 (ml)</string>
+    <string name="widget_botao_3_hint">Botón 3 (ml)</string>
+    <string name="widget_escolher_tipo_titulo">Elige el tipo de Widget</string>
+    <string name="widget_btn_barra">+ Barra (4×1)</string>
+    <string name="widget_btn_barra_expandida">+ Barra (4×2)</string>
+    <string name="widget_btn_circular">+ Circular (2×2)</string>
+
+    <!-- Notifications Strings -->
+    <string name="notif_channel_reminder_name">Recordatorios de Agua</string>
+    <string name="notif_channel_reminder_desc">Notificaciones para beber agua</string>
+    <string name="notif_channel_permanent_name">Panel Fijo de Hidratación</string>
+    <string name="notif_channel_permanent_desc">Accesos rápidos continuos para agua</string>
+    <string name="notif_next_tomorrow">Mañana</string>
+    <string name="notif_action_view_stats">Ver Estadísticas</string>
+    <string name="notif_reminder_title_default">¡Hora de hidratarte! 💧</string>
+    <string name="notif_reminder_title_close_format">¡Solo faltan %1$dml para la meta! 🎯</string>
+    <string name="notif_reminder_summary_remaining_format">Hoy: %1$dml / %2$dml (%3$d%%) • Faltan %4$dml</string>
+    <string name="notif_reminder_summary_done_format">Hoy: %1$dml / %2$dml (%3$d%%)</string>
+    <string name="notif_permanent_remaining_format">Faltan %1$dml para la meta</string>
+    <string name="notif_goal_title">¡Meta Cumplida! 🎉</string>
+    <string name="notif_goal_short_format">¡Alcanzaste %1$dml hoy! %2$s</string>
+    <string name="notif_goal_expanded_format">Alcanzaste %1$dml / %2$dml hoy%3$s\n%4$s</string>
+    <string name="notif_goal_streak_suffix_format"> • Racha de %1$dd 🔥</string>
+
+    <!-- Motivational Phrases -->
+    <string-array name="motivation_general">
+        <item>¡Hora de hidratarte! 💧</item>
+        <item>Tu cuerpo pide agua...</item>
+        <item>¡Bebe agua y siente la diferencia!</item>
+        <item>¡Hidrátate para tener más energía! ⚡</item>
+        <item>Un vaso de agua ahora vendría genial.</item>
+        <item>No esperes a sentir sed para beber agua.</item>
+        <item>¡El agua es vida! Mantente hidratado.</item>
+        <item>¡Tu piel agradece cada sorbo! ✨</item>
+    </string-array>
+    <string-array name="motivation_almost_there">
+        <item>¡Casi lo logras! 💪</item>
+        <item>¡Ya pasaste la mitad! 🚀</item>
+        <item>¡Falta poco para la meta!</item>
+        <item>¡Sigue así, vas muy bien!</item>
+        <item>¡Solo unos sorbos más para la victoria!</item>
+        <item>¡La meta está muy cerca! 🎯</item>
+        <item>¡Mantén el ritmo!</item>
+        <item>¡Estás brillando! ✨</item>
+    </string-array>
+    <string-array name="motivation_goal_reached">
+        <item>¡Meta Cumplida! 🎉</item>
+        <item>¡Venciste la sed hoy! 🔥</item>
+        <item>¡Felicidades! ¡Hidratación de 10! 🌟</item>
+        <item>¡Misión cumplida! 🏆</item>
+        <item>¡Eres increíble! Meta alcanzada.</item>
+        <item>¡Tu cuerpo está feliz e hidratado! 💙</item>
+        <item>¡Gran trabajo de hidratación! 🌊</item>
+        <item>¡Mañana más! Buen trabajo.</item>
+    </string-array>
+
+    <!-- Achievements Strings -->
+    <string name="ach_level_format">%1$s Nivel %2$d</string>
+    <string name="ach_unit_times">veces</string>
+    <string name="ach_unit_days">días</string>
+    <string name="ach_unit_liters">L</string>
+    <string name="ach_unit_goals">metas</string>
+    <string name="ach_unit_records">registros</string>
+    <string name="ach_first_sip_title">El Primer Sorbo</string>
+    <string name="ach_first_sip_desc">Registraste tu primer consumo de agua en la aplicación.</string>
+    <string name="ach_perfect_week_title">Semana Perfecta</string>
+    <string name="ach_perfect_week_desc">Alcanzaste el 100% de la meta los 7 días de una semana (Lun–Dom).</string>
+    <string name="ach_weekend_title">Fin de Semana Hidratado</string>
+    <string name="ach_weekend_desc">Alcanzaste el 100% de la meta en sábado y domingo consecutivos.</string>
+    <string name="ach_steady_pace_title">Ritmo Constante</string>
+    <string name="ach_steady_pace_desc">Registraste consumo en al menos 6 horas distintas el mismo día.</string>
+    <string name="ach_halfway_noon_title">Mediodía en la Meta</string>
+    <string name="ach_halfway_noon_desc">Alcanzaste al menos el 50% de tu meta diaria antes de las 12:00.</string>
+    <string name="ach_comeback_title">Gran Regreso</string>
+    <string name="ach_comeback_desc">Volviste a cumplir la meta tras pasar 2 o más días sin lograrlo.</string>
+    <string name="ach_trifecta_title">Trifecta Completa</string>
+    <string name="ach_trifecta_desc">Registraste agua desde la App, Notificación y Widget el mismo día.</string>
+    <string name="ach_express_base_title">Hidratación Exprés</string>
+    <string name="ach_express_desc_one">Añadiste agua desde la Notificación %1$d vez.</string>
+    <string name="ach_express_desc_other">Añadiste agua desde la Notificación %1$d veces.</string>
+    <string name="ach_handy_base_title">Siempre a Mano</string>
+    <string name="ach_handy_desc_one">Añadiste agua desde el Widget %1$d vez.</string>
+    <string name="ach_handy_desc_other">Añadiste agua desde el Widget %1$d veces.</string>
+    <string name="ach_early_bird_base_title">Madrugador</string>
+    <string name="ach_early_bird_desc_one">Bebiste agua por la mañana (05:00–09:00) %1$d día.</string>
+    <string name="ach_early_bird_desc_other">Bebiste agua por la mañana (05:00–09:00) %1$d días.</string>
+    <string name="ach_last_drop_base_title">Hasta la Última Gota</string>
+    <string name="ach_last_drop_desc_one">Registraste consumo en la última hora antes de dormir %1$d día.</string>
+    <string name="ach_last_drop_desc_other">Registraste consumo en la última hora antes de dormir %1$d días.</string>
+    <string name="ach_super_hydrated_base_title">Superhidratado</string>
+    <string name="ach_super_hydrated_desc_one">Alcanzaste el 200%% de tu meta diaria %1$d día.</string>
+    <string name="ach_super_hydrated_desc_other">Alcanzaste el 200%% de tu meta diaria %1$d días.</string>
+    <string name="ach_streak_base_title">Llama de la Constancia</string>
+    <string name="ach_streak_desc">%1$d días seguidos cumpliendo la meta.</string>
+    <string name="ach_volume_base_title">Océano Interior</string>
+    <string name="ach_volume_desc">Bebiste %1$d Litros en total.</string>
+    <string name="ach_goals_met_base_title">En el Blanco</string>
+    <string name="ach_goals_met_desc">Cumpliste tu meta diaria %1$d veces.</string>
+    <string name="ach_records_base_title">Coleccionista de Sorbos</string>
+    <string name="ach_records_desc">Registraste %1$d consumos de agua en la aplicación.</string>
+</resources>

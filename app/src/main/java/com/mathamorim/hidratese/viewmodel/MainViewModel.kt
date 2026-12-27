@@ -50,7 +50,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 db.waterRecordDao().observeDailyTotals()
             ) { user, total, history, dailyTotals ->
                 val goal = user?.dailyGoal ?: 2000
-                val userName = user?.name ?: "Usuário"
+                val userName = user?.name ?: application.getString(com.mathamorim.hidratese.R.string.usuario)
                 val streak = StreakManager.calculateStreakFromDailyTotals(dailyTotals, goal)
                 MainUiState(
                     currentIntake = total ?: 0,

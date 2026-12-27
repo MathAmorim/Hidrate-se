@@ -1,5 +1,8 @@
 package com.mathamorim.hidratese.util
 
+import android.content.Context
+import com.mathamorim.hidratese.R
+
 object LegalDocuments {
 
     enum class DocType(val key: String) {
@@ -23,6 +26,84 @@ object LegalDocuments {
 
     fun parseType(key: String?): DocType =
         DocType.values().firstOrNull { it.key == key } ?: DocType.TERMS_OF_USE
+
+    fun getDocument(context: Context, type: DocType): Document {
+        val lastUpdated = context.getString(R.string.legal_last_updated)
+        return when (type) {
+            DocType.TERMS_OF_USE -> Document(
+                title = context.getString(R.string.termos_de_uso),
+                subtitle = context.getString(R.string.legal_terms_subtitle, lastUpdated),
+                sections = listOf(
+                    Section(
+                        title = context.getString(R.string.legal_terms_s1_title),
+                        body = context.getString(R.string.legal_terms_s1_body)
+                    ),
+                    Section(
+                        title = context.getString(R.string.legal_terms_s2_title),
+                        body = context.getString(R.string.legal_terms_s2_body)
+                    ),
+                    Section(
+                        title = context.getString(R.string.legal_terms_s3_title),
+                        body = context.getString(R.string.legal_terms_s3_body)
+                    ),
+                    Section(
+                        title = context.getString(R.string.legal_terms_s4_title),
+                        body = context.getString(R.string.legal_terms_s4_body)
+                    )
+                )
+            )
+
+            DocType.PRIVACY_POLICY -> Document(
+                title = context.getString(R.string.politica_de_privacidade),
+                subtitle = context.getString(R.string.legal_privacy_subtitle, lastUpdated),
+                sections = listOf(
+                    Section(
+                        title = context.getString(R.string.legal_privacy_s1_title),
+                        body = context.getString(R.string.legal_privacy_s1_body)
+                    ),
+                    Section(
+                        title = context.getString(R.string.legal_privacy_s2_title),
+                        body = context.getString(R.string.legal_privacy_s2_body)
+                    ),
+                    Section(
+                        title = context.getString(R.string.legal_privacy_s3_title),
+                        body = context.getString(R.string.legal_privacy_s3_body)
+                    ),
+                    Section(
+                        title = context.getString(R.string.legal_privacy_s4_title),
+                        body = context.getString(R.string.legal_privacy_s4_body)
+                    )
+                )
+            )
+
+            DocType.OPEN_SOURCE_LICENSES -> Document(
+                title = context.getString(R.string.licencas_codigo_aberto),
+                subtitle = context.getString(R.string.legal_licenses_subtitle),
+                sections = listOf(
+                    Section(
+                        title = "AndroidX, Room & Lifecycle",
+                        body = context.getString(R.string.legal_license_apache_body, "The Android Open Source Project")
+                    ),
+                    Section(
+                        title = "Material Components for Android",
+                        body = context.getString(R.string.legal_license_apache_body, "Google LLC")
+                    ),
+                    Section(
+                        title = "Kotlin Standard Library & Coroutines",
+                        body = context.getString(R.string.legal_license_kotlin_body)
+                    ),
+                    Section(
+                        title = "MPAndroidChart",
+                        body = context.getString(R.string.legal_license_apache_body, "Philipp Jahoda")
+                    ),
+                    Section(
+                        title = "Google Gson",
+                        body = context.getString(R.string.legal_license_apache_body, "Google Inc.")
+                    )
+                )
+            )
+        }
+    }
 
     fun getDocument(type: DocType): Document = when (type) {
         DocType.TERMS_OF_USE -> Document(
