@@ -16,6 +16,10 @@ object CloudAccountPrefs {
     private const val KEY_LAST_SYNC_AT = "last_sync_at"
     private const val KEY_DISPLAY_NAME = "display_name"
     private const val KEY_EMAIL = "email"
+    private const val KEY_FRIEND_CODE = "friend_code"
+    private const val KEY_SHARING_ENABLED = "friends_sharing_enabled"
+    private const val KEY_SHARE_BIRTHDAY = "friends_share_birthday"
+    private const val KEY_PUBLIC_OWNER_LOCK_ENSURED = "public_owner_lock_ensured"
 
     fun getPublicUuid(context: Context): String? =
         prefs(context).getString(KEY_PUBLIC_UUID, null)
@@ -34,6 +38,34 @@ object CloudAccountPrefs {
 
     fun getLastSyncAt(context: Context): Long =
         prefs(context).getLong(KEY_LAST_SYNC_AT, 0L)
+
+    fun getFriendCode(context: Context): String? =
+        prefs(context).getString(KEY_FRIEND_CODE, null)
+
+    fun saveFriendCode(context: Context, code: String) {
+        prefs(context).edit().putString(KEY_FRIEND_CODE, code).apply()
+    }
+
+    fun isSharingEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SHARING_ENABLED, true)
+
+    fun setSharingEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SHARING_ENABLED, enabled).apply()
+    }
+
+    fun isShareBirthdayEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_SHARE_BIRTHDAY, false)
+
+    fun setShareBirthdayEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_SHARE_BIRTHDAY, enabled).apply()
+    }
+
+    fun isPublicOwnerLockEnsured(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_PUBLIC_OWNER_LOCK_ENSURED, false)
+
+    fun setPublicOwnerLockEnsured(context: Context, ensured: Boolean) {
+        prefs(context).edit().putBoolean(KEY_PUBLIC_OWNER_LOCK_ENSURED, ensured).apply()
+    }
 
     fun saveSession(
         context: Context,

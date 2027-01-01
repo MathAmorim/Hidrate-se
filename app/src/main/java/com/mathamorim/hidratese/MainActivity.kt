@@ -256,6 +256,7 @@ class MainActivity : AppCompatActivity() {
             when (menuItem.itemId) {
                 R.id.nav_home -> Unit
                 R.id.nav_achievements -> startActivity(Intent(this, AchievementsActivity::class.java))
+                R.id.nav_friends -> startActivity(Intent(this, FriendsActivity::class.java))
                 R.id.nav_statistics -> startActivity(Intent(this, StatisticsActivity::class.java))
                 R.id.nav_settings -> startActivity(Intent(this, SettingsActivity::class.java))
                 R.id.nav_about -> startActivity(Intent(this, AboutActivity::class.java))

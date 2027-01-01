@@ -14,6 +14,10 @@
             android:icon="@drawable/ic_trophy_colored"
             android:title="@string/conquistas" />
         <item
+            android:id="@+id/nav_friends"
+            android:icon="@drawable/ic_friends_colored"
+            android:title="@string/amigos" />
+        <item
             android:id="@+id/nav_settings"
             android:icon="@drawable/ic_settings_colored"
             android:title="@string/configuracoes" />

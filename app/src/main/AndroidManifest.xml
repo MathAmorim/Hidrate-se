@@ -53,6 +53,9 @@
         <activity
             android:name=".StatisticsActivity"
             android:theme="@style/Theme.Hidratese" />
+        <activity
+            android:name=".FriendsActivity"
+            android:theme="@style/Theme.Hidratese" />
             
         <receiver android:name=".receiver.NotificationReceiver"
             android:exported="true">

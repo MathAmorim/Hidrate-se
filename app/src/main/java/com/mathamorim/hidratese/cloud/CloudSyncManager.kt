@@ -125,6 +125,7 @@ object CloudSyncManager {
                     )
 
                     CloudAccountPrefs.updateLastSyncAt(appContext, System.currentTimeMillis())
+                    FriendRepository.publishDailyStatusIfSignedIn(appContext)
 
                     if (profileChangedLocally || pulledCount > 0) {
                         val helper = NotificationHelper(appContext)
