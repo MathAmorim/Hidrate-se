@@ -63,6 +63,8 @@ object FriendRepository {
             if (publicUuid.isNullOrBlank()) {
                 val session = AuthManager.ensureUserKeyAndSession(appContext, fbUser)
                 publicUuid = session.publicUuid
+            } else {
+                AuthManager.ensurePublicUuidOwnerLock(appContext, fbUser.uid, publicUuid)
             }
 
             val firestore = AuthManager.getFirestore()
