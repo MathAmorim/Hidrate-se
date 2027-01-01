@@ -310,4 +310,6 @@
     <string name="ach_goals_met_desc">Cumpliste tu meta diaria %1$d veces.</string>
     <string name="ach_records_base_title">Coleccionista de Sorbos</string>
     <string name="ach_records_desc">Registraste %1$d consumos de agua en la aplicación.</string>
+    <string name="fisica_agua_sensores">Física del agua con sensores</string>
+    <string name="fisica_agua_sensores_desc">Reacciona a la inclinación y movimiento del dispositivo en el inicio</string>
 </resources>

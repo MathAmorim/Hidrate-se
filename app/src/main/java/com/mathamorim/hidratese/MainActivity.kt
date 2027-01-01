@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     private var intakeAnimator: ValueAnimator? = null
     private var percentageAnimator: ValueAnimator? = null
     private var bannerDismissJob: Job? = null
+    private var waterSensorController: com.mathamorim.hidratese.util.WaterSensorController? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -96,6 +97,13 @@ class MainActivity : AppCompatActivity() {
             lightSystemBars = ThemeManager.isLightMode(this)
         )
 
+        waterSensorController = com.mathamorim.hidratese.util.WaterSensorController(
+            context = this,
+            onGravity = { gx, gy, gz -> binding.waterWave.onGravitySample(gx, gy, gz) },
+            onLinearAcceleration = { ax, ay, az -> binding.waterWave.onLinearAccelerationSample(ax, ay, az) },
+            onGyroscopeZ = { omegaZ -> binding.waterWave.onGyroscopeSample(omegaZ) }
+        )
+
         applyAccentStyling()
         setupHistoryRecyclerView()
 
@@ -108,6 +116,18 @@ class MainActivity : AppCompatActivity() {
         setupNavigation()
         setupButtons()
         observeUiState()
+        syncWaterSensorPhysics(startIfEnabled = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+
+    private fun syncWaterSensorPhysics(startIfEnabled: Boolean) {
+        if (!::binding.isInitialized) return
+        val enabled = com.mathamorim.hidratese.util.WaterPhysicsPrefs.isEnabled(this)
+        binding.waterWave.setSensorPhysicsEnabled(enabled)
+        if (enabled && startIfEnabled) {
+            waterSensorController?.start()
+        } else {
+            waterSensorController?.stop()
+        }
     }
 
     private fun syncExternalSurfaces(rescheduleAlarms: Boolean) {
@@ -162,10 +182,17 @@ class MainActivity : AppCompatActivity() {
             val dayChanged = viewModel.refreshDayWindowIfNeeded()
             syncExternalSurfaces(rescheduleAlarms = dayChanged)
             updateNextNotificationUI()
+            syncWaterSensorPhysics(startIfEnabled = true)
         }
     }
 
+    override fun onPause() {
+        waterSensorController?.stop()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        waterSensorController?.stop()
         intakeAnimator?.cancel()
         percentageAnimator?.cancel()
         bannerDismissJob?.cancel()
