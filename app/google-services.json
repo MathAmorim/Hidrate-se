@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "99179958015-06h17ane4ctc0qn75ubc7gtvio98v8uv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mathamorim.hidratese",
+            "certificate_hash": "f04722200dba9da974970ee0017b167a86dddcc5"
+          }
+        },
+        {
           "client_id": "99179958015-2g7l4cb7qr5s6ssp448it3ah0v0a1rt9.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -42,6 +50,14 @@
         }
       },
       "oauth_client": [
+        {
+          "client_id": "99179958015-vko22jed6kf6snbrm74s8ngmfgl1qehi.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mathamorim.hidratese.preview",
+            "certificate_hash": "f04722200dba9da974970ee0017b167a86dddcc5"
+          }
+        },
         {
           "client_id": "99179958015-2g7l4cb7qr5s6ssp448it3ah0v0a1rt9.apps.googleusercontent.com",
           "client_type": 3
