@@ -1,29 +1,23 @@
 rules_version = '2';
 
 // Assumed Data Model:
-// - Collection user_keys (ID: authUid) -> fields:
-//   uid: string (required, immutable, == authUid, size <= 128),
-//   publicUuid: string (required, immutable, UUID v4, size == 36),
-//   dek: string (required, immutable, Base64 AES-256 key, size <= 128),
-//   createdAt: int (required, immutable, > 0),
-//   updatedAt: int (required, >= createdAt)
-// - Collection users (ID: authUid) -> fields:
-//   uid: string (required, immutable, == authUid, size <= 128),
-//   publicUuid: string (required, immutable, UUID v4, size == 36),
-//   ciphertext: string (required, Base64 AES-GCM payload, size <= 32768),
-//   iv: string (required, Base64 12-byte IV, size <= 64),
-//   updatedAt: int (required, > 0)
-// - Subcollection users/{authUid}/records (ID: recordUuid) -> fields:
-//   recordUuid: string (required, immutable, == docId, size == 36),
-//   ciphertext: string (required, Base64 AES-GCM payload, size <= 8192),
-//   iv: string (required, Base64 12-byte IV, size <= 64),
-//   updatedAt: int (required, > 0),
-//   deletedAt: int or null (optional)
+// - Collection public_uuid_owners (ID: publicUuid) -> uid (immutable == request.auth.uid), publicUuid (immutable == docId), createdAt (immutable)
+// - Collection user_keys (ID: authUid) -> uid, publicUuid (UUID v4 bound 1:1 via public_uuid_owners), dek (AES-256 Base64), createdAt, updatedAt
+// - Collection users (ID: authUid) -> uid, publicUuid, ciphertext, iv, updatedAt
+// - Subcollection users/{authUid}/records (ID: recordUuid) -> recordUuid, ciphertext, iv, updatedAt, deletedAt (optional int/null)
+// - Collection friend_codes (ID: HDS-XXXX) -> code (immutable), publicUuid (immutable), createdAt (immutable)
+// - Collection friend_profiles (ID: publicUuid) -> publicUuid (immutable), displayName, friendCode (immutable), todayDate, todayPercent, todayGoalMet, currentStreak, sharingEnabled, shareBirthday, birthdayDayMonth, updatedAt
+// - Collection friend_requests (ID: fromPublicUuid_toPublicUuid) -> fromPublicUuid, fromName, toPublicUuid, status (pending|accepted|rejected), createdAt, updatedAt
+// - Subcollection friendships/{ownerPublicUuid}/friends (ID: friendPublicUuid) -> friendPublicUuid (immutable), since (immutable)
 //
 // Access Matrix:
-// - user_keys/{userId} -> get/create/delete: owner only (request.auth.uid == userId); list: denied; update: denied (key is immutable; delete for crypto-shredding)
-// - users/{userId} -> get/create/update/delete: owner only (request.auth.uid == userId); list: denied
-// - users/{userId}/records/{recordId} -> get/list/create/update/delete: owner only (request.auth.uid == userId)
+// - public_uuid_owners/{publicUuid} -> read: denied; create: owner only when non-existent (prevents hijacking); update: denied; delete: owner only
+// - user_keys/{userId} -> get/delete: owner only; create: owner only + verified atomic binding in public_uuid_owners; list/update: denied
+// - users/{userId} & records -> owner only (list denied on users)
+// - friend_codes/{code} -> get: any signed-in user (exact lookup only); list/update: denied; create/delete: verified public_uuid_owners owner
+// - friend_profiles/{publicUuid} -> get: owner or mutual friend in friendships/{publicUuid}/friends/{verifiedMyPublicUuid}; list: denied; create/update/delete: verified owner only
+// - friend_requests/{requestId} -> get/list: verified sender or recipient; create: verified sender (pending, self-request blocked); update: verified recipient only (pending -> accepted|rejected); delete: verified sender or recipient
+// - friendships/{ownerPublicUuid}/friends/{friendPublicUuid} -> get/list: verified owner only; create: atomic transition of friend_request from pending (before) to accepted (after) by recipient; update: denied; delete: either verified party
 // - All other paths -> denied by default
 
 service cloud.firestore {
@@ -37,6 +31,31 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    function hasUserKey() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/user_keys/$(request.auth.uid));
+    }
+
+    function myPublicUuid() {
+      return get(/databases/$(database)/documents/user_keys/$(request.auth.uid)).data.publicUuid;
+    }
+
+    // Cryptographically bound 1:1 ownership check via public_uuid_owners/{publicUuid}
+    function isPublicOwner(publicUuid) {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/public_uuid_owners/$(publicUuid))
+        && get(/databases/$(database)/documents/public_uuid_owners/$(publicUuid)).data.uid == request.auth.uid;
+    }
+
+    function hasVerifiedPublicUuid() {
+      return hasUserKey() && isPublicOwner(myPublicUuid());
+    }
+
+    function areFriends(targetPublicUuid) {
+      return hasVerifiedPublicUuid()
+        && exists(/databases/$(database)/documents/friendships/$(targetPublicUuid)/friends/$(myPublicUuid()));
+    }
+
     function areImmutableFieldsUnchanged(fields) {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
@@ -45,6 +64,25 @@ service cloud.firestore {
       return value is string
         && value.size() == 36
         && value.matches("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$");
+    }
+
+    function isValidFriendCodeString(value) {
+      return value is string
+        && value.size() == 8
+        && value.matches("^HDS-[A-Z2-9]{4}$");
+    }
+
+    function isValidPublicUuidOwner(data, publicUuid) {
+      return data.keys().hasAll(['uid', 'publicUuid', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'publicUuid', 'createdAt'])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid.size() > 0
+        && data.uid.size() <= 128
+        && isValidUuid(data.publicUuid)
+        && data.publicUuid == publicUuid
+        && data.createdAt is int
+        && data.createdAt > 0;
     }
 
     function isValidUserKey(data, userId) {
@@ -100,10 +138,104 @@ service cloud.firestore {
         && (!('deletedAt' in data) || data.deletedAt == null || (data.deletedAt is int && data.deletedAt > 0));
     }
 
+    function isValidFriendCodeDoc(data, codeId) {
+      return data.keys().hasAll(['code', 'publicUuid', 'createdAt'])
+        && data.keys().hasOnly(['code', 'publicUuid', 'createdAt'])
+        && isValidFriendCodeString(data.code)
+        && data.code == codeId
+        && isValidUuid(data.publicUuid)
+        && data.createdAt is int
+        && data.createdAt > 0;
+    }
+
+    function isValidFriendProfile(data, profileUuid) {
+      return data.keys().hasAll([
+          'publicUuid', 'displayName', 'friendCode', 'todayDate',
+          'todayPercent', 'todayGoalMet', 'currentStreak',
+          'sharingEnabled', 'shareBirthday', 'birthdayDayMonth', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'publicUuid', 'displayName', 'friendCode', 'todayDate',
+          'todayPercent', 'todayGoalMet', 'currentStreak',
+          'sharingEnabled', 'shareBirthday', 'birthdayDayMonth', 'updatedAt'
+        ])
+        && isValidUuid(data.publicUuid)
+        && data.publicUuid == profileUuid
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 60
+        && isValidFriendCodeString(data.friendCode)
+        && data.todayDate is string
+        && data.todayDate.size() == 10
+        && data.todayDate.matches("^[0-9]{2}/[0-9]{2}/[0-9]{4}$")
+        && data.todayPercent is int
+        && data.todayPercent >= 0
+        && data.todayPercent <= 999
+        && data.todayGoalMet is bool
+        && data.currentStreak is int
+        && data.currentStreak >= 0
+        && data.currentStreak <= 100000
+        && data.sharingEnabled is bool
+        && data.shareBirthday is bool
+        && data.birthdayDayMonth is string
+        && (data.birthdayDayMonth == '' || (data.birthdayDayMonth.size() == 5 && data.birthdayDayMonth.matches("^[0-9]{2}/[0-9]{2}$")))
+        && (data.shareBirthday == true || data.birthdayDayMonth == '')
+        && data.updatedAt is int
+        && data.updatedAt > 0;
+    }
+
+    function isValidFriendRequest(data, requestId) {
+      return data.keys().hasAll(['fromPublicUuid', 'fromName', 'toPublicUuid', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['fromPublicUuid', 'fromName', 'toPublicUuid', 'status', 'createdAt', 'updatedAt'])
+        && isValidUuid(data.fromPublicUuid)
+        && isValidUuid(data.toPublicUuid)
+        && data.fromPublicUuid != data.toPublicUuid
+        && requestId == (data.fromPublicUuid + '_' + data.toPublicUuid)
+        && data.fromName is string
+        && data.fromName.size() > 0
+        && data.fromName.size() <= 60
+        && (data.status == 'pending' || data.status == 'accepted' || data.status == 'rejected')
+        && data.createdAt is int
+        && data.createdAt > 0
+        && data.updatedAt is int
+        && data.updatedAt >= data.createdAt;
+    }
+
+    function isValidFriendshipDoc(data, friendUuid) {
+      return data.keys().hasAll(['friendPublicUuid', 'since'])
+        && data.keys().hasOnly(['friendPublicUuid', 'since'])
+        && isValidUuid(data.friendPublicUuid)
+        && data.friendPublicUuid == friendUuid
+        && data.since is int
+        && data.since > 0;
+    }
+
+    // Atomic transition check: request MUST be 'pending' before this batch AND 'accepted' after,
+    // and caller MUST be the verified recipient (toPublicUuid == myPublicUuid()).
+    // Prevents replaying a stale accepted request after unfriending.
+    function isAtomicRequestAcceptance(fromUuid, toUuid) {
+      return exists(/databases/$(database)/documents/friend_requests/$(fromUuid + '_' + toUuid))
+        && get(/databases/$(database)/documents/friend_requests/$(fromUuid + '_' + toUuid)).data.status == 'pending'
+        && get(/databases/$(database)/documents/friend_requests/$(fromUuid + '_' + toUuid)).data.toPublicUuid == myPublicUuid()
+        && existsAfter(/databases/$(database)/documents/friend_requests/$(fromUuid + '_' + toUuid))
+        && getAfter(/databases/$(database)/documents/friend_requests/$(fromUuid + '_' + toUuid)).data.status == 'accepted';
+    }
+
+    match /public_uuid_owners/{publicUuid} {
+      allow read: if false;
+      allow create: if isAuthenticated()
+        && isValidPublicUuidOwner(request.resource.data, publicUuid);
+      allow update: if false;
+      allow delete: if isOwner(resource.data.uid);
+    }
+
     match /user_keys/{userId} {
       allow get: if isOwner(userId);
       allow list: if false;
-      allow create: if isOwner(userId) && isValidUserKey(request.resource.data, userId);
+      allow create: if isOwner(userId)
+        && isValidUserKey(request.resource.data, userId)
+        && existsAfter(/databases/$(database)/documents/public_uuid_owners/$(request.resource.data.publicUuid))
+        && getAfter(/databases/$(database)/documents/public_uuid_owners/$(request.resource.data.publicUuid)).data.uid == request.auth.uid;
       allow update: if false;
       allow delete: if isOwner(userId);
     }
@@ -125,6 +257,56 @@ service cloud.firestore {
           && areImmutableFieldsUnchanged(['recordUuid']);
         allow delete: if isOwner(userId);
       }
+    }
+
+    match /friend_codes/{codeId} {
+      allow get: if isAuthenticated();
+      allow list: if false;
+      allow create: if isValidFriendCodeDoc(request.resource.data, codeId)
+        && isPublicOwner(request.resource.data.publicUuid);
+      allow update: if false;
+      allow delete: if isPublicOwner(resource.data.publicUuid);
+    }
+
+    match /friend_profiles/{profileUuid} {
+      allow get: if isPublicOwner(profileUuid) || areFriends(profileUuid);
+      allow list: if false;
+      allow create: if isPublicOwner(profileUuid)
+        && isValidFriendProfile(request.resource.data, profileUuid);
+      allow update: if isPublicOwner(profileUuid)
+        && isValidFriendProfile(request.resource.data, profileUuid)
+        && areImmutableFieldsUnchanged(['publicUuid', 'friendCode']);
+      allow delete: if isPublicOwner(profileUuid);
+    }
+
+    match /friend_requests/{requestId} {
+      allow get, list: if hasVerifiedPublicUuid()
+        && (resource.data.fromPublicUuid == myPublicUuid() || resource.data.toPublicUuid == myPublicUuid());
+      allow create: if hasVerifiedPublicUuid()
+        && isValidFriendRequest(request.resource.data, requestId)
+        && request.resource.data.fromPublicUuid == myPublicUuid()
+        && request.resource.data.status == 'pending';
+      allow update: if hasVerifiedPublicUuid()
+        && resource.data.toPublicUuid == myPublicUuid()
+        && resource.data.status == 'pending'
+        && (request.resource.data.status == 'accepted' || request.resource.data.status == 'rejected')
+        && areImmutableFieldsUnchanged(['fromPublicUuid', 'fromName', 'toPublicUuid', 'createdAt'])
+        && isValidFriendRequest(request.resource.data, requestId);
+      allow delete: if hasVerifiedPublicUuid()
+        && (resource.data.fromPublicUuid == myPublicUuid() || resource.data.toPublicUuid == myPublicUuid());
+    }
+
+    match /friendships/{ownerUuid}/friends/{friendUuid} {
+      allow get, list: if isPublicOwner(ownerUuid);
+      allow create: if hasVerifiedPublicUuid()
+        && ownerUuid != friendUuid
+        && isValidFriendshipDoc(request.resource.data, friendUuid)
+        && (
+          (isPublicOwner(ownerUuid) && isAtomicRequestAcceptance(friendUuid, ownerUuid))
+          || (isPublicOwner(friendUuid) && isAtomicRequestAcceptance(ownerUuid, friendUuid))
+        );
+      allow update: if false;
+      allow delete: if isPublicOwner(ownerUuid) || isPublicOwner(friendUuid);
     }
 
     match /{document=**} {

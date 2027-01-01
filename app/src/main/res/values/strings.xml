@@ -336,4 +336,42 @@
     <string name="sincronizacao_pendente">Not synced yet</string>
     <string name="sincronizacao_sucesso">Synced! ↑%1$d sent • ↓%2$d updated</string>
     <string name="sincronizacao_erro">Sync failed: %1$s</string>
+
+    <!-- Friends (Wave 3) -->
+    <string name="amigos">Friends</string>
+    <string name="amigos_login_titulo">Connect to add friends</string>
+    <string name="amigos_login_desc">Sign in with Google in Account &amp; Cloud to get your friend code and follow each other\'s daily progress and streaks — without sharing weight, exact ml, or drink times.</string>
+    <string name="amigos_ir_para_conta">Go to Account &amp; Cloud</string>
+    <string name="seu_codigo_amigo">Your Friend Code</string>
+    <string name="copiar_codigo">Copy</string>
+    <string name="compartilhar_codigo">Share</string>
+    <string name="codigo_copiado">Friend code copied!</string>
+    <string name="compartilhar_codigo_texto">Add me on Hidrate-se! My friend code is %1$s 💧</string>
+    <string name="amigos_compartilhar_progresso">Share my progress with friends</string>
+    <string name="amigos_compartilhar_progresso_desc">Shows only daily % and streak (never exact ml or drink times)</string>
+    <string name="amigos_compartilhar_aniversario">Notify friends on my birthday</string>
+    <string name="amigos_compartilhar_aniversario_desc">Shares only day and month (never your birth year or age)</string>
+    <string name="adicionar_amigo">Add a Friend</string>
+    <string name="hint_codigo_amigo">Code (e.g. HDS-7K9P)</string>
+    <string name="enviar_convite">Send</string>
+    <string name="pedidos_pendentes">Pending Requests</string>
+    <string name="aceitar">Accept</string>
+    <string name="recusar">Decline</string>
+    <string name="seus_amigos_hoje">Your Friends Today</string>
+    <string name="atualizar">Refresh</string>
+    <string name="amigos_lista_vazia">No friends yet. Share your code or add a friend above!</string>
+    <string name="amigo_aniversario_hoje">🎂 Birthday today!</string>
+    <string name="amigo_progresso_pausado">Progress paused</string>
+    <string name="amigo_meta_batida">✅ Goal met</string>
+    <string name="amigo_streak_dias">🔥 %1$dd streak</string>
+    <string name="convite_enviado">Friend request sent!</string>
+    <string name="convite_aceito">Friend added!</string>
+    <string name="erro_codigo_invalido">Invalid code. Use format HDS-XXXX.</string>
+    <string name="erro_codigo_nao_encontrado">No user found with this code.</string>
+    <string name="erro_adicionar_si_mesmo">You cannot add your own code.</string>
+    <string name="erro_ja_sao_amigos">You are already friends!</string>
+    <string name="erro_amigos_generico">Action failed: %1$s</string>
+    <string name="remover_amigo_titulo">Remove friend?</string>
+    <string name="remover_amigo_msg">Remove %1$s from your friends list? You will both stop seeing each other\'s progress.</string>
+    <string name="remover">Remove</string>
 </resources>

@@ -132,6 +132,19 @@ object AuthManager {
             if (snapshot.exists()) {
                 dekBase64 = snapshot.getString("dek") ?: UserCryptoManager.generateUserDekBase64()
                 publicUuid = snapshot.getString("publicUuid") ?: UserCryptoManager.generatePublicUuid()
+                // Backfill ownership lock for pre-Wave-3 accounts if missing
+                val ownerLockRef = firestore
+                    .collection(CloudConstants.COLLECTION_PUBLIC_UUID_OWNERS)
+                    .document(publicUuid)
+                runCatching {
+                    ownerLockRef.set(
+                        mapOf(
+                            "uid" to fbUser.uid,
+                            "publicUuid" to publicUuid,
+                            "createdAt" to now
+                        )
+                    ).await()
+                }
             } else {
                 dekBase64 = UserCryptoManager.generateUserDekBase64()
                 publicUuid = UserCryptoManager.generatePublicUuid()
@@ -142,7 +155,18 @@ object AuthManager {
                     "createdAt" to now,
                     "updatedAt" to now
                 )
-                keyDocRef.set(keyPayload).await()
+                val ownerLockPayload = mapOf(
+                    "uid" to fbUser.uid,
+                    "publicUuid" to publicUuid,
+                    "createdAt" to now
+                )
+                val ownerLockRef = firestore
+                    .collection(CloudConstants.COLLECTION_PUBLIC_UUID_OWNERS)
+                    .document(publicUuid)
+                val batch = firestore.batch()
+                batch.set(ownerLockRef, ownerLockPayload)
+                batch.set(keyDocRef, keyPayload)
+                batch.commit().await()
             }
 
             CloudAccountPrefs.saveSession(
@@ -176,9 +200,10 @@ object AuthManager {
 
     /**
      * Crypto-Shredding account deletion:
-     * 1. Deletes `user_keys/{authUid}` (destroying the user's AES-256 DEK permanently)
+     * 1. Deletes social profile, friend code, and mutual friendships
      * 2. Deletes `users/{authUid}` and any records in `users/{authUid}/records`
-     * 3. Deletes the Firebase Auth account and clears local cloud session
+     * 3. Deletes `user_keys/{authUid}` (destroying the user's AES-256 DEK permanently) and `public_uuid_owners/{publicUuid}`
+     * 4. Deletes the Firebase Auth account and clears local cloud session
      */
     suspend fun deleteCloudAccountAndData(context: Context): AuthResult =
         withContext(Dispatchers.IO) {
@@ -188,6 +213,19 @@ object AuthManager {
             val firestore = getFirestore()
             val uid = fbUser.uid
             try {
+                // 0. Remove social profile, friend code & mutual friendships while public_uuid_owners still authorizes publicUuid
+                val publicUuid = CloudAccountPrefs.getPublicUuid(context)
+                    ?: runCatching {
+                        firestore.collection(CloudConstants.COLLECTION_USER_KEYS)
+                            .document(uid)
+                            .get()
+                            .await()
+                            .getString("publicUuid")
+                    }.getOrNull()
+                if (!publicUuid.isNullOrBlank()) {
+                    FriendRepository.deleteSocialDataForAccount(context, publicUuid)
+                }
+
                 // 1. Delete user's encrypted records subcollection in batches
                 val recordsCollection = firestore
                     .collection(CloudConstants.COLLECTION_USERS)
@@ -208,11 +246,19 @@ object AuthManager {
                         .await()
                 }
 
-                // 3. Crypto-Shredding: permanently delete user's DEK document
+                // 3. Crypto-Shredding: permanently delete user's DEK and publicUuid ownership lock
                 firestore.collection(CloudConstants.COLLECTION_USER_KEYS)
                     .document(uid)
                     .delete()
                     .await()
+                if (!publicUuid.isNullOrBlank()) {
+                    runCatching {
+                        firestore.collection(CloudConstants.COLLECTION_PUBLIC_UUID_OWNERS)
+                            .document(publicUuid)
+                            .delete()
+                            .await()
+                    }
+                }
 
                 // 4. Delete Firebase Auth account
                 fbUser.delete().await()

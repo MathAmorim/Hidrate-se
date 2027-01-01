@@ -336,4 +336,42 @@
     <string name="sincronizacao_pendente">Aún no sincronizado</string>
     <string name="sincronizacao_sucesso">¡Sincronizado! ↑%1$d enviados • ↓%2$d actualizados</string>
     <string name="sincronizacao_erro">Error al sincronizar: %1$s</string>
+
+    <!-- Friends (Wave 3) -->
+    <string name="amigos">Amigos</string>
+    <string name="amigos_login_titulo">Conecta tu cuenta para agregar amigos</string>
+    <string name="amigos_login_desc">Inicia sesión con Google en Cuenta y Nube para obtener tu código de amigo y seguir el progreso diario y las rachas — sin mostrar peso, ml exactos ni horarios.</string>
+    <string name="amigos_ir_para_conta">Ir a Cuenta y Nube</string>
+    <string name="seu_codigo_amigo">Tu Código de Amigo</string>
+    <string name="copiar_codigo">Copiar</string>
+    <string name="compartilhar_codigo">Compartir</string>
+    <string name="codigo_copiado">¡Código de amigo copiado!</string>
+    <string name="compartilhar_codigo_texto">¡Agrégame en Hidrate-se! Mi código de amigo es %1$s 💧</string>
+    <string name="amigos_compartilhar_progresso">Compartir mi progreso con amigos</string>
+    <string name="amigos_compartilhar_progresso_desc">Muestra solo el % del día y racha (nunca ml exactos ni horarios)</string>
+    <string name="amigos_compartilhar_aniversario">Avisar a mis amigos en mi cumpleaños</string>
+    <string name="amigos_compartilhar_aniversario_desc">Comparte solo día y mes (nunca el año ni tu edad)</string>
+    <string name="adicionar_amigo">Agregar Amigo</string>
+    <string name="hint_codigo_amigo">Código (ej.: HDS-7K9P)</string>
+    <string name="enviar_convite">Enviar</string>
+    <string name="pedidos_pendentes">Solicitudes Pendientes</string>
+    <string name="aceitar">Aceptar</string>
+    <string name="recusar">Rechazar</string>
+    <string name="seus_amigos_hoje">Tus Amigos Hoy</string>
+    <string name="atualizar">Actualizar</string>
+    <string name="amigos_lista_vazia">Aún no tienes amigos. ¡Comparte tu código o agrega uno arriba!</string>
+    <string name="amigo_aniversario_hoje">🎂 ¡Cumpleaños hoy!</string>
+    <string name="amigo_progresso_pausado">Progreso pausado</string>
+    <string name="amigo_meta_batida">✅ Meta cumplida</string>
+    <string name="amigo_streak_dias">🔥 %1$dd seguidos</string>
+    <string name="convite_enviado">¡Solicitud enviada!</string>
+    <string name="convite_aceito">¡Amigo agregado!</string>
+    <string name="erro_codigo_invalido">Código inválido. Usa el formato HDS-XXXX.</string>
+    <string name="erro_codigo_nao_encontrado">No se encontró ningún usuario con este código.</string>
+    <string name="erro_adicionar_si_mesmo">No puedes agregar tu propio código.</string>
+    <string name="erro_ja_sao_amigos">¡Ya son amigos!</string>
+    <string name="erro_amigos_generico">Error en la operación: %1$s</string>
+    <string name="remover_amigo_titulo">¿Eliminar amigo?</string>
+    <string name="remover_amigo_msg">¿Eliminar a %1$s de tu lista de amigos? Ambos dejarán de ver el progreso del otro.</string>
+    <string name="remover">Eliminar</string>
 </resources>
