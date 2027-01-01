@@ -79,8 +79,125 @@ class SettingsActivity : AppCompatActivity() {
         setupViews()
         setupAppearanceControls()
         setupWidgetButtonControls()
+        setupCloudAccountControls()
         loadUserData()
         checkIfIsFirstRun()
+    }
+
+    private fun setupCloudAccountControls() {
+        refreshCloudAccountUi()
+
+        binding.btnGoogleSignIn.setOnClickListener {
+            setCloudAuthLoading(true)
+            lifecycleScope.launch {
+                when (val result = com.mathamorim.hidratese.cloud.AuthManager.signInWithGoogle(this@SettingsActivity)) {
+                    is com.mathamorim.hidratese.cloud.AuthManager.AuthResult.Success -> {
+                        val label = result.user.displayName ?: result.user.email ?: result.user.publicUuid
+                        Toast.makeText(
+                            this@SettingsActivity,
+                            getString(R.string.conta_conectada_sucesso, label),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    is com.mathamorim.hidratese.cloud.AuthManager.AuthResult.Cancelled -> Unit
+                    is com.mathamorim.hidratese.cloud.AuthManager.AuthResult.Error -> {
+                        Toast.makeText(
+                            this@SettingsActivity,
+                            getString(R.string.conta_erro_autenticacao, result.message),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+                setCloudAuthLoading(false)
+                refreshCloudAccountUi()
+            }
+        }
+
+        binding.btnCloudSignOut.setOnClickListener {
+            setCloudAuthLoading(true)
+            lifecycleScope.launch {
+                com.mathamorim.hidratese.cloud.AuthManager.signOut(this@SettingsActivity)
+                Toast.makeText(
+                    this@SettingsActivity,
+                    getString(R.string.conta_desconectada_sucesso),
+                    Toast.LENGTH_SHORT
+                ).show()
+                setCloudAuthLoading(false)
+                refreshCloudAccountUi()
+            }
+        }
+
+        binding.btnCloudDeleteAccount.setOnClickListener {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.excluir_conta_dialog_titulo)
+                .setMessage(R.string.excluir_conta_dialog_msg)
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.excluir_conta_confirmar) { _, _ ->
+                    setCloudAuthLoading(true)
+                    lifecycleScope.launch {
+                        when (val result = com.mathamorim.hidratese.cloud.AuthManager.deleteCloudAccountAndData(this@SettingsActivity)) {
+                            is com.mathamorim.hidratese.cloud.AuthManager.AuthResult.Success -> {
+                                Toast.makeText(
+                                    this@SettingsActivity,
+                                    getString(R.string.excluir_conta_sucesso),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            is com.mathamorim.hidratese.cloud.AuthManager.AuthResult.Error -> {
+                                val msg = if (result.requiresRecentLogin) {
+                                    getString(R.string.excluir_conta_relogin)
+                                } else {
+                                    getString(R.string.excluir_conta_erro, result.message)
+                                }
+                                Toast.makeText(this@SettingsActivity, msg, Toast.LENGTH_LONG).show()
+                            }
+                            is com.mathamorim.hidratese.cloud.AuthManager.AuthResult.Cancelled -> Unit
+                        }
+                        setCloudAuthLoading(false)
+                        refreshCloudAccountUi()
+                    }
+                }
+                .show()
+        }
+    }
+
+    private fun setCloudAuthLoading(loading: Boolean) {
+        binding.progressCloudAuth.visibility = if (loading) android.view.View.VISIBLE else android.view.View.GONE
+        binding.btnGoogleSignIn.isEnabled = !loading
+        binding.btnCloudSignOut.isEnabled = !loading
+        binding.btnCloudDeleteAccount.isEnabled = !loading
+    }
+
+    private fun refreshCloudAccountUi() {
+        val fbUser = com.mathamorim.hidratese.cloud.AuthManager.currentFirebaseUser()
+        if (fbUser != null) {
+            val displayName = fbUser.displayName
+                ?: com.mathamorim.hidratese.cloud.CloudAccountPrefs.getDisplayName(this)
+                ?: getString(R.string.conta_conectada_status)
+            val email = fbUser.email
+                ?: com.mathamorim.hidratese.cloud.CloudAccountPrefs.getEmail(this)
+                ?: ""
+            val publicUuid = com.mathamorim.hidratese.cloud.CloudAccountPrefs.getPublicUuid(this)
+
+            binding.tvCloudAccountTitle.text = displayName
+            binding.tvCloudAccountSubtitle.text = email
+            binding.cardCloudStatus.visibility = android.view.View.VISIBLE
+            if (!publicUuid.isNullOrBlank()) {
+                binding.tvCloudPublicUuid.text = getString(R.string.conta_id_publico, publicUuid.take(8).uppercase())
+                binding.tvCloudPublicUuid.visibility = android.view.View.VISIBLE
+            } else {
+                binding.tvCloudPublicUuid.visibility = android.view.View.GONE
+            }
+            binding.btnGoogleSignIn.visibility = android.view.View.GONE
+            binding.layoutCloudSignedInActions.visibility = android.view.View.VISIBLE
+        } else {
+            binding.tvCloudAccountTitle.text = getString(R.string.conta_modo_local_titulo)
+            binding.tvCloudAccountSubtitle.text = getString(R.string.conta_modo_local_desc)
+            binding.cardCloudStatus.visibility = android.view.View.GONE
+            binding.tvCloudPublicUuid.visibility = android.view.View.GONE
+            binding.btnGoogleSignIn.visibility = android.view.View.VISIBLE
+            binding.layoutCloudSignedInActions.visibility = android.view.View.GONE
+        }
     }
 
     private fun setupWidgetButtonControls() {

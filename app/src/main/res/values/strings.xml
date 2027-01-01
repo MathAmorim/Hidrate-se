@@ -177,7 +177,7 @@
     <string name="info_app_copiada">App info copied!</string>
 
     <!-- Legal Documents Content -->
-    <string name="legal_last_updated">December 25, 2026</string>
+    <string name="legal_last_updated">January 1, 2027</string>
     <string name="legal_terms_subtitle">Last updated: %1$s</string>
     <string name="legal_terms_s1_title">1. Purpose and Health Disclaimer</string>
     <string name="legal_terms_s1_body">Hidrate-se is a wellness tracking app designed to help you remember to drink water throughout the day. The daily goal calculation (based on body weight and age group) is only a general reference estimate and does NOT constitute medical advice, diagnosis, or nutritional prescription. People with fluid restrictions, kidney or heart conditions, pregnant individuals, or children should exclusively follow guidance from a healthcare professional.</string>
@@ -188,14 +188,14 @@
     <string name="legal_terms_s4_title">4. Updates and Ownership</string>
     <string name="legal_terms_s4_body">The app may receive improvements, bug fixes, and feature updates without prior notice. All code, visual identity, and content of Hidrate-se are protected by applicable intellectual property laws, respecting the licenses of the open-source libraries used.</string>
     <string name="legal_privacy_subtitle">Privacy-first • Updated %1$s</string>
-    <string name="legal_privacy_s1_title">1. 100% Local Storage</string>
-    <string name="legal_privacy_s1_body">Hidrate-se respects your privacy by default. All data entered in the app — name, weight, date of birth, wake and sleep times, water intake history, theme preferences, and achievements — is stored exclusively on your device (local Room database and SharedPreferences). No personal data is sent to external servers, sold, or shared with third parties.</string>
+    <string name="legal_privacy_s1_title">1. Local-First Storage &amp; Optional Cloud</string>
+    <string name="legal_privacy_s1_body">Hidrate-se works 100% locally by default (Room database and SharedPreferences) without requiring an account. If you voluntarily sign in with Google (Firebase Auth), your personal profile and hydration records are encrypted on your device with a unique per-user AES-256 key before syncing to Google Cloud Firestore. Your data is never sold or shared with advertisers.</string>
     <string name="legal_privacy_s2_title">2. No Ads and No Trackers</string>
     <string name="legal_privacy_s2_body">The app displays no ads, uses no advertising SDKs, and performs no behavioral tracking or hidden telemetry collection.</string>
     <string name="legal_privacy_s3_title">3. System Permissions and Purpose</string>
     <string name="legal_privacy_s3_body">• Notifications (POST_NOTIFICATIONS): display periodic reminders and the optional pinned panel.\n• Exact Alarms (SCHEDULE_EXACT_ALARM): trigger reminders at the calculated times.\n• Boot Completed (RECEIVE_BOOT_COMPLETED): reschedule your reminders after rebooting your phone.\n• Battery Optimization (optional): prevent the system from stopping reminders in the background.</string>
     <string name="legal_privacy_s4_title">4. Control and Deletion of Your Data</string>
-    <string name="legal_privacy_s4_body">You have full control over your information: you can edit your details anytime in Settings, export a copy as an .hds file, or permanently delete all records by clearing app data in Android settings or uninstalling Hidrate-se.</string>
+    <string name="legal_privacy_s4_body">You have full control over your data: edit details anytime in Settings, export an .hds backup, sign out, or permanently delete your cloud account and encryption key (crypto-shredding) in Settings &gt; Account &amp; Cloud, making any encrypted cloud copies permanently unrecoverable. Local data can be erased via Android app settings or by uninstalling Hidrate-se.</string>
     <string name="legal_licenses_subtitle">Libraries used in Hidrate-se</string>
     <string name="legal_license_apache_body">Copyright © %1$s.\nLicensed under the Apache License, Version 2.0.</string>
     <string name="legal_license_kotlin_body">Copyright © JetBrains s.r.o. and contributors.\nLicensed under the Apache License, Version 2.0.</string>
@@ -312,4 +312,23 @@
     <string name="ach_records_desc">Logged %1$d water entries in the app.</string>
     <string name="fisica_agua_sensores">Water physics with sensors</string>
     <string name="fisica_agua_sensores_desc">Reacts to device tilt and movement on the home screen</string>
+
+    <!-- Cloud Account (Wave 1) -->
+    <string name="conta_e_nuvem">Account &amp; Cloud</string>
+    <string name="conta_modo_local_titulo">Local Mode (Offline)</string>
+    <string name="conta_modo_local_desc">Sign in with Google (optional) to protect your data with a per-user encryption key and prepare cloud sync and friends.</string>
+    <string name="conta_conectada_status">Connected</string>
+    <string name="conta_id_publico">Public ID: %1$s</string>
+    <string name="entrar_com_google">Sign in with Google</string>
+    <string name="sair_da_conta">Sign out</string>
+    <string name="excluir_conta_nuvem">Delete cloud account &amp; key</string>
+    <string name="conta_conectada_sucesso">Signed in as %1$s</string>
+    <string name="conta_desconectada_sucesso">Signed out. Local data remains on this device.</string>
+    <string name="conta_erro_autenticacao">Could not sign in: %1$s</string>
+    <string name="excluir_conta_dialog_titulo">Delete cloud account &amp; data?</string>
+    <string name="excluir_conta_dialog_msg">This permanently destroys your encryption key (crypto-shredding) and removes your cloud account and encrypted records. Your local data on this phone stays untouched.</string>
+    <string name="excluir_conta_confirmar">Delete permanently</string>
+    <string name="excluir_conta_sucesso">Cloud account and encryption key permanently deleted.</string>
+    <string name="excluir_conta_relogin">For security, sign out and sign in again before deleting your cloud account.</string>
+    <string name="excluir_conta_erro">Could not delete cloud account: %1$s</string>
 </resources>

@@ -177,7 +177,7 @@
     <string name="info_app_copiada">¡Información de la app copiada!</string>
 
     <!-- Legal Documents Content -->
-    <string name="legal_last_updated">25 de diciembre de 2026</string>
+    <string name="legal_last_updated">1 de enero de 2027</string>
     <string name="legal_terms_subtitle">Última actualización: %1$s</string>
     <string name="legal_terms_s1_title">1. Propósito y Aviso de Salud</string>
     <string name="legal_terms_s1_body">Hidrate-se es una aplicación de bienestar diseñada para ayudarte a recordar beber agua durante el día. El cálculo de la meta diaria (basado en peso corporal y edad) es solo una estimación de referencia general y NO constituye consejo médico, diagnóstico ni prescripción nutricional. Las personas con restricción hídrica, afecciones renales o cardíacas, embarazadas o niños deben seguir exclusivamente la orientación de un profesional de la salud.</string>
@@ -188,14 +188,14 @@
     <string name="legal_terms_s4_title">4. Actualizaciones y Propiedad</string>
     <string name="legal_terms_s4_body">La aplicación puede recibir mejoras, correcciones y cambios de funciones sin previo aviso. Todo el código, identidad visual y contenido de Hidrate-se están protegidos por las leyes aplicables de propiedad intelectual, respetando las licencias de las bibliotecas de código abierto utilizadas.</string>
     <string name="legal_privacy_subtitle">Privacidad primero • Actualizada el %1$s</string>
-    <string name="legal_privacy_s1_title">1. Almacenamiento 100% Local</string>
-    <string name="legal_privacy_s1_body">Hidrate-se respeta tu privacidad por defecto. Todos los datos ingresados en la app — nombre, peso, fecha de nacimiento, horarios de despertar y dormir, historial de consumo, preferencias de tema y logros — se almacenan exclusivamente en tu dispositivo (base de datos local Room y SharedPreferences). Ningún dato personal se envía a servidores externos, se vende ni se comparte con terceros.</string>
+    <string name="legal_privacy_s1_title">1. Almacenamiento Local y Nube Opcional</string>
+    <string name="legal_privacy_s1_body">Hidrate-se funciona 100% de forma local por defecto (base Room y SharedPreferences) sin exigir cuenta. Si decides iniciar sesión voluntariamente con Google (Firebase Auth), tu perfil y registros de hidratación se cifran en el dispositivo con una clave AES-256 exclusiva tuya antes de enviarse a Google Cloud Firestore. Tus datos nunca se venden ni comparten con anunciantes.</string>
     <string name="legal_privacy_s2_title">2. Sin Anuncios y Sin Rastreadores</string>
     <string name="legal_privacy_s2_body">La aplicación no muestra anuncios, no utiliza SDKs publicitarios y no realiza seguimiento de comportamiento ni recopilación oculta de telemetría.</string>
     <string name="legal_privacy_s3_title">3. Permisos del Sistema y Finalidad</string>
     <string name="legal_privacy_s3_body">• Notificaciones (POST_NOTIFICATIONS): mostrar recordatorios periódicos y el panel fijo opcional.\n• Alarmas Exactas (SCHEDULE_EXACT_ALARM): activar recordatorios en los horarios calculados.\n• Inicio del sistema (RECEIVE_BOOT_COMPLETED): reprogramar tus recordatorios tras reiniciar el teléfono.\n• Optimización de Batería (opcional): evitar que el sistema detenga los recordatorios en segundo plano.</string>
     <string name="legal_privacy_s4_title">4. Control y Eliminación de Tus Datos</string>
-    <string name="legal_privacy_s4_body">Tienes control total sobre tu información: puedes modificar tus datos en cualquier momento en Ajustes, exportar una copia en archivo .hds o borrar permanentemente todos los registros limpiando los datos de la app en los ajustes de Android o desinstalando Hidrate-se.</string>
+    <string name="legal_privacy_s4_body">Tienes control total sobre tu información: puedes editar datos en Ajustes, exportar una copia .hds, cerrar sesión o eliminar permanentemente tu cuenta y tu clave de cifrado en la nube (crypto-shredding) en Ajustes &gt; Cuenta y Nube, haciendo irrecuperable cualquier copia cifrada. Los datos locales pueden borrarse desde los ajustes de Android o desinstalando Hidrate-se.</string>
     <string name="legal_licenses_subtitle">Bibliotecas utilizadas en Hidrate-se</string>
     <string name="legal_license_apache_body">Copyright © %1$s.\nLicenciado bajo Apache License, Version 2.0.</string>
     <string name="legal_license_kotlin_body">Copyright © JetBrains s.r.o. y colaboradores.\nLicenciado bajo Apache License, Version 2.0.</string>
@@ -312,4 +312,23 @@
     <string name="ach_records_desc">Registraste %1$d consumos de agua en la aplicación.</string>
     <string name="fisica_agua_sensores">Física del agua con sensores</string>
     <string name="fisica_agua_sensores_desc">Reacciona a la inclinación y movimiento del dispositivo en el inicio</string>
+
+    <!-- Cloud Account (Wave 1) -->
+    <string name="conta_e_nuvem">Cuenta y Nube</string>
+    <string name="conta_modo_local_titulo">Modo Local (Sin conexión)</string>
+    <string name="conta_modo_local_desc">Inicia sesión con Google (opcional) para proteger tus datos con una clave exclusiva de cifrado y preparar la nube y amigos.</string>
+    <string name="conta_conectada_status">Conectado</string>
+    <string name="conta_id_publico">ID público: %1$s</string>
+    <string name="entrar_com_google">Iniciar sesión con Google</string>
+    <string name="sair_da_conta">Cerrar sesión</string>
+    <string name="excluir_conta_nuvem">Eliminar cuenta y clave en la nube</string>
+    <string name="conta_conectada_sucesso">Conectado como %1$s</string>
+    <string name="conta_desconectada_sucesso">Sesión cerrada. Tus datos locales siguen en este dispositivo.</string>
+    <string name="conta_erro_autenticacao">No se pudo iniciar sesión: %1$s</string>
+    <string name="excluir_conta_dialog_titulo">¿Eliminar cuenta y datos en la nube?</string>
+    <string name="excluir_conta_dialog_msg">Esto destruye permanentemente tu clave de cifrado (crypto-shredding) y elimina tu cuenta y registros en la nube. Tus datos locales en este teléfono permanecen intactos.</string>
+    <string name="excluir_conta_confirmar">Eliminar permanentemente</string>
+    <string name="excluir_conta_sucesso">Cuenta en la nube y clave de cifrado eliminadas permanentemente.</string>
+    <string name="excluir_conta_relogin">Por seguridad, cierra sesión y vuelve a entrar antes de eliminar tu cuenta en la nube.</string>
+    <string name="excluir_conta_erro">No se pudo eliminar la cuenta en la nube: %1$s</string>
 </resources>
