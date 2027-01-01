@@ -194,6 +194,12 @@ class SettingsActivity : AppCompatActivity() {
                 }
             }
         }
+
+        binding.switchWaterSensorPhysics.isChecked =
+            com.mathamorim.hidratese.util.WaterPhysicsPrefs.isEnabled(this)
+        binding.switchWaterSensorPhysics.setOnCheckedChangeListener { _, isChecked ->
+            com.mathamorim.hidratese.util.WaterPhysicsPrefs.setEnabled(this, isChecked)
+        }
     }
 
     override fun onResume() {

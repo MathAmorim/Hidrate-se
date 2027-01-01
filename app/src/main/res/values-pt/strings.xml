@@ -310,4 +310,6 @@
     <string name="ach_goals_met_desc">Bateu a meta %1$d vezes.</string>
     <string name="ach_records_base_title">Colecionador de Goles</string>
     <string name="ach_records_desc">Registrou %1$d consumos de água no aplicativo.</string>
+    <string name="fisica_agua_sensores">Física da água com sensores</string>
+    <string name="fisica_agua_sensores_desc">Reage à inclinação e movimento do aparelho na tela inicial</string>
 </resources>

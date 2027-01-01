@@ -83,6 +83,7 @@ class WaterWaveView @JvmOverloads constructor(
     private val waveLightColor: Int = 0xFF22D3EE.toInt()
     private val waveDarkColor: Int = 0xFF0E7490.toInt()
     private var waveIsLightMode: Boolean = false
+    private val physicsEngine = WaterPhysicsEngine()
 
     fun setLightMode(isLightMode: Boolean) {
         if (waveIsLightMode == isLightMode) return
@@ -93,6 +94,26 @@ class WaterWaveView @JvmOverloads constructor(
         }
     }
 
+    fun setSensorPhysicsEnabled(enabled: Boolean) {
+        physicsEngine.setEnabled(enabled)
+        if (!enabled && !isAttachedToWindow) {
+            physicsEngine.resetImmediate()
+        }
+        invalidate()
+    }
+
+    fun onGravitySample(gx: Float, gy: Float, gz: Float) {
+        physicsEngine.onGravitySample(gx, gy, gz)
+    }
+
+    fun onLinearAccelerationSample(ax: Float, ay: Float, az: Float) {
+        physicsEngine.onLinearAcceleration(ax, ay, az)
+    }
+
+    fun onGyroscopeSample(omegaZRadPerSec: Float) {
+        physicsEngine.onGyroscopeZ(omegaZRadPerSec)
+    }
+
     private fun withAlpha(color: Int, alpha: Int): Int =
         Color.argb(alpha.coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
 
@@ -101,16 +122,17 @@ class WaterWaveView @JvmOverloads constructor(
         val backBottomAlpha = if (waveIsLightMode) 85 else 130
         val frontTopAlpha = if (waveIsLightMode) 90 else 155
         val frontBottomAlpha = if (waveIsLightMode) 125 else 200
+        val verticalPad = h * 0.25f
 
         backWavePaint.shader = LinearGradient(
-            0f, 0f, 0f, h,
+            0f, -verticalPad, 0f, h + verticalPad,
             withAlpha(waveLightColor, backTopAlpha),
             withAlpha(waveDarkColor, backBottomAlpha),
             Shader.TileMode.CLAMP
         )
 
         frontWavePaint.shader = LinearGradient(
-            0f, 0f, 0f, h,
+            0f, -verticalPad, 0f, h + verticalPad,
             withAlpha(wavePrimaryColor, frontTopAlpha),
             withAlpha(waveDarkColor, frontBottomAlpha),
             Shader.TileMode.CLAMP
@@ -208,8 +230,11 @@ class WaterWaveView @JvmOverloads constructor(
                 val dtSec = ((nowMs - lastFrameTimeMs).coerceIn(0L, 64L)) / 1000f
                 lastFrameTimeMs = nowMs
 
+                physicsEngine.step(dtSec)
+
                 // Seamless continuous phase advance (front & back at slightly different speeds)
-                val speedMultiplier = 1f + (rippleBoost * 0.85f)
+                val combinedEnergy = maxOf(rippleBoost, physicsEngine.sloshEnergy * 0.9f)
+                val speedMultiplier = 1f + (combinedEnergy * 0.85f)
                 frontPhase = (frontPhase + dtSec * 2.1f * speedMultiplier) % TWO_PI
                 backPhase = (backPhase - dtSec * 1.45f * speedMultiplier + TWO_PI) % TWO_PI
 
@@ -249,14 +274,28 @@ class WaterWaveView @JvmOverloads constructor(
         val saveCount = canvas.save()
         canvas.clipPath(clipPath)
 
+        // Attenuate tilt gently near 0% and 100% so full/empty states stay visually crisp
+        val tiltEdgeFactor = when {
+            displayedProgress > 0.94f -> ((1f - displayedProgress) / 0.06f).coerceIn(0f, 1f)
+            displayedProgress < 0.04f -> (displayedProgress / 0.04f).coerceIn(0f, 1f)
+            else -> 1f
+        }
+        val effectiveTiltDeg = physicsEngine.tiltAngleDegrees * tiltEdgeFactor
+        if (kotlin.math.abs(effectiveTiltDeg) > 0.05f) {
+            canvas.rotate(effectiveTiltDeg, w / 2f, h / 2f)
+        }
+
+        val combinedEnergy = maxOf(rippleBoost, physicsEngine.sloshEnergy * 0.9f)
         val baseWaterY = computeWaterLevelY(h, displayedProgress)
-        val baseAmplitude = computeWaveAmplitude(h, displayedProgress, rippleBoost)
+        val baseAmplitude = computeWaveAmplitude(h, displayedProgress, combinedEnergy)
+        val overscan = maxOf(w, h) * 0.45f
 
         // Back wave (slower, slightly offset in phase and height)
         buildWavePath(
             path = backWavePath,
             width = w,
             height = h,
+            overscan = overscan,
             baseY = baseWaterY - (baseAmplitude * 0.25f),
             amplitude = baseAmplitude * 0.85f,
             wavelength = w * 1.15f,
@@ -269,6 +308,7 @@ class WaterWaveView @JvmOverloads constructor(
             path = frontWavePath,
             width = w,
             height = h,
+            overscan = overscan,
             baseY = baseWaterY,
             amplitude = baseAmplitude,
             wavelength = w * 0.92f,
@@ -291,28 +331,32 @@ class WaterWaveView @JvmOverloads constructor(
         path: Path,
         width: Float,
         height: Float,
+        overscan: Float,
         baseY: Float,
         amplitude: Float,
         wavelength: Float,
         phase: Float
     ) {
         path.reset()
+        val startX = -overscan
+        val endX = width + overscan
+        val bottomY = height + overscan
         val step = (width / 40f).coerceAtLeast(4f)
         val angularFreq = TWO_PI / wavelength
 
-        var x = 0f
-        val startY = baseY + amplitude * sin(phase)
-        path.moveTo(0f, startY)
+        var x = startX
+        val startY = baseY + amplitude * sin(startX * angularFreq + phase)
+        path.moveTo(startX, startY)
 
-        while (x <= width) {
+        while (x <= endX) {
             val y = baseY + amplitude * sin(x * angularFreq + phase)
             path.lineTo(x, y)
             x += step
         }
-        val endY = baseY + amplitude * sin(width * angularFreq + phase)
-        path.lineTo(width, endY)
-        path.lineTo(width, height)
-        path.lineTo(0f, height)
+        val endY = baseY + amplitude * sin(endX * angularFreq + phase)
+        path.lineTo(endX, endY)
+        path.lineTo(endX, bottomY)
+        path.lineTo(startX, bottomY)
         path.close()
     }
 

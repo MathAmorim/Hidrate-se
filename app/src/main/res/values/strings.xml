@@ -310,4 +310,6 @@
     <string name="ach_goals_met_desc">Reached your daily goal %1$d times.</string>
     <string name="ach_records_base_title">Sip Collector</string>
     <string name="ach_records_desc">Logged %1$d water entries in the app.</string>
+    <string name="fisica_agua_sensores">Water physics with sensors</string>
+    <string name="fisica_agua_sensores_desc">Reacts to device tilt and movement on the home screen</string>
 </resources>
