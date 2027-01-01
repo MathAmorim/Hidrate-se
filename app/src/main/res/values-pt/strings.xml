@@ -348,7 +348,7 @@
     <string name="codigo_copiado">Código de amigo copiado!</string>
     <string name="compartilhar_codigo_texto">Me adicione no Hidrate-se! Meu código de amigo é %1$s 💧</string>
     <string name="amigos_compartilhar_progresso">Compartilhar meu progresso com amigos</string>
-    <string name="amigos_compartilhar_progresso_desc">Mostra apenas % do dia e sequência (nunca ml exatos ou horários)</string>
+    <string name="amigos_compartilhar_progresso_desc" formatted="false">Mostra apenas % do dia e sequência (nunca ml exatos ou horários)</string>
     <string name="amigos_compartilhar_aniversario">Avisar amigos no meu aniversário</string>
     <string name="amigos_compartilhar_aniversario_desc">Compartilha apenas dia e mês (nunca o ano ou sua idade)</string>
     <string name="adicionar_amigo">Adicionar Amigo</string>

@@ -26,7 +26,7 @@
                 android:id="@+id/tv_friend_initials"
                 android:layout_width="42dp"
                 android:layout_height="42dp"
-                android:background="@drawable/bg_badge_pill"
+                android:background="@drawable/bg_friend_avatar"
                 android:gravity="center"
                 android:textColor="@color/primary_color"
                 android:textSize="15sp"
