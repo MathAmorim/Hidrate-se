@@ -60,3 +60,19 @@ Propostas de melhorias de UX e novas funcionalidades documentadas para implement
 ### Nova Série Progressiva
 - **Colecionador de Goles (`records_count`)**: `50 / 250 / 1.000` registros salvos — `ic_bottle_colored`.
 
+---
+
+## 4. Publicação na Google Play e Lembretes de Amigos (FCM)
+
+### Publicação na Google Play
+- **Conta e declarações (responsabilidade do dono):** conta de desenvolvedor (US$25), verificação de identidade, classificação etária, segurança de dados, público-alvo e declaração de permissões. Conta pessoal nova exige teste fechado com 12+ testadores por 14 dias.
+- **Política de privacidade pública** (ex.: ) e **página web de exclusão de conta** (exigência do Play).
+- **Ficha da loja:** descrições curta/longa, ícone 512×512, gráfico 1024×500 e 2+ capturas de tela.
+- **Build de release:** keystore de release (ou Play App Signing), App Bundle  assinado, R8/minify com regras ProGuard, incremento de /, e build de loja apenas com  (sem flavor preview).
+- **Firebase:** registrar o SHA-1 de release / Play App Signing para o Login com Google funcionar na loja.
+- **CI:** workflow do GitHub Actions gerando o  assinado com segredos do repositório.
+
+### Lembrete de amigos (botão "Lembrar") desativado
+- O envio de push via FCM falha no Cloud Run com  negado: o IAM do projeto é bloqueado no Starter Tier. Hoje o botão está oculto pela flag `NUDGE_SENDING_ENABLED = false` em `FriendsActivity`.
+- **Caminho A:** fazer upgrade do plano e conceder `roles/firebasecloudmessaging.admin` à conta de serviço do Cloud Run; depois ativar a flag (sem mudar o servidor).
+- **Caminho B (gratuito):** o servidor grava o lembrete no Firestore e o app do amigo consulta em segundo plano via WorkManager (~15 min de atraso) e exibe a notificação.
