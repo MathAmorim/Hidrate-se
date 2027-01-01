@@ -29,8 +29,10 @@ class NotificationHelper(context: Context) {
     companion object {
         const val CHANNEL_ID = "water_reminder_channel"
         const val PERMANENT_CHANNEL_ID = "water_permanent_channel"
+        const val FRIEND_NUDGE_CHANNEL_ID = "friend_nudge_channel"
         const val NOTIFICATION_ID = 1001
         const val PERMANENT_NOTIFICATION_ID = 2002
+        const val FRIEND_NUDGE_NOTIFICATION_ID = 3003
         private const val GROUP_KEY_HYDRATION = "com.mathamorim.hidratese.HYDRATION_GROUP"
         private const val GROUP_SUMMARY_NOTIFICATION_ID = 1000
 
@@ -47,6 +49,7 @@ class NotificationHelper(context: Context) {
         private const val COLOR_GOAL_MET = 0xFF10B981.toInt()
         private const val REMINDER_ACTION_REQUEST_OFFSET = 210
         private const val PERMANENT_ACTION_REQUEST_OFFSET = 220
+        private const val FRIEND_NUDGE_ACTION_REQUEST_OFFSET = 230
 
         internal fun resolveActiveWindow(
             nowMillis: Long,
@@ -80,10 +83,21 @@ class NotificationHelper(context: Context) {
                 setShowBadge(false)
             }
 
+            val friendName = context.getString(R.string.notif_channel_friends_name)
+            val friendDesc = context.getString(R.string.notif_channel_friends_desc)
+            val friendChannel = NotificationChannel(
+                FRIEND_NUDGE_CHANNEL_ID,
+                friendName,
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = friendDesc
+            }
+
             val notificationManager: NotificationManager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
             notificationManager.createNotificationChannel(permChannel)
+            notificationManager.createNotificationChannel(friendChannel)
         }
     }
 
@@ -558,6 +572,47 @@ class NotificationHelper(context: Context) {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+    }
+
+    fun showFriendNudgeNotification(fromName: String, reason: String) {
+        if (!checkPermissions()) return
+        val accentColor = ThemeManager.getAccentPalette(context).primaryColor
+        val title = if (reason == "inactive") {
+            context.getString(R.string.notif_amigo_inativo_titulo, fromName)
+        } else {
+            context.getString(R.string.notif_amigo_calor_titulo, fromName)
+        }
+        val body = if (reason == "inactive") {
+            context.getString(R.string.notif_amigo_inativo_texto)
+        } else {
+            context.getString(R.string.notif_amigo_calor_texto)
+        }
+
+        val builder = NotificationCompat.Builder(context, FRIEND_NUDGE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_droplet)
+            .setColor(accentColor)
+            .setLargeIcon(renderVectorToBitmap(R.drawable.ic_friends_colored))
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCategory(NotificationCompat.CATEGORY_SOCIAL)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setGroup(GROUP_KEY_HYDRATION)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+            .setContentIntent(createOpenMainPendingIntent())
+            .setAutoCancel(true)
+
+        addConfiguredQuickActions(builder, FRIEND_NUDGE_ACTION_REQUEST_OFFSET)
+
+        try {
+            with(NotificationManagerCompat.from(context)) {
+                notify(FRIEND_NUDGE_NOTIFICATION_ID, builder.build())
+            }
+            postGroupSummaryNotification(accentColor)
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+        }
     }
 
     private fun renderVectorToBitmap(@DrawableRes drawableRes: Int, sizeDp: Int = 48): Bitmap? {

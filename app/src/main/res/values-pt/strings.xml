@@ -374,4 +374,29 @@
     <string name="remover_amigo_titulo">Remover amigo?</string>
     <string name="remover_amigo_msg">Remover %1$s da sua lista de amigos? Vocês deixarão de ver o progresso um do outro.</string>
     <string name="remover">Remover</string>
+
+    <!-- Onda 4: Links de Convite & Lembretes de Amigos -->
+    <string name="notif_channel_friends_name">Lembretes de Amigos</string>
+    <string name="notif_channel_friends_desc">Lembretes amigáveis de hidratação enviados pelos seus amigos</string>
+    <string name="notif_amigo_calor_titulo">☀️ %1$s lembrou você de beber água!</string>
+    <string name="notif_amigo_calor_texto">O dia está quente! Aproveite para tomar um copo de água agora.</string>
+    <string name="notif_amigo_inativo_titulo">💧 %1$s mandou um lembrete de hidratação!</string>
+    <string name="notif_amigo_inativo_texto">Faz um tempinho desde o último gole. Que tal beber um pouco de água?</string>
+    <string name="amigos_receber_lembretes">Receber lembretes de amigos</string>
+    <string name="amigos_receber_lembretes_desc">Permite que amigos enviem lembretes amigáveis no seu horário acordado (máx. 1 a cada 3h por amigo).</string>
+    <string name="amigo_dica_hidratar">💧 Hora de hidratar</string>
+    <string name="amigo_lembrar_btn">💧 Lembrar</string>
+    <string name="amigo_lembrar_titulo">Lembrar %1$s de beber água</string>
+    <string name="amigo_lembrar_opcao_calor">☀️ Dia quente — lembrar de hidratar</string>
+    <string name="amigo_lembrar_opcao_inativo">💧 Lembrete amigável — tempo sem beber</string>
+    <string name="amigo_lembrete_enviado">Lembrete enviado para %1$s!</string>
+    <string name="amigo_lembrete_cooldown">Aguarde %1$d min para enviar outro lembrete a este amigo.</string>
+    <string name="amigo_lembrete_dormindo">Este amigo está fora do horário acordado no momento.</string>
+    <string name="amigo_lembrete_meta_batida">Este amigo já bateu a meta de hidratação hoje!</string>
+    <string name="amigo_lembrete_hidratado_recente">Este amigo bebeu água recentemente. Tente mais tarde!</string>
+    <string name="amigo_lembrete_desativado">Este amigo desativou o recebimento de lembretes.</string>
+    <string name="amigo_lembrete_sem_dispositivo">Este amigo ainda não tem um dispositivo ativo para notificações.</string>
+    <string name="convite_link_titulo">Convite de amigo detectado</string>
+    <string name="convite_link_msg">Deseja enviar um pedido de amizade para o código %1$s?</string>
+    <string name="compartilhar_codigo_link_texto">Me adicione no Hidrate-se! Use o código %1$s ou toque no link: %2$s</string>
 </resources>

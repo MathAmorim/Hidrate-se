@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.mathamorim.hidratese.cloud.AuthManager
 import com.mathamorim.hidratese.cloud.CloudAccountPrefs
+import com.mathamorim.hidratese.cloud.FriendNudgeClient
 import com.mathamorim.hidratese.cloud.FriendRepository
 import com.mathamorim.hidratese.cloud.FriendStatusFormatter
 import com.mathamorim.hidratese.databinding.ActivityFriendsBinding
@@ -27,6 +28,7 @@ class FriendsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityFriendsBinding
     private var currentFriendCode: String = ""
     private var suppressSwitchCallbacks = false
+    private var pendingInviteCode: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeManager.applyAccentOverlay(this)
@@ -47,11 +49,42 @@ class FriendsActivity : AppCompatActivity() {
 
         applyAccentStyling()
         setupListeners()
+        captureInviteDeepLink(intent)
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureInviteDeepLink(intent)
+        if (AuthManager.isSignedIn()) {
+            consumePendingInviteIfReady()
+        }
     }
 
     override fun onResume() {
         super.onResume()
         refreshScreen()
+    }
+
+    private fun captureInviteDeepLink(intent: Intent?) {
+        val code = FriendNudgeClient.extractInviteCodeFromUri(intent?.dataString)
+        if (!code.isNullOrBlank()) {
+            pendingInviteCode = code
+        }
+    }
+
+    private fun consumePendingInviteIfReady() {
+        val code = pendingInviteCode ?: return
+        pendingInviteCode = null
+        binding.etFriendCode.setText(code)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.convite_link_titulo)
+            .setMessage(getString(R.string.convite_link_msg, code))
+            .setNegativeButton(R.string.cancelar, null)
+            .setPositiveButton(R.string.enviar_convite) { _, _ ->
+                sendFriendRequest(code)
+            }
+            .show()
     }
 
     private fun applyAccentStyling() {
@@ -78,9 +111,13 @@ class FriendsActivity : AppCompatActivity() {
 
         binding.btnShareCode.setOnClickListener {
             if (currentFriendCode.isBlank()) return@setOnClickListener
+            val inviteUrl = FriendNudgeClient.buildInviteUrl(currentFriendCode)
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, getString(R.string.compartilhar_codigo_texto, currentFriendCode))
+                putExtra(
+                    Intent.EXTRA_TEXT,
+                    getString(R.string.compartilhar_codigo_link_texto, currentFriendCode, inviteUrl)
+                )
             }
             startActivity(Intent.createChooser(shareIntent, getString(R.string.compartilhar_codigo)))
         }
@@ -101,34 +138,46 @@ class FriendsActivity : AppCompatActivity() {
             }
         }
 
+        binding.switchReceiveNudges.setOnCheckedChangeListener { _, isChecked ->
+            if (suppressSwitchCallbacks) return@setOnCheckedChangeListener
+            CloudAccountPrefs.setReceiveFriendNudgesEnabled(this, isChecked)
+            lifecycleScope.launch {
+                FriendRepository.publishDailyStatusIfSignedIn(this@FriendsActivity)
+            }
+        }
+
         binding.btnSendRequest.setOnClickListener {
             val code = binding.etFriendCode.text?.toString().orEmpty()
-            setLoading(true)
-            lifecycleScope.launch {
-                when (val result = FriendRepository.sendFriendRequestByCode(this@FriendsActivity, code)) {
-                    is FriendRepository.ActionResult.Success -> {
-                        binding.etFriendCode.setText("")
-                        Toast.makeText(this@FriendsActivity, getString(R.string.convite_enviado), Toast.LENGTH_SHORT).show()
-                        loadSignedInData()
-                    }
-                    is FriendRepository.ActionResult.Error -> {
-                        val msg = when (result.reason) {
-                            FriendRepository.ErrorReason.INVALID_CODE -> getString(R.string.erro_codigo_invalido)
-                            FriendRepository.ErrorReason.CODE_NOT_FOUND -> getString(R.string.erro_codigo_nao_encontrado)
-                            FriendRepository.ErrorReason.CANNOT_ADD_SELF -> getString(R.string.erro_adicionar_si_mesmo)
-                            FriendRepository.ErrorReason.ALREADY_FRIENDS -> getString(R.string.erro_ja_sao_amigos)
-                            FriendRepository.ErrorReason.NOT_SIGNED_IN -> getString(R.string.amigos_login_titulo)
-                            FriendRepository.ErrorReason.GENERIC -> getString(R.string.erro_amigos_generico, result.detail)
-                        }
-                        Toast.makeText(this@FriendsActivity, msg, Toast.LENGTH_LONG).show()
-                        setLoading(false)
-                    }
-                }
-            }
+            sendFriendRequest(code)
         }
 
         binding.btnRefreshFriends.setOnClickListener {
             refreshScreen()
+        }
+    }
+
+    private fun sendFriendRequest(code: String) {
+        setLoading(true)
+        lifecycleScope.launch {
+            when (val result = FriendRepository.sendFriendRequestByCode(this@FriendsActivity, code)) {
+                is FriendRepository.ActionResult.Success -> {
+                    binding.etFriendCode.setText("")
+                    Toast.makeText(this@FriendsActivity, getString(R.string.convite_enviado), Toast.LENGTH_SHORT).show()
+                    loadSignedInData()
+                }
+                is FriendRepository.ActionResult.Error -> {
+                    val msg = when (result.reason) {
+                        FriendRepository.ErrorReason.INVALID_CODE -> getString(R.string.erro_codigo_invalido)
+                        FriendRepository.ErrorReason.CODE_NOT_FOUND -> getString(R.string.erro_codigo_nao_encontrado)
+                        FriendRepository.ErrorReason.CANNOT_ADD_SELF -> getString(R.string.erro_adicionar_si_mesmo)
+                        FriendRepository.ErrorReason.ALREADY_FRIENDS -> getString(R.string.erro_ja_sao_amigos)
+                        FriendRepository.ErrorReason.NOT_SIGNED_IN -> getString(R.string.amigos_login_titulo)
+                        FriendRepository.ErrorReason.GENERIC -> getString(R.string.erro_amigos_generico, result.detail)
+                    }
+                    Toast.makeText(this@FriendsActivity, msg, Toast.LENGTH_LONG).show()
+                    setLoading(false)
+                }
+            }
         }
     }
 
@@ -142,6 +191,7 @@ class FriendsActivity : AppCompatActivity() {
         binding.cardSignedOut.visibility = View.GONE
         binding.layoutSignedIn.visibility = View.VISIBLE
         loadSignedInData()
+        consumePendingInviteIfReady()
     }
 
     private fun loadSignedInData() {
@@ -169,6 +219,7 @@ class FriendsActivity : AppCompatActivity() {
         suppressSwitchCallbacks = true
         binding.switchShareProgress.isChecked = data.sharingEnabled
         binding.switchShareBirthday.isChecked = data.shareBirthday
+        binding.switchReceiveNudges.isChecked = data.receiveFriendNudges
         suppressSwitchCallbacks = false
 
         // Incoming requests
@@ -227,10 +278,12 @@ class FriendsActivity : AppCompatActivity() {
 
         if (!friend.isSharingEnabled) {
             item.tvFriendStatusLine.text = getString(R.string.amigo_progresso_pausado)
+            item.tvFriendNudgeHint.visibility = View.GONE
             item.tvFriendPercent.text = "—"
             item.tvFriendPercent.setTextColor(getColor(R.color.text_tertiary))
             item.progressFriendToday.progress = 0
             item.progressFriendToday.visibility = View.GONE
+            item.btnNudgeFriend.visibility = View.GONE
         } else {
             val activeColor = if (friend.effectiveGoalMet) COLOR_GOAL_MET else accentColor
             val streakLabel = getString(R.string.amigo_streak_dias, friend.currentStreak)
@@ -239,11 +292,21 @@ class FriendsActivity : AppCompatActivity() {
             } else {
                 streakLabel
             }
+            item.tvFriendNudgeHint.visibility = if (friend.inactiveHint) View.VISIBLE else View.GONE
+            item.tvFriendNudgeHint.setTextColor(accentColor)
             item.tvFriendPercent.text = "${friend.effectivePercent}%"
             item.tvFriendPercent.setTextColor(activeColor)
             item.progressFriendToday.visibility = View.VISIBLE
             item.progressFriendToday.progress = friend.effectivePercent.coerceIn(0, 100)
             item.progressFriendToday.progressTintList = ColorStateList.valueOf(activeColor)
+
+            // Envio de lembretes desativado: o FCM exige permissão de IAM indisponível no Starter Tier.
+            val canNudge = NUDGE_SENDING_ENABLED && friend.allowFriendNudges && !friend.effectiveGoalMet
+            item.btnNudgeFriend.visibility = if (canNudge) View.VISIBLE else View.GONE
+            item.btnNudgeFriend.setTextColor(accentColor)
+            item.btnNudgeFriend.setOnClickListener {
+                showNudgeDialog(friend)
+            }
         }
 
         item.btnRemoveFriend.setOnClickListener {
@@ -264,6 +327,52 @@ class FriendsActivity : AppCompatActivity() {
         binding.containerFriends.addView(item.root)
     }
 
+    private fun showNudgeDialog(friend: FriendStatusFormatter.DisplayStatus) {
+        val options = arrayOf(
+            getString(R.string.amigo_lembrar_opcao_calor),
+            getString(R.string.amigo_lembrar_opcao_inativo)
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.amigo_lembrar_titulo, friend.displayName))
+            .setItems(options) { _, which ->
+                val reason = if (which == 0) {
+                    FriendNudgeClient.REASON_HOT_WEATHER
+                } else {
+                    FriendNudgeClient.REASON_INACTIVE
+                }
+                sendFriendNudge(friend, reason)
+            }
+            .setNegativeButton(R.string.cancelar, null)
+            .show()
+    }
+
+    private fun sendFriendNudge(friend: FriendStatusFormatter.DisplayStatus, reason: String) {
+        setLoading(true)
+        lifecycleScope.launch {
+            val result = FriendNudgeClient.sendNudge(friend.publicUuid, reason)
+            val msg = when (result) {
+                is FriendNudgeClient.SendResult.Sent ->
+                    getString(R.string.amigo_lembrete_enviado, friend.displayName)
+                is FriendNudgeClient.SendResult.CooldownActive ->
+                    getString(R.string.amigo_lembrete_cooldown, result.retryAfterMinutes)
+                is FriendNudgeClient.SendResult.RecipientSleeping ->
+                    getString(R.string.amigo_lembrete_dormindo)
+                is FriendNudgeClient.SendResult.GoalAlreadyMet ->
+                    getString(R.string.amigo_lembrete_meta_batida)
+                is FriendNudgeClient.SendResult.RecentlyHydrated ->
+                    getString(R.string.amigo_lembrete_hidratado_recente)
+                is FriendNudgeClient.SendResult.NudgesDisabled ->
+                    getString(R.string.amigo_lembrete_desativado)
+                is FriendNudgeClient.SendResult.NoDeviceToken ->
+                    getString(R.string.amigo_lembrete_sem_dispositivo)
+                is FriendNudgeClient.SendResult.Error ->
+                    getString(R.string.erro_amigos_generico, result.detail)
+            }
+            Toast.makeText(this@FriendsActivity, msg, Toast.LENGTH_LONG).show()
+            setLoading(false)
+        }
+    }
+
     private fun setLoading(loading: Boolean) {
         binding.progressFriends.visibility = if (loading) View.VISIBLE else View.GONE
         binding.btnSendRequest.isEnabled = !loading
@@ -272,5 +381,6 @@ class FriendsActivity : AppCompatActivity() {
 
     companion object {
         private const val COLOR_GOAL_MET = 0xFF10B981.toInt()
+        private const val NUDGE_SENDING_ENABLED = false
     }
 }

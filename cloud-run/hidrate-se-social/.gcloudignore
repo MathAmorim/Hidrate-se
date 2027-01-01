@@ -1,0 +1,11 @@
+.git/
+.gitignore
+.env
+.env.*
+test/
+*.log
+*.map
+*.d.ts
+*.tsbuildinfo
+node_modules/.cache/
+coverage/

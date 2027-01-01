@@ -29,6 +29,7 @@ object FriendRepository {
         val myFriendCode: String,
         val sharingEnabled: Boolean,
         val shareBirthday: Boolean,
+        val receiveFriendNudges: Boolean,
         val incomingRequests: List<IncomingRequest>,
         val friends: List<FriendStatusFormatter.DisplayStatus>
     )
@@ -98,6 +99,7 @@ object FriendRepository {
 
             val sharingEnabled = CloudAccountPrefs.isSharingEnabled(appContext)
             val shareBirthday = CloudAccountPrefs.isShareBirthdayEnabled(appContext)
+            val receiveNudges = CloudAccountPrefs.isReceiveFriendNudgesEnabled(appContext)
             val birthdayDayMonth = if (shareBirthday && user != null && user.birthDate > 0L) {
                 FriendStatusFormatter.extractDayMonth(user.birthDate)
             } else {
@@ -107,6 +109,7 @@ object FriendRepository {
             val displayName = (user?.name?.takeIf { it.isNotBlank() }
                 ?: fbUser.displayName?.takeIf { it.isNotBlank() }
                 ?: "Hidrate-se").take(60)
+            val nowMs = System.currentTimeMillis()
 
             val payload = mapOf(
                 "publicUuid" to publicUuid,
@@ -119,9 +122,35 @@ object FriendRepository {
                 "sharingEnabled" to sharingEnabled,
                 "shareBirthday" to shareBirthday,
                 "birthdayDayMonth" to birthdayDayMonth,
-                "updatedAt" to System.currentTimeMillis()
+                "allowFriendNudges" to (sharingEnabled && receiveNudges),
+                "updatedAt" to nowMs
             )
             profileRef.set(payload).await()
+
+            // Private server-only nudge metadata (never readable by friends)
+            val lastDrinkAt = todayRecords.maxOfOrNull { it.timestamp } ?: 0L
+            val wakeUpMinutes = FriendStatusFormatter.parseTimeToMinutes(user?.wakeUpTime, 8 * 60)
+            val sleepMinutes = FriendStatusFormatter.parseTimeToMinutes(user?.sleepTime, 22 * 60)
+            val utcOffsetMinutes = (java.util.TimeZone.getDefault().getOffset(nowMs) / 60_000)
+                .coerceIn(-720, 840)
+
+            runCatching {
+                firestore.collection(CloudConstants.COLLECTION_NUDGE_SETTINGS)
+                    .document(publicUuid)
+                    .set(
+                        mapOf(
+                            "publicUuid" to publicUuid,
+                            "lastDrinkAt" to lastDrinkAt,
+                            "wakeUpMinutes" to wakeUpMinutes,
+                            "sleepMinutes" to sleepMinutes,
+                            "utcOffsetMinutes" to utcOffsetMinutes,
+                            "allowFriendNudges" to (sharingEnabled && receiveNudges),
+                            "updatedAt" to nowMs
+                        )
+                    ).await()
+            }.onFailure { Log.w(TAG, "Failed to update private nudge settings", it) }
+
+            FriendNudgeClient.registerFcmTokenIfSignedIn(appContext)
             publicUuid to friendCode
         }
 
@@ -196,26 +225,43 @@ object FriendRepository {
 
             val today = DateUtils.getCurrentDate()
             val profilesCol = firestore.collection(CloudConstants.COLLECTION_FRIEND_PROFILES)
-            val friendStatuses = mutableListOf<FriendStatusFormatter.DisplayStatus>()
+            val rawProfiles = mutableListOf<FriendStatusFormatter.RawFriendProfile>()
 
             for (doc in friendsSnap.documents) {
                 val friendUuid = doc.getString("friendPublicUuid") ?: doc.id
                 val profileSnap = runCatching { profilesCol.document(friendUuid).get().await() }.getOrNull()
                 if (profileSnap == null || !profileSnap.exists()) continue
 
-                val raw = FriendStatusFormatter.RawFriendProfile(
-                    publicUuid = friendUuid,
-                    displayName = profileSnap.getString("displayName") ?: "Hidrate-se",
-                    friendCode = profileSnap.getString("friendCode") ?: "",
-                    todayDate = profileSnap.getString("todayDate") ?: "",
-                    todayPercent = (profileSnap.getLong("todayPercent") ?: 0L).toInt(),
-                    todayGoalMet = profileSnap.getBoolean("todayGoalMet") ?: false,
-                    currentStreak = (profileSnap.getLong("currentStreak") ?: 0L).toInt(),
-                    sharingEnabled = profileSnap.getBoolean("sharingEnabled") ?: true,
-                    shareBirthday = profileSnap.getBoolean("shareBirthday") ?: false,
-                    birthdayDayMonth = profileSnap.getString("birthdayDayMonth") ?: ""
+                rawProfiles.add(
+                    FriendStatusFormatter.RawFriendProfile(
+                        publicUuid = friendUuid,
+                        displayName = profileSnap.getString("displayName") ?: "Hidrate-se",
+                        friendCode = profileSnap.getString("friendCode") ?: "",
+                        todayDate = profileSnap.getString("todayDate") ?: "",
+                        todayPercent = (profileSnap.getLong("todayPercent") ?: 0L).toInt(),
+                        todayGoalMet = profileSnap.getBoolean("todayGoalMet") ?: false,
+                        currentStreak = (profileSnap.getLong("currentStreak") ?: 0L).toInt(),
+                        sharingEnabled = profileSnap.getBoolean("sharingEnabled") ?: true,
+                        shareBirthday = profileSnap.getBoolean("shareBirthday") ?: false,
+                        birthdayDayMonth = profileSnap.getString("birthdayDayMonth") ?: "",
+                        allowFriendNudges = profileSnap.getBoolean("allowFriendNudges") ?: true
+                    )
                 )
-                friendStatuses.add(FriendStatusFormatter.format(raw, today))
+            }
+
+            val nudgeHints = FriendNudgeClient.fetchNudgeHints(rawProfiles.map { it.publicUuid })
+            val friendStatuses = rawProfiles.map { raw ->
+                val hint = nudgeHints[raw.publicUuid]
+                val effectiveProfile = if (hint != null) {
+                    raw.copy(allowFriendNudges = raw.allowFriendNudges && hint.allowFriendNudges)
+                } else {
+                    raw
+                }
+                FriendStatusFormatter.format(
+                    profile = effectiveProfile,
+                    currentDateDdMmYyyy = today,
+                    inactiveHint = hint?.inactiveHint == true
+                )
             }
 
             val sortedFriends = friendStatuses.sortedWith(
@@ -230,6 +276,7 @@ object FriendRepository {
                 myFriendCode = myFriendCode,
                 sharingEnabled = CloudAccountPrefs.isSharingEnabled(appContext),
                 shareBirthday = CloudAccountPrefs.isShareBirthdayEnabled(appContext),
+                receiveFriendNudges = CloudAccountPrefs.isReceiveFriendNudgesEnabled(appContext),
                 incomingRequests = incoming,
                 friends = sortedFriends
             )
@@ -441,6 +488,18 @@ object FriendRepository {
                 }
             }
 
+            runCatching {
+                firestore.collection(CloudConstants.COLLECTION_NUDGE_SETTINGS)
+                    .document(publicUuid)
+                    .delete()
+                    .await()
+            }
+            runCatching {
+                firestore.collection(CloudConstants.COLLECTION_FCM_TOKENS)
+                    .document(publicUuid)
+                    .delete()
+                    .await()
+            }
             runCatching { profileRef.delete().await() }
         }
     }

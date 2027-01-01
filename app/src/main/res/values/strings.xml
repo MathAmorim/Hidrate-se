@@ -374,4 +374,29 @@
     <string name="remover_amigo_titulo">Remove friend?</string>
     <string name="remover_amigo_msg">Remove %1$s from your friends list? You will both stop seeing each other\'s progress.</string>
     <string name="remover">Remove</string>
+
+    <!-- Wave 4: Cloud Run Invite Links & Smart Friend Nudges -->
+    <string name="notif_channel_friends_name">Friend Reminders</string>
+    <string name="notif_channel_friends_desc">Friendly hydration reminders sent by your friends</string>
+    <string name="notif_amigo_calor_titulo">☀️ %1$s reminded you to hydrate!</string>
+    <string name="notif_amigo_calor_texto">It\'s warm today! Take a moment to drink a glass of water.</string>
+    <string name="notif_amigo_inativo_titulo">💧 %1$s sent a hydration reminder!</string>
+    <string name="notif_amigo_inativo_texto">It\'s been a while since your last sip. How about some water now?</string>
+    <string name="amigos_receber_lembretes">Receive friend reminders</string>
+    <string name="amigos_receber_lembretes_desc">Allows friends to send friendly water reminders during your awake hours (max once every 3h per friend).</string>
+    <string name="amigo_dica_hidratar">💧 Time to hydrate</string>
+    <string name="amigo_lembrar_btn">💧 Remind</string>
+    <string name="amigo_lembrar_titulo">Remind %1$s to drink water</string>
+    <string name="amigo_lembrar_opcao_calor">☀️ Hot day — remind to hydrate</string>
+    <string name="amigo_lembrar_opcao_inativo">💧 Friendly reminder — been a while</string>
+    <string name="amigo_lembrete_enviado">Reminder sent to %1$s!</string>
+    <string name="amigo_lembrete_cooldown">Wait %1$d min before reminding this friend again.</string>
+    <string name="amigo_lembrete_dormindo">This friend is currently outside their awake hours.</string>
+    <string name="amigo_lembrete_meta_batida">This friend has already met today\'s hydration goal!</string>
+    <string name="amigo_lembrete_hidratado_recente">This friend hydrated recently. Try again later!</string>
+    <string name="amigo_lembrete_desativado">This friend has turned off friend reminders.</string>
+    <string name="amigo_lembrete_sem_dispositivo">No active device registered to receive push notifications yet.</string>
+    <string name="convite_link_titulo">Friend invite detected</string>
+    <string name="convite_link_msg">Do you want to send a friend request to code %1$s?</string>
+    <string name="compartilhar_codigo_link_texto">Add me on Hidrate-se! Use code %1$s or tap this link: %2$s</string>
 </resources>
