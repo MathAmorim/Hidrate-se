@@ -297,7 +297,15 @@ app.post('/api/nudge', async (req, res) => {
     }
 
     if (multicastResult.successCount === 0) {
-      return res.status(404).json({ error: 'NO_DEVICE_TOKEN' });
+      multicastResult.responses.forEach((resp) => {
+        if (!resp.success) {
+          console.error('FCM send failed', resp.error?.code, resp.error?.message);
+        }
+      });
+      if (invalidTokens.length === rawTokens.length) {
+        return res.status(404).json({ error: 'NO_DEVICE_TOKEN' });
+      }
+      return res.status(502).json({ error: 'FCM_SEND_FAILED' });
     }
 
     // 7. Persist anti-spam cooldown

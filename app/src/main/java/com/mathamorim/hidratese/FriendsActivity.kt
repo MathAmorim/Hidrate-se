@@ -300,7 +300,8 @@ class FriendsActivity : AppCompatActivity() {
             item.progressFriendToday.progress = friend.effectivePercent.coerceIn(0, 100)
             item.progressFriendToday.progressTintList = ColorStateList.valueOf(activeColor)
 
-            val canNudge = friend.allowFriendNudges && !friend.effectiveGoalMet
+            // Envio de lembretes desativado: o FCM exige permissão de IAM indisponível no Starter Tier.
+            val canNudge = NUDGE_SENDING_ENABLED && friend.allowFriendNudges && !friend.effectiveGoalMet
             item.btnNudgeFriend.visibility = if (canNudge) View.VISIBLE else View.GONE
             item.btnNudgeFriend.setTextColor(accentColor)
             item.btnNudgeFriend.setOnClickListener {
@@ -380,5 +381,6 @@ class FriendsActivity : AppCompatActivity() {
 
     companion object {
         private const val COLOR_GOAL_MET = 0xFF10B981.toInt()
+        private const val NUDGE_SENDING_ENABLED = false
     }
 }
