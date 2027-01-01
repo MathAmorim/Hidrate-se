@@ -575,7 +575,7 @@ class NotificationHelper(context: Context) {
     }
 
     fun showFriendNudgeNotification(fromName: String, reason: String) {
-        if (!hasNotificationPermission()) return
+        if (!checkPermissions()) return
         val accentColor = ThemeManager.getAccentPalette(context).primaryColor
         val title = if (reason == "inactive") {
             context.getString(R.string.notif_amigo_inativo_titulo, fromName)

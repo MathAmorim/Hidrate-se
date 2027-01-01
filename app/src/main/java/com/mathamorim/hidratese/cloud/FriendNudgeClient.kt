@@ -47,7 +47,8 @@ object FriendNudgeClient {
 
     fun buildInviteUrl(friendCode: String): String {
         val base = BuildConfig.SOCIAL_API_BASE_URL.trimEnd('/')
-        return "$base/invite/${FriendCodeGenerator.normalize(friendCode)}"
+        val normalized = FriendCodeGenerator.normalizeOrNull(friendCode) ?: friendCode.trim().uppercase()
+        return "$base/invite/$normalized"
     }
 
     /**
@@ -64,8 +65,7 @@ object FriendNudgeClient {
             lower.contains("/invite/") -> cleaned.substringAfterLast("/invite/")
             else -> return null
         }.trim('/')
-        val normalized = FriendCodeGenerator.normalize(candidate)
-        return normalized.takeIf { FriendCodeGenerator.isValid(it) }
+        return FriendCodeGenerator.normalizeOrNull(candidate)
     }
 
     suspend fun registerFcmTokenIfSignedIn(context: Context, explicitToken: String? = null) =
