@@ -24,3 +24,6 @@ app/build/
 # Keystore files
 *.jks
 *.keystore
+
+# Node dependencies (Cloud Run local packaging)
+node_modules/

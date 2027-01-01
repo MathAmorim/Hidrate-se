@@ -19,6 +19,7 @@ object CloudAccountPrefs {
     private const val KEY_FRIEND_CODE = "friend_code"
     private const val KEY_SHARING_ENABLED = "friends_sharing_enabled"
     private const val KEY_SHARE_BIRTHDAY = "friends_share_birthday"
+    private const val KEY_RECEIVE_FRIEND_NUDGES = "friends_receive_nudges"
     private const val KEY_PUBLIC_OWNER_LOCK_ENSURED = "public_owner_lock_ensured"
 
     fun getPublicUuid(context: Context): String? =
@@ -58,6 +59,13 @@ object CloudAccountPrefs {
 
     fun setShareBirthdayEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_SHARE_BIRTHDAY, enabled).apply()
+    }
+
+    fun isReceiveFriendNudgesEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_RECEIVE_FRIEND_NUDGES, true)
+
+    fun setReceiveFriendNudgesEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_RECEIVE_FRIEND_NUDGES, enabled).apply()
     }
 
     fun isPublicOwnerLockEnsured(context: Context): Boolean =

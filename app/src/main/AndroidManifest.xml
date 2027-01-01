@@ -55,7 +55,35 @@
             android:theme="@style/Theme.Hidratese" />
         <activity
             android:name=".FriendsActivity"
-            android:theme="@style/Theme.Hidratese" />
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Hidratese">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="hidratese"
+                    android:host="invite" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="hidratese.cloud.run"
+                    android:pathPrefix="/invite/" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".cloud.HidrateSeMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
             
         <receiver android:name=".receiver.NotificationReceiver"
             android:exported="true">

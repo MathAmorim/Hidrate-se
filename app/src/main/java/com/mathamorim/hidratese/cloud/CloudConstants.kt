@@ -13,4 +13,6 @@ object CloudConstants {
     const val COLLECTION_FRIEND_REQUESTS = "friend_requests"
     const val COLLECTION_FRIENDSHIPS = "friendships"
     const val SUBCOLLECTION_FRIENDS = "friends"
+    const val COLLECTION_NUDGE_SETTINGS = "nudge_settings"
+    const val COLLECTION_FCM_TOKENS = "fcm_tokens"
 }

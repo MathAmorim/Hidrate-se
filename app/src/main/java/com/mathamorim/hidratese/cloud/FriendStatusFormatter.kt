@@ -22,7 +22,8 @@ object FriendStatusFormatter {
         val currentStreak: Int,
         val sharingEnabled: Boolean,
         val shareBirthday: Boolean,
-        val birthdayDayMonth: String
+        val birthdayDayMonth: String,
+        val allowFriendNudges: Boolean = true
     )
 
     data class DisplayStatus(
@@ -33,12 +34,15 @@ object FriendStatusFormatter {
         val effectiveGoalMet: Boolean,
         val currentStreak: Int,
         val isSharingEnabled: Boolean,
-        val isBirthdayToday: Boolean
+        val isBirthdayToday: Boolean,
+        val allowFriendNudges: Boolean = true,
+        val inactiveHint: Boolean = false
     )
 
     fun format(
         profile: RawFriendProfile,
-        currentDateDdMmYyyy: String
+        currentDateDdMmYyyy: String,
+        inactiveHint: Boolean = false
     ): DisplayStatus {
         val isSameDay = profile.todayDate == currentDateDdMmYyyy
         val effectivePercent = if (profile.sharingEnabled && isSameDay) {
@@ -60,8 +64,20 @@ object FriendStatusFormatter {
             effectiveGoalMet = effectiveGoalMet,
             currentStreak = if (profile.sharingEnabled) profile.currentStreak.coerceAtLeast(0) else 0,
             isSharingEnabled = profile.sharingEnabled,
-            isBirthdayToday = isBirthdayToday
+            isBirthdayToday = isBirthdayToday,
+            allowFriendNudges = profile.sharingEnabled && profile.allowFriendNudges,
+            inactiveHint = profile.sharingEnabled && profile.allowFriendNudges && !effectiveGoalMet && inactiveHint
         )
+    }
+
+    fun parseTimeToMinutes(hhMm: String?, defaultMinutes: Int): Int {
+        if (hhMm.isNullOrBlank()) return defaultMinutes
+        val parts = hhMm.trim().split(":")
+        if (parts.size != 2) return defaultMinutes
+        val h = parts[0].toIntOrNull() ?: return defaultMinutes
+        val m = parts[1].toIntOrNull() ?: return defaultMinutes
+        if (h !in 0..23 || m !in 0..59) return defaultMinutes
+        return h * 60 + m
     }
 
     fun extractDayMonth(birthDateMillis: Long): String {

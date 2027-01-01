@@ -374,4 +374,29 @@
     <string name="remover_amigo_titulo">¿Eliminar amigo?</string>
     <string name="remover_amigo_msg">¿Eliminar a %1$s de tu lista de amigos? Ambos dejarán de ver el progreso del otro.</string>
     <string name="remover">Eliminar</string>
+
+    <!-- Ola 4: Enlaces de Invitación y Recordatorios de Amigos -->
+    <string name="notif_channel_friends_name">Recordatorios de Amigos</string>
+    <string name="notif_channel_friends_desc">Recordatorios amigables de hidratación enviados por tus amigos</string>
+    <string name="notif_amigo_calor_titulo">☀️ ¡%1$s te recordó hidratarte!</string>
+    <string name="notif_amigo_calor_texto">¡Hace calor hoy! Tómate un momento para beber un vaso de agua.</string>
+    <string name="notif_amigo_inativo_titulo">💧 ¡%1$s te envió un recordatorio de agua!</string>
+    <string name="notif_amigo_inativo_texto">Hace un rato desde tu último sorbo. ¿Qué tal un poco de agua ahora?</string>
+    <string name="amigos_receber_lembretes">Recibir recordatorios de amigos</string>
+    <string name="amigos_receber_lembretes_desc">Permite que tus amigos envíen recordatorios en tu horario despierto (máx. 1 cada 3h por amigo).</string>
+    <string name="amigo_dica_hidratar">💧 Hora de hidratarse</string>
+    <string name="amigo_lembrar_btn">💧 Recordar</string>
+    <string name="amigo_lembrar_titulo">Recordar a %1$s beber agua</string>
+    <string name="amigo_lembrar_opcao_calor">☀️ Día caluroso — recordar hidratarse</string>
+    <string name="amigo_lembrar_opcao_inativo">💧 Recordatorio amigable — hace un rato</string>
+    <string name="amigo_lembrete_enviado">¡Recordatorio enviado a %1$s!</string>
+    <string name="amigo_lembrete_cooldown">Espera %1$d min antes de recordar a este amigo de nuevo.</string>
+    <string name="amigo_lembrete_dormindo">Este amigo está fuera de su horario despierto en este momento.</string>
+    <string name="amigo_lembrete_meta_batida">¡Este amigo ya cumplió su meta de hidratación hoy!</string>
+    <string name="amigo_lembrete_hidratado_recente">Este amigo bebió agua recientemente. ¡Inténtalo más tarde!</string>
+    <string name="amigo_lembrete_desativado">Este amigo desactivó los recordatorios de amigos.</string>
+    <string name="amigo_lembrete_sem_dispositivo">Este amigo aún no tiene un dispositivo activo para notificaciones.</string>
+    <string name="convite_link_titulo">Invitación de amigo detectada</string>
+    <string name="convite_link_msg">¿Quieres enviar una solicitud de amistad al código %1$s?</string>
+    <string name="compartilhar_codigo_link_texto">¡Agrégame en Hidrate-se! Usa el código %1$s o toca este enlace: %2$s</string>
 </resources>
