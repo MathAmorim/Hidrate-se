@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "bubbly-framing-btpdm",
+    "production": "bubbly-framing-btpdm"
+  }
+}

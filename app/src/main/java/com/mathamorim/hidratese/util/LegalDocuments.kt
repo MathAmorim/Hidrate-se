@@ -99,6 +99,10 @@ object LegalDocuments {
                     Section(
                         title = "Google Gson",
                         body = context.getString(R.string.legal_license_apache_body, "Google Inc.")
+                    ),
+                    Section(
+                        title = "Firebase Android SDK (Auth & Firestore)",
+                        body = context.getString(R.string.legal_license_apache_body, "Google LLC")
                     )
                 )
             )
