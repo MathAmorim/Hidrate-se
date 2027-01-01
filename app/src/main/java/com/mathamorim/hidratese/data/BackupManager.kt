@@ -77,15 +77,27 @@ class BackupManager(private val context: Context) {
                 }
             }
 
-            // Sync notifications & widget with restored user state
+            // Resync notified achievements so restoring an older/empty backup allows re-unlock banners
+            val restoredUnlockedIds = AchievementRepository(db.waterRecordDao(), db.userDao(), context)
+                .getAchievements()
+                .asSequence()
+                .filter { it.isUnlocked }
+                .map { it.id }
+                .toSet()
+            context.getSharedPreferences("hidrate_prefs", Context.MODE_PRIVATE)
+                .edit()
+                .putStringSet("notified_achievements", restoredUnlockedIds)
+                .apply()
+
+            // Sync alarms first, then permanent notification & all widgets
             val notificationHelper = com.mathamorim.hidratese.util.NotificationHelper(context)
             notificationHelper.createNotificationChannel()
+            notificationHelper.scheduleDailyNotificationsOptimized()
             if (backupData.user?.isPermanentNotificationEnabled == true) {
                 notificationHelper.showPermanentNotification()
             } else {
                 notificationHelper.hidePermanentNotification()
             }
-            notificationHelper.scheduleDailyNotificationsOptimized()
 
             // Update all widgets
             WaterWidgetProvider.requestWidgetUpdate(context)
@@ -152,9 +164,7 @@ class BackupManager(private val context: Context) {
         val contentValues = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
             put(MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-            }
+            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
         }
 
         val resolver = context.contentResolver

@@ -111,12 +111,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun syncExternalSurfaces(rescheduleAlarms: Boolean) {
-        WaterWidgetProvider.requestWidgetUpdate(this)
-        if (!::notificationHelper.isInitialized) return
+        if (!::notificationHelper.isInitialized) {
+            WaterWidgetProvider.requestWidgetUpdate(this)
+            return
+        }
         lifecycleScope.launch(Dispatchers.IO) {
-            notificationHelper.showPermanentNotification()
             if (rescheduleAlarms) {
                 notificationHelper.scheduleDailyNotificationsOptimized()
+            }
+            notificationHelper.showPermanentNotification()
+            WaterWidgetProvider.requestWidgetUpdate(this@MainActivity)
+            if (rescheduleAlarms) {
                 withContext(Dispatchers.Main) {
                     if (::binding.isInitialized) {
                         updateNextNotificationUI()
@@ -128,12 +133,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun applyAccentStyling() {
         val accent = appliedAccentPalette
+        val isLight = ThemeManager.isLightMode(this)
         binding.btnAddCustom.strokeColor = ColorStateList.valueOf(accent.primaryColor)
         binding.btnAddCustom.setTextColor(accent.primaryColor)
         binding.btnAddCustom.backgroundTintList = ColorStateList.valueOf(
             (accent.primaryColor and 0x00FFFFFF) or 0x1A000000
         )
         binding.tvPercentage.setTextColor(accent.primaryColor)
+        binding.progressWater.progressTintList = ColorStateList.valueOf(accent.primaryColor)
+        binding.waterWave.setLightMode(isLight)
 
         val headerView = binding.navView.getHeaderView(0)
         val headerContainer = headerView?.findViewById<View>(R.id.nav_header_container)
@@ -150,6 +158,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         if (::binding.isInitialized) {
+            applyQuickAddButtonConfig()
             val dayChanged = viewModel.refreshDayWindowIfNeeded()
             syncExternalSurfaces(rescheduleAlarms = dayChanged)
             updateNextNotificationUI()
@@ -240,24 +249,35 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
-        binding.btnAdd200.setOnClickListener { view ->
-            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            viewModel.addWater(200)
-        }
-        binding.btnAdd300.setOnClickListener { view ->
-            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            viewModel.addWater(300)
-        }
-        binding.btnAdd500.setOnClickListener { view ->
-            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            viewModel.addWater(500)
-        }
+        applyQuickAddButtonConfig()
         binding.btnAddCustom.setOnClickListener { view ->
             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             showCustomAmountDialog()
         }
 
         animateEntry()
+    }
+
+    private fun applyQuickAddButtonConfig() {
+        val config = com.mathamorim.hidratese.widget.WidgetPrefs.getConfig(this)
+        binding.btnAdd200.text = getString(R.string.current_intake_format, config.slot1Ml)
+        binding.btnAdd200.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.addWater(config.slot1Ml)
+        }
+
+        binding.btnAdd300.text = getString(R.string.current_intake_format, config.slot2Ml)
+        binding.btnAdd300.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.addWater(config.slot2Ml)
+        }
+
+        binding.btnAdd500.visibility = if (config.buttonCount >= 3) View.VISIBLE else View.GONE
+        binding.btnAdd500.text = getString(R.string.current_intake_format, config.slot3Ml)
+        binding.btnAdd500.setOnClickListener { view ->
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            viewModel.addWater(config.slot3Ml)
+        }
     }
 
     private fun showCustomAmountDialog() {

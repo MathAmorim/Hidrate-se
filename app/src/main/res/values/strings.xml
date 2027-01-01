@@ -108,6 +108,7 @@
     <string name="onboarding_title">Initial Setup</string>
     <string name="onboarding_btn_finish">Finish and Start</string>
     <string name="consumo_diario">Daily Intake</string>
+    <string name="consumo_mensal">Monthly Intake</string>
 
     <!-- Backup Messages -->
     <string name="backup_saved_format">Backup saved to Downloads: %1$s</string>

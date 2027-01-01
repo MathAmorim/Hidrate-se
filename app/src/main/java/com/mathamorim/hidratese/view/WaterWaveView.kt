@@ -79,6 +79,46 @@ class WaterWaveView @JvmOverloads constructor(
 
     private var lastFrameTimeMs: Long = 0L
 
+    private val wavePrimaryColor: Int = 0xFF06B6D4.toInt()
+    private val waveLightColor: Int = 0xFF22D3EE.toInt()
+    private val waveDarkColor: Int = 0xFF0E7490.toInt()
+    private var waveIsLightMode: Boolean = false
+
+    fun setLightMode(isLightMode: Boolean) {
+        if (waveIsLightMode == isLightMode) return
+        waveIsLightMode = isLightMode
+        if (width > 0 && height > 0) {
+            rebuildShaders(height.toFloat())
+            invalidate()
+        }
+    }
+
+    private fun withAlpha(color: Int, alpha: Int): Int =
+        Color.argb(alpha.coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
+
+    private fun rebuildShaders(h: Float) {
+        val backTopAlpha = if (waveIsLightMode) 55 else 95
+        val backBottomAlpha = if (waveIsLightMode) 85 else 130
+        val frontTopAlpha = if (waveIsLightMode) 90 else 155
+        val frontBottomAlpha = if (waveIsLightMode) 125 else 200
+
+        backWavePaint.shader = LinearGradient(
+            0f, 0f, 0f, h,
+            withAlpha(waveLightColor, backTopAlpha),
+            withAlpha(waveDarkColor, backBottomAlpha),
+            Shader.TileMode.CLAMP
+        )
+
+        frontWavePaint.shader = LinearGradient(
+            0f, 0f, 0f, h,
+            withAlpha(wavePrimaryColor, frontTopAlpha),
+            withAlpha(waveDarkColor, frontBottomAlpha),
+            Shader.TileMode.CLAMP
+        )
+
+        crestHighlightPaint.color = withAlpha(waveLightColor, if (waveIsLightMode) 115 else 95)
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w <= 0 || h <= 0) return
@@ -90,22 +130,7 @@ class WaterWaveView @JvmOverloads constructor(
         clipPath.reset()
         clipPath.addCircle(cx, cy, radius, Path.Direction.CW)
 
-        // Deep ocean translucent gradient for back wave
-        backWavePaint.shader = LinearGradient(
-            0f, 0f, 0f, h.toFloat(),
-            Color.argb(95, 34, 211, 238),   // #22d3ee
-            Color.argb(130, 8, 145, 178),   // #0891b2
-            Shader.TileMode.CLAMP
-        )
-
-        // Bright cyan-to-deep-blue gradient for front wave
-        frontWavePaint.shader = LinearGradient(
-            0f, 0f, 0f, h.toFloat(),
-            Color.argb(155, 6, 182, 212),   // #06b6d4
-            Color.argb(200, 14, 116, 144),  // #0e7490
-            Shader.TileMode.CLAMP
-        )
-
+        rebuildShaders(h.toFloat())
         crestHighlightPaint.strokeWidth = resources.displayMetrics.density * 1.5f
     }
 
@@ -219,7 +244,7 @@ class WaterWaveView @JvmOverloads constructor(
         super.onDraw(canvas)
         val w = width.toFloat()
         val h = height.toFloat()
-        if (w <= 0f || h <= 0f) return
+        if (w <= 0f || h <= 0f || displayedProgress <= 0.001f) return
 
         val saveCount = canvas.save()
         canvas.clipPath(clipPath)

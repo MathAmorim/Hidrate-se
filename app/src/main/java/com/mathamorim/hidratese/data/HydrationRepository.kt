@@ -20,13 +20,20 @@ class HydrationRepository(context: Context) {
     suspend fun recordWaterIntake(
         amountMl: Int,
         source: String,
-        broadcastWidgetUpdate: Boolean = true
+        broadcastWidgetUpdate: Boolean = true,
+        trackAchievements: Boolean = true
     ): List<Achievement> {
-        val unlockedBeforeIds = achievementRepository.getAchievements()
-            .asSequence()
-            .filter { it.isUnlocked }
-            .map { it.id }
-            .toSet()
+        val unlockedBeforeIds = if (trackAchievements) {
+            runCatching {
+                achievementRepository.getAchievements()
+                    .asSequence()
+                    .filter { it.isUnlocked }
+                    .map { it.id }
+                    .toSet()
+            }.getOrDefault(emptySet())
+        } else {
+            emptySet()
+        }
 
         val record = WaterRecord(
             amount = amountMl,
@@ -36,41 +43,60 @@ class HydrationRepository(context: Context) {
         )
         db.waterRecordDao().insert(record)
 
-        notificationHelper.showGoalReachedNotification()
-        notificationHelper.scheduleDailyNotificationsOptimized()
+        runCatching { notificationHelper.scheduleDailyNotificationsOptimized() }
+            .onFailure { android.util.Log.e(TAG, "Failed to reschedule notifications after intake", it) }
+
+        runCatching { notificationHelper.showGoalReachedNotification() }
+            .onFailure { android.util.Log.e(TAG, "Failed to update notifications after intake", it) }
 
         if (broadcastWidgetUpdate) {
-            requestWidgetUpdate()
+            runCatching { requestWidgetUpdate() }
+                .onFailure { android.util.Log.e(TAG, "Failed to request widget update after intake", it) }
         }
 
-        val afterAchievements = achievementRepository.getAchievements()
-        val alreadyNotified = prefs.getStringSet(KEY_NOTIFIED_ACHIEVEMENTS, emptySet())?.toSet() ?: emptySet()
-        val tracking = AchievementUnlockTracker.findNewlyUnlocked(
-            unlockedBeforeIds = unlockedBeforeIds,
-            achievementsAfter = afterAchievements,
-            alreadyNotifiedIds = alreadyNotified
-        )
-        if (tracking.newlyUnlocked.isNotEmpty()) {
-            prefs.edit().putStringSet(KEY_NOTIFIED_ACHIEVEMENTS, tracking.updatedNotifiedIds).apply()
+        if (!trackAchievements) {
+            return emptyList()
         }
-        return tracking.newlyUnlocked
+
+        return runCatching {
+            val afterAchievements = achievementRepository.getAchievements()
+            val alreadyNotified = prefs.getStringSet(KEY_NOTIFIED_ACHIEVEMENTS, emptySet())?.toSet() ?: emptySet()
+            val tracking = AchievementUnlockTracker.findNewlyUnlocked(
+                unlockedBeforeIds = unlockedBeforeIds,
+                achievementsAfter = afterAchievements,
+                alreadyNotifiedIds = alreadyNotified
+            )
+            if (tracking.newlyUnlocked.isNotEmpty()) {
+                prefs.edit().putStringSet(KEY_NOTIFIED_ACHIEVEMENTS, tracking.updatedNotifiedIds).apply()
+            }
+            tracking.newlyUnlocked
+        }.getOrElse {
+            android.util.Log.e(TAG, "Failed to evaluate unlocked achievements after intake", it)
+            emptyList()
+        }
     }
 
     suspend fun deleteWaterRecord(record: WaterRecord, broadcastWidgetUpdate: Boolean = true) {
         db.waterRecordDao().delete(record)
-        notificationHelper.showPermanentNotification()
-        notificationHelper.scheduleDailyNotificationsOptimized()
+        runCatching { notificationHelper.scheduleDailyNotificationsOptimized() }
+            .onFailure { android.util.Log.e(TAG, "Failed to reschedule notifications after delete", it) }
+        runCatching { notificationHelper.showPermanentNotification() }
+            .onFailure { android.util.Log.e(TAG, "Failed to refresh permanent notification after delete", it) }
         if (broadcastWidgetUpdate) {
-            requestWidgetUpdate()
+            runCatching { requestWidgetUpdate() }
+                .onFailure { android.util.Log.e(TAG, "Failed to request widget update after delete", it) }
         }
     }
 
     suspend fun restoreWaterRecord(record: WaterRecord, broadcastWidgetUpdate: Boolean = true) {
         db.waterRecordDao().insertOrReplace(record)
-        notificationHelper.showPermanentNotification()
-        notificationHelper.scheduleDailyNotificationsOptimized()
+        runCatching { notificationHelper.scheduleDailyNotificationsOptimized() }
+            .onFailure { android.util.Log.e(TAG, "Failed to reschedule notifications after restore", it) }
+        runCatching { notificationHelper.showPermanentNotification() }
+            .onFailure { android.util.Log.e(TAG, "Failed to refresh permanent notification after restore", it) }
         if (broadcastWidgetUpdate) {
-            requestWidgetUpdate()
+            runCatching { requestWidgetUpdate() }
+                .onFailure { android.util.Log.e(TAG, "Failed to request widget update after restore", it) }
         }
     }
 
@@ -79,6 +105,7 @@ class HydrationRepository(context: Context) {
     }
 
     companion object {
+        private const val TAG = "HydrationRepository"
         const val SOURCE_APP = "APP"
         const val SOURCE_NOTIFICATION = "NOTIFICATION"
         const val SOURCE_WIDGET = "WIDGET"

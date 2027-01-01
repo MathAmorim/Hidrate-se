@@ -108,6 +108,7 @@
     <string name="onboarding_title">Configuração Inicial</string>
     <string name="onboarding_btn_finish">Concluir e Começar</string>
     <string name="consumo_diario">Consumo Diário</string>
+    <string name="consumo_mensal">Consumo Mensal</string>
 
     <!-- Backup Messages -->
     <string name="backup_saved_format">Backup salvo em Downloads: %1$s</string>

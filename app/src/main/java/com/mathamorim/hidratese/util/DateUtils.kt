@@ -26,22 +26,22 @@ object DateUtils {
     }
 
     fun getDayOfWeek(timestamp: Long): String {
-        val sdf = SimpleDateFormat("EEE", Locale("pt", "BR"))
+        val sdf = SimpleDateFormat("EEE", Locale.getDefault())
         return sdf.format(timestamp)
     }
-    
+
     fun getDayOfMonth(timestamp: Long): String {
         val sdf = SimpleDateFormat("dd", Locale.getDefault())
         return sdf.format(timestamp)
     }
 
     fun formatDate(timestamp: Long): String {
-        val sdf = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR"))
+        val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.US)
         return sdf.format(timestamp)
     }
 
     fun getCurrentDate(): String {
-        val sdf = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR"))
+        val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.US)
         return sdf.format(System.currentTimeMillis())
     }
 }

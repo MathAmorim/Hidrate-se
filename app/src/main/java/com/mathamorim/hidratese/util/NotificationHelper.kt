@@ -22,7 +22,9 @@ import com.mathamorim.hidratese.StatisticsActivity
 import com.mathamorim.hidratese.receiver.NotificationReceiver
 import com.mathamorim.hidratese.widget.WidgetPrefs
 
-class NotificationHelper(private val context: Context) {
+class NotificationHelper(context: Context) {
+
+    private val context: Context = context.applicationContext
 
     companion object {
         const val CHANNEL_ID = "water_reminder_channel"
@@ -43,6 +45,8 @@ class NotificationHelper(private val context: Context) {
         const val ACTION_MIDNIGHT_REFRESH = "com.mathamorim.hidratese.ACTION_MIDNIGHT_REFRESH"
 
         private const val COLOR_GOAL_MET = 0xFF10B981.toInt()
+        private const val REMINDER_ACTION_REQUEST_OFFSET = 210
+        private const val PERMANENT_ACTION_REQUEST_OFFSET = 220
 
         internal fun resolveActiveWindow(
             nowMillis: Long,
@@ -103,10 +107,43 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
+    private fun scheduleRtcWakeupAlarm(
+        alarmManager: AlarmManager,
+        triggerTime: Long,
+        pendingIntent: PendingIntent
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (alarmManager.canScheduleExactAlarms()) {
+                try {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerTime,
+                        pendingIntent
+                    )
+                    return
+                } catch (_: SecurityException) {
+                    // Fallback to inexact alarm on OEMs that revoke exact alarm access mid-flight
+                }
+            }
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerTime,
+                pendingIntent
+            )
+        } else {
+            alarmManager.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerTime,
+                pendingIntent
+            )
+        }
+    }
+
     // Modified to use fixed IDs for scheduling to allow cancellation
     private fun scheduleAlarmWithId(triggerTime: Long, alarmManager: AlarmManager, id: Int) {
         val intent = Intent(context, NotificationReceiver::class.java).apply {
             action = ACTION_SHOW_NOTIFICATION
+            addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -116,27 +153,7 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    triggerTime,
-                    pendingIntent
-                )
-            } else {
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    triggerTime,
-                    pendingIntent
-                )
-            }
-        } else {
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                triggerTime,
-                pendingIntent
-            )
-        }
+        scheduleRtcWakeupAlarm(alarmManager, triggerTime, pendingIntent)
     }
 
     // Schedule next notification dynamically based on remaining water and wake/sleep times
@@ -196,6 +213,7 @@ class NotificationHelper(private val context: Context) {
         val triggerAt = NotificationScheduleCalculator.calculateNextMidnightMillis(System.currentTimeMillis())
         val intent = Intent(context, NotificationReceiver::class.java).apply {
             action = ACTION_MIDNIGHT_REFRESH
+            addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         }
         val pendingIntent = PendingIntent.getBroadcast(
             context,
@@ -204,15 +222,7 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
-            } else {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
-            }
-        } else {
-            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
-        }
+        scheduleRtcWakeupAlarm(alarmManager, triggerAt, pendingIntent)
     }
 
     private fun scheduleNextDayPlanning(startHour: Int, startMinute: Int, alarmManager: AlarmManager) {
@@ -225,6 +235,7 @@ class NotificationHelper(private val context: Context) {
 
         val intent = Intent(context, NotificationReceiver::class.java).apply {
             action = ACTION_DAILY_RESET
+            addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         }
 
         val pendingIntent = PendingIntent.getBroadcast(
@@ -234,27 +245,7 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    nextDay.timeInMillis,
-                    pendingIntent
-                )
-            } else {
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    nextDay.timeInMillis,
-                    pendingIntent
-                )
-            }
-        } else {
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                nextDay.timeInMillis,
-                pendingIntent
-            )
-        }
+        scheduleRtcWakeupAlarm(alarmManager, nextDay.timeInMillis, pendingIntent)
     }
 
     suspend fun showNotification() {
@@ -303,7 +294,7 @@ class NotificationHelper(private val context: Context) {
             .setContentIntent(createOpenMainPendingIntent())
             .setAutoCancel(true)
 
-        addConfiguredQuickActions(builder)
+        addConfiguredQuickActions(builder, REMINDER_ACTION_REQUEST_OFFSET)
 
         try {
             with(NotificationManagerCompat.from(context)) {
@@ -475,7 +466,7 @@ class NotificationHelper(private val context: Context) {
             .setContentIntent(createOpenMainPendingIntent())
 
         // Always keep configured quick-add buttons available (even after 100%)
-        addConfiguredQuickActions(builder)
+        addConfiguredQuickActions(builder, PERMANENT_ACTION_REQUEST_OFFSET)
 
         try {
             val notification = builder.build()
@@ -532,23 +523,26 @@ class NotificationHelper(private val context: Context) {
         )
     }
 
-    private fun addConfiguredQuickActions(builder: NotificationCompat.Builder) {
+    private fun addConfiguredQuickActions(
+        builder: NotificationCompat.Builder,
+        requestCodeOffset: Int
+    ) {
         val config = WidgetPrefs.getConfig(context)
         builder.addAction(
             0,
             "+${config.slot1Ml}ml",
-            createBroadcastActionPendingIntent(ACTION_ADD_SLOT_1, 211)
+            createBroadcastActionPendingIntent(ACTION_ADD_SLOT_1, requestCodeOffset + 1)
         )
         builder.addAction(
             0,
             "+${config.slot2Ml}ml",
-            createBroadcastActionPendingIntent(ACTION_ADD_SLOT_2, 212)
+            createBroadcastActionPendingIntent(ACTION_ADD_SLOT_2, requestCodeOffset + 2)
         )
         if (config.buttonCount >= 3) {
             builder.addAction(
                 0,
                 "+${config.slot3Ml}ml",
-                createBroadcastActionPendingIntent(ACTION_ADD_SLOT_3, 213)
+                createBroadcastActionPendingIntent(ACTION_ADD_SLOT_3, requestCodeOffset + 3)
             )
         }
     }
@@ -556,6 +550,7 @@ class NotificationHelper(private val context: Context) {
     private fun createBroadcastActionPendingIntent(action: String, requestCode: Int): PendingIntent {
         val intent = Intent(context, NotificationReceiver::class.java).apply {
             this.action = action
+            addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
         }
         return PendingIntent.getBroadcast(
             context,

@@ -157,12 +157,12 @@
                         android:layout_height="280dp"
                         android:layout_centerHorizontal="true">
 
-                        <!-- Animated Water Fill (Clipped inside progress ring) -->
+                        <!-- Animated Water Fill (Clipped inside 120dp inner radius of progress ring) -->
                         <com.mathamorim.hidratese.view.WaterWaveView
                             android:id="@+id/water_wave"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_margin="12dp" />
+                            android:layout_margin="20dp" />
 
                         <!-- Background Circle -->
                         <ProgressBar
@@ -216,7 +216,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
                                 android:text="@string/de_2000ml"
-                                android:textColor="@color/text_tertiary"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="14sp" />
 
                             <TextView
@@ -309,99 +309,110 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <GridLayout
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="24dp"
-                    android:alignmentMode="alignMargins"
-                    android:columnCount="2"
-                    android:columnOrderPreserved="false"
-                    android:rowCount="2">
+                    android:orientation="vertical">
 
-                    <!-- 200ml Button -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_add_200"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="5dp"
-                        android:text="200ml"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="@color/background_secondary"
-                        app:cornerRadius="14dp"
-                        app:icon="@drawable/ic_first_sip_colored"
-                        app:iconGravity="textStart"
-                        app:iconPadding="8dp"
-                        app:iconSize="22dp"
-                        app:iconTint="@null"
-                        app:strokeColor="@color/background_tertiary"
-                        app:strokeWidth="1dp" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
 
-                    <!-- 300ml Button -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_add_300"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="5dp"
-                        android:text="300ml"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="@color/background_secondary"
-                        app:cornerRadius="14dp"
-                        app:icon="@drawable/ic_ocean_glass_colored"
-                        app:iconGravity="textStart"
-                        app:iconPadding="8dp"
-                        app:iconSize="22dp"
-                        app:iconTint="@null"
-                        app:strokeColor="@color/background_tertiary"
-                        app:strokeWidth="1dp" />
+                        <!-- Slot 1 Button -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_add_200"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="56dp"
+                            android:layout_margin="5dp"
+                            android:layout_weight="1"
+                            android:text="200ml"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/background_secondary"
+                            app:cornerRadius="14dp"
+                            app:icon="@drawable/ic_first_sip_colored"
+                            app:iconGravity="textStart"
+                            app:iconPadding="8dp"
+                            app:iconSize="22dp"
+                            app:iconTint="@null"
+                            app:strokeColor="@color/background_tertiary"
+                            app:strokeWidth="1dp" />
 
-                    <!-- 500ml Button -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_add_500"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="5dp"
-                        android:text="500ml"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="@color/background_secondary"
-                        app:cornerRadius="14dp"
-                        app:icon="@drawable/ic_bottle_colored"
-                        app:iconGravity="textStart"
-                        app:iconPadding="8dp"
-                        app:iconSize="22dp"
-                        app:iconTint="@null"
-                        app:strokeColor="@color/background_tertiary"
-                        app:strokeWidth="1dp" />
+                        <!-- Slot 2 Button -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_add_300"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="56dp"
+                            android:layout_margin="5dp"
+                            android:layout_weight="1"
+                            android:text="300ml"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/background_secondary"
+                            app:cornerRadius="14dp"
+                            app:icon="@drawable/ic_ocean_glass_colored"
+                            app:iconGravity="textStart"
+                            app:iconPadding="8dp"
+                            app:iconSize="22dp"
+                            app:iconTint="@null"
+                            app:strokeColor="@color/background_tertiary"
+                            app:strokeWidth="1dp" />
 
-                    <!-- Custom Amount Button -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btn_add_custom"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_columnWeight="1"
-                        android:layout_margin="5dp"
-                        android:text="@string/outro_valor"
-                        android:textColor="@color/primary_light"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        app:backgroundTint="#1806b6d4"
-                        app:cornerRadius="14dp"
-                        app:strokeColor="@color/primary_color"
-                        app:strokeWidth="1.2dp" />
+                    </LinearLayout>
 
-                </GridLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <!-- Slot 3 Button -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_add_500"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="56dp"
+                            android:layout_margin="5dp"
+                            android:layout_weight="1"
+                            android:text="500ml"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="@color/background_secondary"
+                            app:cornerRadius="14dp"
+                            app:icon="@drawable/ic_bottle_colored"
+                            app:iconGravity="textStart"
+                            app:iconPadding="8dp"
+                            app:iconSize="22dp"
+                            app:iconTint="@null"
+                            app:strokeColor="@color/background_tertiary"
+                            app:strokeWidth="1dp" />
+
+                        <!-- Custom Amount Button -->
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_add_custom"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="56dp"
+                            android:layout_margin="5dp"
+                            android:layout_weight="1"
+                            android:text="@string/outro_valor"
+                            android:textColor="@color/primary_light"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="#1806b6d4"
+                            app:cornerRadius="14dp"
+                            app:strokeColor="@color/primary_color"
+                            app:strokeWidth="1.2dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
 
                 <!-- Today's History -->
                 <LinearLayout
