@@ -165,11 +165,13 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
         }
 
         private fun getPendingIntent(context: Context, action: String, requestCode: Int): PendingIntent {
-            val intent = Intent(context, WaterCompactWidgetProvider::class.java).apply {
+            val appContext = context.applicationContext
+            val intent = Intent(appContext, WaterCompactWidgetProvider::class.java).apply {
                 this.action = action
+                addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
             }
             return PendingIntent.getBroadcast(
-                context,
+                appContext,
                 requestCode,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -178,12 +180,15 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        val appContext = context.applicationContext
         val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch {
             try {
                 appWidgetIds.forEach { appWidgetId ->
-                    updateAppWidget(context, appWidgetManager, appWidgetId)
+                    updateAppWidget(appContext, appWidgetManager, appWidgetId)
                 }
+            } catch (e: Exception) {
+                android.util.Log.e("WaterCompactWidget", "Failed onUpdate", e)
             } finally {
                 pendingResult.finish()
             }
@@ -197,10 +202,13 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        val appContext = context.applicationContext
         val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch {
             try {
-                updateAppWidget(context, appWidgetManager, appWidgetId)
+                updateAppWidget(appContext, appWidgetManager, appWidgetId)
+            } catch (e: Exception) {
+                android.util.Log.e("WaterCompactWidget", "Failed onAppWidgetOptionsChanged", e)
             } finally {
                 pendingResult.finish()
             }
@@ -209,27 +217,30 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
+        val appContext = context.applicationContext
 
         when (intent.action) {
             WaterWidgetProvider.ACTION_ADD_SLOT_1,
             WaterWidgetProvider.ACTION_ADD_SLOT_2,
             WaterWidgetProvider.ACTION_ADD_SLOT_3 -> {
-                val config = WidgetPrefs.getConfig(context)
+                val config = WidgetPrefs.getConfig(appContext)
                 val amount = when (intent.action) {
                     WaterWidgetProvider.ACTION_ADD_SLOT_2 -> config.slot2Ml
                     WaterWidgetProvider.ACTION_ADD_SLOT_3 -> config.slot3Ml
                     else -> config.slot1Ml
                 }
                 val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
+                CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch {
                     try {
-                        HydrationRepository(context).recordWaterIntake(
+                        HydrationRepository(appContext).recordWaterIntake(
                             amountMl = amount,
                             source = HydrationRepository.SOURCE_WIDGET,
-                            broadcastWidgetUpdate = false
+                            broadcastWidgetUpdate = false,
+                            trackAchievements = false
                         )
-                        refreshAllWidgetsDirect(context)
-                        WaterWidgetProvider.requestWidgetUpdate(context)
+                        WaterWidgetProvider.refreshAllWidgetsDirect(appContext)
+                    } catch (e: Exception) {
+                        android.util.Log.e("WaterCompactWidget", "Failed widget intake action=${intent.action}", e)
                     } finally {
                         pendingResult.finish()
                     }
@@ -237,21 +248,22 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
             }
             WaterWidgetProvider.ACTION_UNDO_LAST -> {
                 val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
+                CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch {
                     try {
-                        val db = AppDatabase.getDatabase(context)
+                        val db = AppDatabase.getDatabase(appContext)
                         val lastRecord = db.waterRecordDao().getRecordsForDay(
                             DateUtils.getStartOfDay(),
                             DateUtils.getEndOfDay()
                         ).firstOrNull()
                         if (lastRecord != null) {
-                            HydrationRepository(context).deleteWaterRecord(
+                            HydrationRepository(appContext).deleteWaterRecord(
                                 record = lastRecord,
                                 broadcastWidgetUpdate = false
                             )
                         }
-                        refreshAllWidgetsDirect(context)
-                        WaterWidgetProvider.requestWidgetUpdate(context)
+                        WaterWidgetProvider.refreshAllWidgetsDirect(appContext)
+                    } catch (e: Exception) {
+                        android.util.Log.e("WaterCompactWidget", "Failed widget undo action", e)
                     } finally {
                         pendingResult.finish()
                     }
@@ -259,9 +271,11 @@ class WaterCompactWidgetProvider : AppWidgetProvider() {
             }
             in REFRESH_ACTIONS -> {
                 val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.IO).launch {
+                CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch {
                     try {
-                        refreshAllWidgetsDirect(context)
+                        refreshAllWidgetsDirect(appContext)
+                    } catch (e: Exception) {
+                        android.util.Log.e("WaterCompactWidget", "Failed widget refresh action=${intent.action}", e)
                     } finally {
                         pendingResult.finish()
                     }

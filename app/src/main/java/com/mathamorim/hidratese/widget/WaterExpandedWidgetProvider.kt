@@ -16,12 +16,13 @@ import kotlinx.coroutines.launch
 class WaterExpandedWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        val appContext = context.applicationContext
         val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch {
             try {
                 appWidgetIds.forEach { appWidgetId ->
                     WaterWidgetProvider.updateBarWidget(
-                        context = context,
+                        context = appContext,
                         appWidgetManager = appWidgetManager,
                         appWidgetId = appWidgetId,
                         providerClass = WaterExpandedWidgetProvider::class.java,
@@ -29,6 +30,8 @@ class WaterExpandedWidgetProvider : AppWidgetProvider() {
                         forceExpanded = true
                     )
                 }
+            } catch (e: Exception) {
+                android.util.Log.e("WaterExpandedWidget", "Failed onUpdate", e)
             } finally {
                 pendingResult.finish()
             }
@@ -42,17 +45,20 @@ class WaterExpandedWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        val appContext = context.applicationContext
         val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch {
             try {
                 WaterWidgetProvider.updateBarWidget(
-                    context = context,
+                    context = appContext,
                     appWidgetManager = appWidgetManager,
                     appWidgetId = appWidgetId,
                     providerClass = WaterExpandedWidgetProvider::class.java,
                     requestCodeOffset = 300,
                     forceExpanded = true
                 )
+            } catch (e: Exception) {
+                android.util.Log.e("WaterExpandedWidget", "Failed onAppWidgetOptionsChanged", e)
             } finally {
                 pendingResult.finish()
             }
