@@ -244,7 +244,7 @@ class SettingsActivity : AppCompatActivity() {
                 binding.tvCloudPublicUuid.visibility = android.view.View.GONE
             }
             binding.tvCloudLastSync.text = if (lastSyncAt > 0L) {
-                val formatted = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(Date(lastSyncAt))
+                val formatted = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(java.util.Date(lastSyncAt))
                 getString(R.string.ultima_sincronizacao, formatted)
             } else {
                 getString(R.string.sincronizacao_pendente)
