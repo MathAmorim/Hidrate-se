@@ -331,4 +331,9 @@
     <string name="excluir_conta_sucesso">Cuenta en la nube y clave de cifrado eliminadas permanentemente.</string>
     <string name="excluir_conta_relogin">Por seguridad, cierra sesión y vuelve a entrar antes de eliminar tu cuenta en la nube.</string>
     <string name="excluir_conta_erro">No se pudo eliminar la cuenta en la nube: %1$s</string>
+    <string name="sincronizar_agora">Sincronizar ahora</string>
+    <string name="ultima_sincronizacao">Última sincronización: %1$s</string>
+    <string name="sincronizacao_pendente">Aún no sincronizado</string>
+    <string name="sincronizacao_sucesso">¡Sincronizado! ↑%1$d enviados • ↓%2$d actualizados</string>
+    <string name="sincronizacao_erro">Error al sincronizar: %1$s</string>
 </resources>

@@ -1088,9 +1088,18 @@
                         android:id="@+id/tv_cloud_public_uuid"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
+                        android:layout_marginBottom="4dp"
                         android:textColor="@color/text_tertiary"
                         android:textSize="11sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tv_cloud_last_sync"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
                         android:visibility="gone" />
 
                     <ProgressBar
@@ -1117,6 +1126,16 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
                         android:visibility="gone">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cloud_sync_now"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:text="@string/sincronizar_agora"
+                            android:textColor="@color/text_primary"
+                            app:backgroundTint="@color/background_tertiary"
+                            app:cornerRadius="8dp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_cloud_sign_out"

@@ -331,4 +331,9 @@
     <string name="excluir_conta_sucesso">Conta na nuvem e chave de criptografia excluídas permanentemente.</string>
     <string name="excluir_conta_relogin">Por segurança, saia e entre novamente antes de excluir sua conta na nuvem.</string>
     <string name="excluir_conta_erro">Não foi possível excluir a conta na nuvem: %1$s</string>
+    <string name="sincronizar_agora">Sincronizar agora</string>
+    <string name="ultima_sincronizacao">Última sincronização: %1$s</string>
+    <string name="sincronizacao_pendente">Ainda não sincronizado</string>
+    <string name="sincronizacao_sucesso">Sincronizado! ↑%1$d enviados • ↓%2$d atualizados</string>
+    <string name="sincronizacao_erro">Erro ao sincronizar: %1$s</string>
 </resources>

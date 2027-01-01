@@ -183,6 +183,7 @@ class MainActivity : AppCompatActivity() {
             syncExternalSurfaces(rescheduleAlarms = dayChanged)
             updateNextNotificationUI()
             syncWaterSensorPhysics(startIfEnabled = true)
+            com.mathamorim.hidratese.cloud.CloudSyncManager.scheduleThrottledSyncIfDue(this)
         }
     }
 

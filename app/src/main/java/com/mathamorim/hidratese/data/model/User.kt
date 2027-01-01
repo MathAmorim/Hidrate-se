@@ -13,5 +13,6 @@ data class User(
     val wakeUpTime: String = "08:00",
     val sleepTime: String = "22:00",
     val onboardingCompleted: Boolean = false,
-    val isPermanentNotificationEnabled: Boolean = false
+    val isPermanentNotificationEnabled: Boolean = false,
+    val updatedAt: Long = System.currentTimeMillis()
 )
