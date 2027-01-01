@@ -68,12 +68,24 @@ class BackupManager(private val context: Context) {
                 db.waterRecordDao().deleteAll()
                 db.userDao().deleteAll()
 
+                val now = System.currentTimeMillis()
                 if (backupData.user != null) {
-                    db.userDao().insertUser(backupData.user)
+                    db.userDao().insertUser(backupData.user.copy(updatedAt = now))
                 }
 
                 if (backupData.records.isNotEmpty()) {
-                    db.waterRecordDao().insertAll(backupData.records)
+                    val sanitizedRecords = backupData.records.map { raw ->
+                        val validCloudId = raw.cloudId
+                            ?.takeIf { it.length == 36 }
+                            ?: java.util.UUID.randomUUID().toString()
+                        raw.copy(
+                            cloudId = validCloudId,
+                            updatedAt = if (raw.updatedAt > 0L) raw.updatedAt else raw.timestamp.coerceAtLeast(now),
+                            deletedAt = null,
+                            pendingSync = true
+                        )
+                    }
+                    db.waterRecordDao().insertAll(sanitizedRecords)
                 }
             }
 
@@ -99,8 +111,9 @@ class BackupManager(private val context: Context) {
                 notificationHelper.hidePermanentNotification()
             }
 
-            // Update all widgets
+            // Update all widgets & queue cloud sync if signed in
             WaterWidgetProvider.requestWidgetUpdate(context)
+            com.mathamorim.hidratese.cloud.CloudSyncManager.scheduleBackgroundSync(context)
 
             Result.success(context.getString(com.mathamorim.hidratese.R.string.backup_restore_success))
         } catch (e: Exception) {

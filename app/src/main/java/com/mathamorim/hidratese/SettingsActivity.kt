@@ -98,6 +98,30 @@ class SettingsActivity : AppCompatActivity() {
                             getString(R.string.conta_conectada_sucesso, label),
                             Toast.LENGTH_SHORT
                         ).show()
+                        withContext(Dispatchers.IO) {
+                            db.waterRecordDao().markAllPendingSync()
+                        }
+                        when (val syncResult = com.mathamorim.hidratese.cloud.CloudSyncManager.syncNow(
+                            this@SettingsActivity,
+                            forceFullPull = true
+                        )) {
+                            is com.mathamorim.hidratese.cloud.CloudSyncManager.SyncResult.Success -> {
+                                loadUserData()
+                                Toast.makeText(
+                                    this@SettingsActivity,
+                                    getString(R.string.sincronizacao_sucesso, syncResult.pushedRecords, syncResult.pulledRecords),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            is com.mathamorim.hidratese.cloud.CloudSyncManager.SyncResult.Error -> {
+                                Toast.makeText(
+                                    this@SettingsActivity,
+                                    getString(R.string.sincronizacao_erro, syncResult.message),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            is com.mathamorim.hidratese.cloud.CloudSyncManager.SyncResult.NotSignedIn -> Unit
+                        }
                     }
                     is com.mathamorim.hidratese.cloud.AuthManager.AuthResult.Cancelled -> Unit
                     is com.mathamorim.hidratese.cloud.AuthManager.AuthResult.Error -> {
@@ -107,6 +131,35 @@ class SettingsActivity : AppCompatActivity() {
                             Toast.LENGTH_LONG
                         ).show()
                     }
+                }
+                setCloudAuthLoading(false)
+                refreshCloudAccountUi()
+            }
+        }
+
+        binding.btnCloudSyncNow.setOnClickListener {
+            setCloudAuthLoading(true)
+            lifecycleScope.launch {
+                when (val syncResult = com.mathamorim.hidratese.cloud.CloudSyncManager.syncNow(
+                    this@SettingsActivity,
+                    forceFullPull = true
+                )) {
+                    is com.mathamorim.hidratese.cloud.CloudSyncManager.SyncResult.Success -> {
+                        loadUserData()
+                        Toast.makeText(
+                            this@SettingsActivity,
+                            getString(R.string.sincronizacao_sucesso, syncResult.pushedRecords, syncResult.pulledRecords),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    is com.mathamorim.hidratese.cloud.CloudSyncManager.SyncResult.Error -> {
+                        Toast.makeText(
+                            this@SettingsActivity,
+                            getString(R.string.sincronizacao_erro, syncResult.message),
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    is com.mathamorim.hidratese.cloud.CloudSyncManager.SyncResult.NotSignedIn -> Unit
                 }
                 setCloudAuthLoading(false)
                 refreshCloudAccountUi()
@@ -164,6 +217,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun setCloudAuthLoading(loading: Boolean) {
         binding.progressCloudAuth.visibility = if (loading) android.view.View.VISIBLE else android.view.View.GONE
         binding.btnGoogleSignIn.isEnabled = !loading
+        binding.btnCloudSyncNow.isEnabled = !loading
         binding.btnCloudSignOut.isEnabled = !loading
         binding.btnCloudDeleteAccount.isEnabled = !loading
     }
@@ -178,6 +232,7 @@ class SettingsActivity : AppCompatActivity() {
                 ?: com.mathamorim.hidratese.cloud.CloudAccountPrefs.getEmail(this)
                 ?: ""
             val publicUuid = com.mathamorim.hidratese.cloud.CloudAccountPrefs.getPublicUuid(this)
+            val lastSyncAt = com.mathamorim.hidratese.cloud.CloudAccountPrefs.getLastSyncAt(this)
 
             binding.tvCloudAccountTitle.text = displayName
             binding.tvCloudAccountSubtitle.text = email
@@ -188,6 +243,13 @@ class SettingsActivity : AppCompatActivity() {
             } else {
                 binding.tvCloudPublicUuid.visibility = android.view.View.GONE
             }
+            binding.tvCloudLastSync.text = if (lastSyncAt > 0L) {
+                val formatted = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(java.util.Date(lastSyncAt))
+                getString(R.string.ultima_sincronizacao, formatted)
+            } else {
+                getString(R.string.sincronizacao_pendente)
+            }
+            binding.tvCloudLastSync.visibility = android.view.View.VISIBLE
             binding.btnGoogleSignIn.visibility = android.view.View.GONE
             binding.layoutCloudSignedInActions.visibility = android.view.View.VISIBLE
         } else {
@@ -195,6 +257,7 @@ class SettingsActivity : AppCompatActivity() {
             binding.tvCloudAccountSubtitle.text = getString(R.string.conta_modo_local_desc)
             binding.cardCloudStatus.visibility = android.view.View.GONE
             binding.tvCloudPublicUuid.visibility = android.view.View.GONE
+            binding.tvCloudLastSync.visibility = android.view.View.GONE
             binding.btnGoogleSignIn.visibility = android.view.View.VISIBLE
             binding.layoutCloudSignedInActions.visibility = android.view.View.GONE
         }
@@ -640,10 +703,12 @@ class SettingsActivity : AppCompatActivity() {
                 wakeUpTime = selectedStartTime,
                 sleepTime = selectedEndTime,
                 onboardingCompleted = true,
-                isPermanentNotificationEnabled = binding.switchPermanentNotification.isChecked
+                isPermanentNotificationEnabled = binding.switchPermanentNotification.isChecked,
+                updatedAt = System.currentTimeMillis()
             )
 
             db.userDao().insertUser(newUser)
+            com.mathamorim.hidratese.cloud.CloudSyncManager.scheduleBackgroundSync(this@SettingsActivity)
 
             notificationHelper.createNotificationChannel()
             if (!isFirstTimeOnboarding) {

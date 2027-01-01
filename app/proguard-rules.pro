@@ -11,3 +11,6 @@
 # Keep MPAndroidChart classes used via reflection
 -keep class com.github.mikephil.charting.** { *; }
 -dontwarn io.realm.**
+
+# Keep Cloud Sync Gson payloads
+-keep class com.mathamorim.hidratese.cloud.** { *; }

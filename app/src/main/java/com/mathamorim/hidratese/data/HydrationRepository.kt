@@ -35,13 +35,20 @@ class HydrationRepository(context: Context) {
             emptySet()
         }
 
+        val now = System.currentTimeMillis()
         val record = WaterRecord(
             amount = amountMl,
             date = DateUtils.getCurrentDate(),
-            timestamp = System.currentTimeMillis(),
-            source = source
+            timestamp = now,
+            source = source,
+            updatedAt = now,
+            deletedAt = null,
+            pendingSync = true
         )
         db.waterRecordDao().insert(record)
+
+        runCatching { com.mathamorim.hidratese.cloud.CloudSyncManager.scheduleBackgroundSync(appContext) }
+            .onFailure { android.util.Log.e(TAG, "Failed to schedule cloud sync after intake", it) }
 
         runCatching { notificationHelper.scheduleDailyNotificationsOptimized() }
             .onFailure { android.util.Log.e(TAG, "Failed to reschedule notifications after intake", it) }
@@ -77,7 +84,10 @@ class HydrationRepository(context: Context) {
     }
 
     suspend fun deleteWaterRecord(record: WaterRecord, broadcastWidgetUpdate: Boolean = true) {
-        db.waterRecordDao().delete(record)
+        val now = System.currentTimeMillis()
+        db.waterRecordDao().markAsDeleted(record.id, deletedAt = now, updatedAt = now)
+        runCatching { com.mathamorim.hidratese.cloud.CloudSyncManager.scheduleBackgroundSync(appContext) }
+            .onFailure { android.util.Log.e(TAG, "Failed to schedule cloud sync after delete", it) }
         runCatching { notificationHelper.scheduleDailyNotificationsOptimized() }
             .onFailure { android.util.Log.e(TAG, "Failed to reschedule notifications after delete", it) }
         runCatching { notificationHelper.showPermanentNotification() }
@@ -89,7 +99,16 @@ class HydrationRepository(context: Context) {
     }
 
     suspend fun restoreWaterRecord(record: WaterRecord, broadcastWidgetUpdate: Boolean = true) {
-        db.waterRecordDao().insertOrReplace(record)
+        val now = System.currentTimeMillis()
+        db.waterRecordDao().insertOrReplace(
+            record.copy(
+                deletedAt = null,
+                updatedAt = now,
+                pendingSync = true
+            )
+        )
+        runCatching { com.mathamorim.hidratese.cloud.CloudSyncManager.scheduleBackgroundSync(appContext) }
+            .onFailure { android.util.Log.e(TAG, "Failed to schedule cloud sync after restore", it) }
         runCatching { notificationHelper.scheduleDailyNotificationsOptimized() }
             .onFailure { android.util.Log.e(TAG, "Failed to reschedule notifications after restore", it) }
         runCatching { notificationHelper.showPermanentNotification() }
